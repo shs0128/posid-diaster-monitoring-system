@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-01 05:44 (KST)",
+  "updatedAt": "2026-12-01 06:51 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 11.2,
-        "reh": 82,
+        "temp": 10.6,
+        "reh": 83,
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 13.1
+        "wind": 1.4,
+        "feelsLike": 12.5
       },
       "air": {
         "pm10": 94,
-        "pm25": 53
+        "pm25": 55
       },
       "living": {
         "uv": "-",
-        "food": 43
+        "food": 42
       },
       "warnings": [],
       "risk": {
@@ -30,19 +30,19 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 11.2,
-        "reh": 82,
+        "temp": 10.6,
+        "reh": 83,
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 13.1
+        "wind": 1.4,
+        "feelsLike": 12.5
       },
       "air": {
         "pm10": 94,
-        "pm25": 53
+        "pm25": 55
       },
       "living": {
         "uv": "-",
-        "food": 43
+        "food": 42
       },
       "warnings": [],
       "risk": {
@@ -56,19 +56,19 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 14.7,
-        "reh": 75,
+        "temp": 14.6,
+        "reh": 74,
         "rain": 0,
-        "wind": 5.1,
-        "feelsLike": 16.2
+        "wind": 4.2,
+        "feelsLike": 16.1
       },
       "air": {
-        "pm10": 29,
-        "pm25": 19
+        "pm10": 33,
+        "pm25": 15
       },
       "living": {
         "uv": "-",
-        "food": 49
+        "food": 48
       },
       "warnings": [],
       "risk": {
@@ -82,15 +82,15 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 10.6,
-        "reh": 84,
+        "temp": 10.5,
+        "reh": 86,
         "rain": 0,
-        "wind": 0.1,
+        "wind": 0.4,
         "feelsLike": 12.6
       },
       "air": {
-        "pm10": 34,
-        "pm25": 21
+        "pm10": 40,
+        "pm25": 25
       },
       "living": {
         "uv": "-",
@@ -108,14 +108,14 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 10.4,
-        "reh": 92,
+        "temp": 9.9,
+        "reh": 94,
         "rain": 0,
-        "wind": 0.3,
-        "feelsLike": 12.8
+        "wind": 0.1,
+        "feelsLike": 12.4
       },
       "air": {
-        "pm10": 39,
+        "pm10": 35,
         "pm25": 17
       },
       "living": {
