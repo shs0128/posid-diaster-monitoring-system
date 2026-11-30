@@ -1,0 +1,38 @@
+name: 30분 주기 재난·보건 데이터 자동 수집
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch: # Actions 탭에서 수동으로 즉시 실행 가능
+
+permissions:
+  contents: write
+
+jobs:
+  collect-and-save:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 공공 API 데이터 수집 실행
+        env:
+          KMA_API_KEY: ${{ secrets.KMA_API_KEY }}
+          WRN_API_KEY: ${{ secrets.WRN_API_KEY }}
+          AIR_API_KEY: ${{ secrets.AIR_API_KEY }}
+          LIVING_API_KEY: ${{ secrets.LIVING_API_KEY }}
+          MOIS_API_KEY: ${{ secrets.MOIS_API_KEY }}
+        run: node collect.js
+
+      - name: 변경된 데이터(data.json, logs.json) 자동 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json logs.json
+          git diff --staged --quiet || git commit -m "자동 갱신: $(TZ='Asia/Seoul' date +'%Y-%m-%d %H:%M')"
+          git push
