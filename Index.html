@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우체국금융개발원 5개 사업장 통합 재난·보건 실시간 관제</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .header h1 { margin: 0; font-size: 22px; }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .updated { color: #94a3b8; font-size: 13px; }
+  .action-btn { background: #334155; color: #f8fafc; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; }
+  .action-btn:hover { background: #475569; }
+  .poster-btn { background: #2563eb; }
+  .poster-btn:hover { background: #1d4ed8; }
+  .csv-btn { background: #059669; }
+  .csv-btn:hover { background: #047857; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 20px; margin-bottom: 24px; }
+  .card { background: #1e293b; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card-header h2 { margin: 0; font-size: 18px; }
+  .badge { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: bold; color: #0f172a; }
+  .bg-green { background: #22c55e; }
+  .bg-yellow { background: #eab308; }
+  .bg-orange { background: #f97316; color: #fff; }
+  .wrn-box { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; margin-bottom: 10px; }
+  .wrn-tag { font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; background: #7c2d12; color: #fed7aa; border: 1px solid #f97316; }
+  .wrn-tag.advisory { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
+  .wrn-none { font-size: 11px; color: #64748b; padding: 3px 0; }
+  .metrics { display: flex; justify-content: space-between; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; text-align: center; }
+  .metrics.sub { background: #162032; border: 1px solid #334155; }
+  .metrics span { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+  .metrics strong { font-size: 14px; }
+  .warn-txt { color: #facc15; }
+  .danger-txt { color: #fb923c; }
+  .action { font-size: 13px; color: #cbd5e1; min-height: 36px; margin: 12px 0 14px; line-height: 1.4; }
+  .btn { display: inline-block; background: #3b82f6; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+  .btn:hover { background: #2563eb; }
+  .normal-txt { font-size: 13px; color: #64748b; }
+  .panel { background: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+  .panel h3 { margin: 0; font-size: 16px; color: #38bdf8; }
+  .mode-tag { font-size: 12px; padding: 3px 8px; border-radius: 4px; background: #059669; color: #fff; }
+  .portal-desc { margin: 0 0 14px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+  .portal-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .portal-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: bold; text-decoration: none; color: #fff; transition: opacity 0.15s; }
+  .portal-btn:hover { opacity: 0.9; }
+  .portal-safekorea { background: #dc2626; }
+  .portal-kma { background: #0284c7; }
+  .portal-air { background: #0d9488; }
+  .log-table-wrap { max-height: 280px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; }
+  th { background: #0f172a; color: #94a3b8; position: sticky; top: 0; }
+  .empty-log { text-align: center; color: #64748b; padding: 20px; }
+
+  /* 행동요령 포스터 팝업(모달) */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: #0f172a; border-bottom: 1px solid #334155; }
+  .modal-header h2 { margin: 0; font-size: 18px; color: #f8fafc; }
+  .modal-close { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; line-height: 1; padding: 0 4px; }
+  .modal-close:hover { color: #fff; }
+  .poster-tabs { display: flex; gap: 8px; padding: 12px 20px; background: #162032; border-bottom: 1px solid #334155; flex-wrap: wrap; }
+  .tab-btn { background: #334155; color: #cbd5e1; border: none; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .tab-btn:hover { background: #475569; }
+  .tab-btn.active { background: #3b82f6; color: #fff; }
+  .poster-body { padding: 20px; overflow-y: auto; text-align: center; }
+  .poster-img { max-width: 100%; max-height: 68vh; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .poster-card { text-align: left; background: #0f172a; border-radius: 12px; overflow: hidden; border: 1px solid #334155; }
+  .poster-card-top { padding: 20px 24px; color: #fff; }
+  .poster-card-top h3 { margin: 0 0 6px; font-size: 22px; }
+  .poster-card-top p { margin: 0; font-size: 13px; opacity: 0.9; }
+  .poster-card-list { padding: 20px 24px; margin: 0; list-style: none; }
+  .poster-card-list li { padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 14px; line-height: 1.6; color: #e2e8f0; }
+  .poster-card-list li:last-child { border-bottom: none; }
+  .poster-card-tip { margin: 0 24px 20px; padding: 12px 16px; background: #1e293b; border-left: 4px solid #38bdf8; border-radius: 6px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>우체국금융개발원 5개 사업장 통합 재난·보건 실시간 관제 <span class="mode-tag">24시간 클라우드 자동관제</span></h1>
+    </div>
+    <div class="controls">
+      <div class="updated" id="updatedTime">데이터 불러오는 중...</div>
+      <button class="action-btn poster-btn" onclick="openPosterModal()">행동요령 포스터</button>
+      <button class="action-btn" onclick="loadDashboard()">화면 새로고침</button>
+    </div>
+  </div>
+
+  <div class="grid" id="siteGrid"></div>
+
+  <!-- 긴급재난문자 및 공식 포털 바로가기 패널 -->
+  <div class="panel">
+    <div class="panel-header">
+      <h3>긴급재난문자 및 공식 재난·기상 포털 바로가기</h3>
+    </div>
+    <p class="portal-desc">
+      5개 사업장 권역별 공식 기상특보·실황·대기질·생활지수는 상단 카드에 30분 주기로 자동 반영됩니다. 전국 긴급재난문자 원문 및 상세 기상도는 아래 공식 포털에서 즉시 확인하실 수 있습니다.
+    </p>
+    <div class="portal-links">
+      <a href="https://www.safekorea.go.kr/idsiSFK/neo/sfk/cs/sfc/dis/disasterMsgList.jsp?menuSeq=679" target="_blank" rel="noopener noreferrer" class="portal-btn portal-safekorea">
+        국민재난안전포털 · 긴급재난문자 실시간 현황 ↗
+      </a>
+      <a href="https://www.weather.go.kr/w/weather/warning/status.do" target="_blank" rel="noopener noreferrer" class="portal-btn portal-kma">
+        기상청 날씨누리 · 전국 기상특보 현황 ↗
+      </a>
+      <a href="https://www.airkorea.or.kr/web/realSearch" target="_blank" rel="noopener noreferrer" class="portal-btn portal-air">
+        에어코리아 · 실시간 대기질 현황 ↗
+      </a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h3>24시간 위험 감지 이력 (자동 기록 · 증빙용) <span id="logCount" style="font-size:13px; color:#94a3b8; font-weight:normal;"></span></h3>
+      <div class="controls">
+        <button class="action-btn csv-btn" onclick="downloadLogsCSV()">엑셀(CSV) 다운로드</button>
+      </div>
+    </div>
+    <div class="log-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>감지 시각</th>
+            <th>사업장</th>
+            <th>위험등급</th>
+            <th>기상·특보·미세먼지·생활지수</th>
+            <th>조치 권고</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 재난별 행동요령 포스터 팝업 -->
+  <div class="modal-overlay" id="posterModal" onclick="closePosterModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>재난 유형별 행동요령 포스터</h2>
+        <button class="modal-close" onclick="closePosterModal()" title="닫기">&times;</button>
+      </div>
+      <div class="poster-tabs" id="posterTabs"></div>
+      <div class="poster-body" id="posterBody"></div>
+    </div>
+  </div>
+
+<script>
+  let cachedLogs = [];
+
+  // ==========================================
+  // [포스터 설정] posters 폴더(.jpg) 연동 + 미존재 시 내장 카드 대체
+  // ==========================================
+  const POSTERS = [
+    {
+      id: "heat", label: "폭염", title: "폭염 시 온열질환 예방 행동요령",
+      subtitle: "체감온도 33℃ 이상 · 물 · 그늘 · 휴식 3대 수칙", color: "#dc2626", img: "posters/폭염.jpg",
+      steps: [
+        "1. [물] 시원하고 깨끗한 물을 규칙적으로 자주 섭취합니다.",
+        "2. [그늘] 햇볕을 피할 수 있는 시원한 휴게공간을 확보합니다.",
+        "3. [휴식] 무더위 시간대(14~17시) 옥외작업 단축 및 매시간 10~15분 휴식을 부여합니다.",
+        "4. [응급조치] 어지럼증·두통·구토 증상 시 즉시 작업을 중단하고 119에 신고합니다."
+      ],
+      tip: "현장 중점: 구내식당 조리실 환기팬 가동 및 냉방 유지, 시설·미화 작업자 식염포도당·쿨토시 지급"
+    },
+    {
+      id: "cold", label: "한파·대설", title: "한파·대설 시 한랭질환 및 시설 피해 예방",
+      subtitle: "체감온도 -10℃ 이하 · 결빙 미끄러짐 및 동파 예방", color: "#0284c7", img: "posters/한파.jpg",
+      steps: [
+        "1. [보온] 방한복·방한모·장갑 등 개인 보온장구를 착용하고 따뜻한 물을 섭취합니다.",
+        "2. [제설] 출입구·계단·주차장 경사로에 제설제를 사전 살포하고 미끄럼 주의 표지를 설치합니다.",
+        "3. [동파방지] 옥외 배관·계량기 보온재 상태를 점검하고 취약 구간은 동파 방지 조치를 합니다.",
+        "4. [출퇴근] 대설 시 대중교통 이용을 권고하고 지사별 비상연락체계를 유지합니다."
+      ],
+      tip: "현장 중점: 새벽 출근 미화·시설 근무자 동상 예방 및 현관 매트·제설함 사전 점검"
+    },
+    {
+      id: "rain", label: "호우·태풍", title: "집중호우·태풍 시 침수 및 강풍 피해 예방",
+      subtitle: "강수 30mm/h 또는 풍속 14m/s 이상 · 사전 배수 점검", color: "#0369a1", img: "posters/풍수해.jpg",
+      steps: [
+        "1. [배수점검] 옥상 드레인·지하주차장 배수로 이물질을 사전에 제거합니다.",
+        "2. [낙하물] 간판·실외기·현수막 등 강풍 시 비산 우려 시설물을 단단히 고정합니다.",
+        "3. [차수판] 지하 전기실·기계실 침수 우려 시 차수판 및 모래주머니를 즉시 배치합니다.",
+        "4. [안전거리] 침수 지역·지하차도·하천변 접근 및 옥외 점검 작업을 금지합니다."
+      ],
+      tip: "현장 중점: 전산실·전기실 누수 여부 수시 확인 및 침수 감지 시 감전 예방을 위해 전원 차단"
+    },
+    {
+      id: "dust", label: "미세먼지", title: "고농도 미세먼지 발생 시 행동요령",
+      subtitle: "PM10 81 이상 또는 PM2.5 36 이상 · 호흡기 보호", color: "#d97706", img: "posters/미세먼지.jpg",
+      steps: [
+        "1. [마스크] 옥외 작업 시 식약처 인증 보건용 마스크(KF80·KF94)를 반드시 착용합니다.",
+        "2. [작업조정] '매우나쁨' 단계 시 불필요한 옥외 작업을 중지하거나 실내 작업으로 전환합니다.",
+        "3. [실내관리] 창문을 닫고 공기청정기·공조기 필터 가동 상태를 점검합니다.",
+        "4. [건강관리] 작업 후 손·얼굴을 깨끗이 씻고 충분한 수분을 섭취합니다."
+      ],
+      tip: "현장 중점: 시설·미화·경비 협력업체 옥외 근무자 방진마스크 우선 지급"
+    },
+    {
+      id: "food", label: "식중독", title: "식중독 예방 6대 수칙 (구내식당 중점)",
+      subtitle: "식중독 지수 71 이상(경고/위험) · 급식 위생 강화", color: "#059669", img: "posters/식중독.jpg",
+      steps: [
+        "1. [손씻기] 조리 전·후 흐르는 물에 비누로 30초 이상 손을 씻습니다.",
+        "2. [익혀먹기] 육류는 중심온도 75℃(어패류 85℃)에서 1분 이상 충분히 가열합니다.",
+        "3. [구분사용] 칼·도마는 육류·어류·채소용으로 구분하여 교차오염을 차단합니다.",
+        "4. [보관온도] 냉장식품은 5℃ 이하, 냉동식품은 -18℃ 이하를 유지하고 보존식을 철저히 관리합니다."
+      ],
+      tip: "현장 중점: 경고/위험 단계 시 구내식당 비가열·생식 메뉴 지양 및 식자재 검수 강화"
+    },
+    {
+      id: "emergency", label: "지진·화재", title: "지진·화재 발생 시 긴급 대피 행동요령",
+      subtitle: "초기 대응 및 신속 대피 · 비상구 및 집결지 숙지", color: "#b91c1c", img: "posters/지진화재.jpg",
+      steps: [
+        "1. [지진-실내] 흔들림이 멈출 때까지 튼튼한 책상 아래로 들어가 머리를 보호합니다.",
+        "2. [화재-초기] '불이야' 외친 후 비상벨을 누르고, 초기 화재 시 소화기로 진압합니다.",
+        "3. [대피] 엘리베이터 사용을 절대 금지하고, 비상계단을 통해 신속히 옥외 집결지로 대피합니다.",
+        "4. [인원파악] 대피 후 부서별·협력업체별 인원을 점검하고 안전보건관리팀에 보고합니다."
+      ],
+      tip: "현장 중점: 젖은 수건으로 코·입을 막고 낮은 자세로 이동, 대피 후 건물 재진입 금지"
+    }
+  ];
+
+  let currentPosterId = POSTERS[0].id;
+
+  function openPosterModal(posterId) {
+    if (posterId) currentPosterId = posterId;
+    renderPosterModal();
+    document.getElementById("posterModal").classList.add("open");
+  }
+
+  function closePosterModal(e) {
+    if (e && e.target !== document.getElementById("posterModal")) return;
+    document.getElementById("posterModal").classList.remove("open");
+  }
+
+  function selectPoster(id) {
+    currentPosterId = id;
+    renderPosterModal();
+  }
+
+  function renderPosterModal() {
+    document.getElementById("posterTabs").innerHTML = POSTERS.map(p =>
+      `<button class="tab-btn ${p.id === currentPosterId ? "active" : ""}" onclick="selectPoster('${p.id}')">${p.label}</button>`
+    ).join("");
+
+    const p = POSTERS.find(item => item.id === currentPosterId) || POSTERS[0];
+    document.getElementById("posterBody").innerHTML = `
+      <img src="${p.img}" alt="${p.title}" class="poster-img"
+           onerror="this.style.display='none'; document.getElementById('posterFallback').style.display='block';">
+      <div id="posterFallback" class="poster-card" style="display:none;">
+        <div class="poster-card-top" style="background:${p.color};">
+          <h3>${p.title}</h3>
+          <p>${p.subtitle}</p>
+        </div>
+        <ul class="poster-card-list">${p.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+        <div class="poster-card-tip"><strong>${p.tip}</strong></div>
+      </div>
+    `;
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closePosterModal();
+  });
+
+  function getLevelClass(val, warnLimit, dangerLimit) {
+    if (typeof val !== "number") return "";
+    if (val >= dangerLimit) return "danger-txt";
+    if (val >= warnLimit) return "warn-txt";
+    return "";
+  }
+
+  function downloadLogsCSV() {
+    if (cachedLogs.length === 0) { alert("다운로드할 위험 감지 이력이 없습니다."); return; }
+    const headers = ["감지 시각", "사업장", "위험등급", "기상·특보·미세먼지·생활지수", "조치 권고"];
+    const rows = cachedLogs.map(l => [l.time, l.site, l.level, l.metrics, l.action]);
+    const csvContent = "\uFEFF" + [headers, ...rows]
+      .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `재난안전_통합위험감지이력_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ==========================================
+  // [데이터 로드] data.json & logs.json 읽기
+  // ==========================================
+  async function loadDashboard() {
+    const bust = `?t=${Date.now()}`;
+    try {
+      const [dataRes, logsRes] = await Promise.all([
+        fetch(`./data.json${bust}`),
+        fetch(`./logs.json${bust}`)
+      ]);
+
+      if (!dataRes.ok) throw new Error("data.json 없음");
+      const data = await dataRes.json();
+      cachedLogs = logsRes.ok ? await logsRes.json() : [];
+
+      document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt} (30분 주기 자동 갱신)`;
+
+      document.getElementById("siteGrid").innerHTML = (data.results || []).map(r => {
+        const btnHtml = r.risk.checklist
+          ? `<a href="${r.risk.checklist}" target="_blank" class="btn">사전점검표 작성</a>`
+          : `<span class="normal-txt">점검 불필요</span>`;
+
+        const wrnHtml = r.warnings.length > 0
+          ? r.warnings.map(t => `<span class="wrn-tag ${t.includes("주의보") ? "advisory" : ""}">${t}</span>`).join("")
+          : `<span class="wrn-none">발효 중인 기상특보 없음</span>`;
+
+        return `
+          <div class="card" style="border-top: 6px solid ${r.risk.color};">
+            <div class="card-header">
+              <h2>${r.name}</h2>
+              <span class="badge ${r.risk.badge}">${r.risk.level}</span>
+            </div>
+            <div class="wrn-box">${wrnHtml}</div>
+            <div class="metrics">
+              <div><span>기온 / 체감</span><strong>${r.weather.temp}℃ (${r.weather.feelsLike}℃)</strong></div>
+              <div><span>강수</span><strong>${r.weather.rain}mm</strong></div>
+              <div><span>풍속</span><strong>${r.weather.wind}m/s</strong></div>
+            </div>
+            <div class="metrics sub">
+              <div><span>미세먼지</span><strong class="${getLevelClass(r.air.pm10, 81, 151)}">${r.air.pm10}</strong></div>
+              <div><span>초미세</span><strong class="${getLevelClass(r.air.pm25, 36, 76)}">${r.air.pm25}</strong></div>
+              <div><span>자외선</span><strong class="${getLevelClass(r.living.uv, 6, 8)}">${r.living.uv}</strong></div>
+              <div><span>식중독</span><strong class="${getLevelClass(r.living.food, 55, 71)}">${r.living.food}</strong></div>
+            </div>
+            <p class="action">${r.risk.action}</p>
+            <div>${btnHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("logCount").textContent = `(총 ${cachedLogs.length}건)`;
+      const tbody = document.getElementById("logTableBody");
+      if (cachedLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-log">아직 기록된 위험 감지 이력이 없습니다. ('주의' 또는 '경계' 발생 시 자동 기록됩니다)</td></tr>`;
+      } else {
+        tbody.innerHTML = cachedLogs.map(log => {
+          const badgeClass = log.level === "경계" ? "bg-orange" : "bg-yellow";
+          return `
+            <tr>
+              <td>${log.time}</td>
+              <td><strong>${log.site}</strong></td>
+              <td><span class="badge ${badgeClass}">${log.level}</span></td>
+              <td>${log.metrics}</td>
+              <td>${log.action}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    } catch (e) {
+      document.getElementById("updatedTime").textContent = "초기 데이터 대기 중 (Actions 1회 실행 필요)";
+      document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">아직 수집된 데이터가 없습니다. GitHub 저장소의 <strong>Actions</strong> 탭에서 워크플로를 1회 수동 실행(Run workflow)해 주세요.</div>`;
+    }
+  }
+
+  loadDashboard();
+  setInterval(loadDashboard, 10 * 60 * 1000);
+</script>
+</body>
+</html>
