@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>우체국금융개발원 5개 사업장 통합 재난·보건 실시간 관제</title>
+<title>PoSID 자연재난 실시간 관제 시스템</title>
 <style>
   body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
   .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 16px; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
@@ -21,9 +21,11 @@
   .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .card-header h2 { margin: 0; font-size: 18px; }
   .badge { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: bold; color: #0f172a; }
-  .bg-green { background: #22c55e; }
-  .bg-yellow { background: #eab308; }
+  .bg-blue { background: #3b82f6; color: #fff; }
+  .bg-green { background: #3b82f6; color: #fff; } /* 구버전 데이터 호환용 */
+  .bg-yellow { background: #eab308; color: #0f172a; }
   .bg-orange { background: #f97316; color: #fff; }
+  .bg-red { background: #ef4444; color: #fff; }
   .wrn-box { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; margin-bottom: 10px; }
   .wrn-tag { font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; background: #7c2d12; color: #fed7aa; border: 1px solid #f97316; }
   .wrn-tag.advisory { background: #713f12; color: #fef08a; border: 1px solid #eab308; }
@@ -82,7 +84,7 @@
 <body>
   <div class="header">
     <div>
-      <h1>우체국금융개발원 5개 사업장 통합 재난·보건 실시간 관제 <span class="mode-tag">24시간 클라우드 자동관제</span></h1>
+      <h1>PoSID 자연재난 실시간 관제 시스템 <span class="mode-tag">24시간 클라우드 연동</span></h1>
     </div>
     <div class="controls">
       <div class="updated" id="updatedTime">데이터 불러오는 중...</div>
@@ -93,13 +95,12 @@
 
   <div class="grid" id="siteGrid"></div>
 
-  <!-- 긴급재난문자 및 공식 포털 바로가기 패널 -->
   <div class="panel">
     <div class="panel-header">
       <h3>긴급재난문자 및 공식 재난·기상 포털 바로가기</h3>
     </div>
     <p class="portal-desc">
-      5개 사업장 권역별 공식 기상특보·실황·대기질·생활지수는 상단 카드에 30분 주기로 자동 반영됩니다. 전국 긴급재난문자 원문 및 상세 기상도는 아래 공식 포털에서 즉시 확인하실 수 있습니다.
+      5개 사업장 권역별 공식 기상특보·실황·대기질·생활지수는 GitHub 클라우드에서 30분 주기로 24시간 자동 수집됩니다. 전국 긴급재난문자 원문 및 상세 기상도는 아래 공식 포털에서 즉시 확인하실 수 있습니다.
     </p>
     <div class="portal-links">
       <a href="https://www.safekorea.go.kr/idsiSFK/neo/sfk/cs/sfc/dis/disasterMsgList.jsp?menuSeq=679" target="_blank" rel="noopener noreferrer" class="portal-btn portal-safekorea">
@@ -127,7 +128,7 @@
           <tr>
             <th>감지 시각</th>
             <th>사업장</th>
-            <th>위험등급</th>
+            <th>위기경보</th>
             <th>기상·특보·미세먼지·생활지수</th>
             <th>조치 권고</th>
           </tr>
@@ -137,7 +138,6 @@
     </div>
   </div>
 
-  <!-- 재난별 행동요령 포스터 팝업 -->
   <div class="modal-overlay" id="posterModal" onclick="closePosterModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -150,15 +150,16 @@
   </div>
 
 <script>
+  const API_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/contents";
+  const BLOB_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/git/blobs";
   let cachedLogs = [];
+  let posterListCache = null;
+  const posterCache = {};
 
-  // ==========================================
-  // [포스터 설정] posters 폴더(.jpg) 연동 + 미존재 시 내장 카드 대체
-  // ==========================================
   const POSTERS = [
     {
       id: "heat", label: "폭염", title: "폭염 시 온열질환 예방 행동요령",
-      subtitle: "체감온도 33℃ 이상 · 물 · 그늘 · 휴식 3대 수칙", color: "#dc2626", img: "posters/폭염.jpg",
+      subtitle: "체감온도 33℃ 이상 · 물 · 그늘 · 휴식 3대 수칙", color: "#dc2626", img: "폭염.jpg",
       steps: [
         "1. [물] 시원하고 깨끗한 물을 규칙적으로 자주 섭취합니다.",
         "2. [그늘] 햇볕을 피할 수 있는 시원한 휴게공간을 확보합니다.",
@@ -169,7 +170,7 @@
     },
     {
       id: "cold", label: "한파·대설", title: "한파·대설 시 한랭질환 및 시설 피해 예방",
-      subtitle: "체감온도 -10℃ 이하 · 결빙 미끄러짐 및 동파 예방", color: "#0284c7", img: "posters/한파.jpg",
+      subtitle: "체감온도 -10℃ 이하 · 결빙 미끄러짐 및 동파 예방", color: "#0284c7", img: "한파.jpg",
       steps: [
         "1. [보온] 방한복·방한모·장갑 등 개인 보온장구를 착용하고 따뜻한 물을 섭취합니다.",
         "2. [제설] 출입구·계단·주차장 경사로에 제설제를 사전 살포하고 미끄럼 주의 표지를 설치합니다.",
@@ -180,7 +181,7 @@
     },
     {
       id: "rain", label: "호우·태풍", title: "집중호우·태풍 시 침수 및 강풍 피해 예방",
-      subtitle: "강수 30mm/h 또는 풍속 14m/s 이상 · 사전 배수 점검", color: "#0369a1", img: "posters/풍수해.jpg",
+      subtitle: "강수 30mm/h 또는 풍속 14m/s 이상 · 사전 배수 점검", color: "#0369a1", img: "풍수해.jpg",
       steps: [
         "1. [배수점검] 옥상 드레인·지하주차장 배수로 이물질을 사전에 제거합니다.",
         "2. [낙하물] 간판·실외기·현수막 등 강풍 시 비산 우려 시설물을 단단히 고정합니다.",
@@ -191,7 +192,7 @@
     },
     {
       id: "dust", label: "미세먼지", title: "고농도 미세먼지 발생 시 행동요령",
-      subtitle: "PM10 81 이상 또는 PM2.5 36 이상 · 호흡기 보호", color: "#d97706", img: "posters/미세먼지.jpg",
+      subtitle: "PM10 81 이상 또는 PM2.5 36 이상 · 호흡기 보호", color: "#d97706", img: "미세먼지.jpg",
       steps: [
         "1. [마스크] 옥외 작업 시 식약처 인증 보건용 마스크(KF80·KF94)를 반드시 착용합니다.",
         "2. [작업조정] '매우나쁨' 단계 시 불필요한 옥외 작업을 중지하거나 실내 작업으로 전환합니다.",
@@ -202,7 +203,7 @@
     },
     {
       id: "food", label: "식중독", title: "식중독 예방 6대 수칙 (구내식당 중점)",
-      subtitle: "식중독 지수 71 이상(경고/위험) · 급식 위생 강화", color: "#059669", img: "posters/식중독.jpg",
+      subtitle: "식중독 지수 71 이상(경고/위험) · 급식 위생 강화", color: "#059669", img: "식중독.jpg",
       steps: [
         "1. [손씻기] 조리 전·후 흐르는 물에 비누로 30초 이상 손을 씻습니다.",
         "2. [익혀먹기] 육류는 중심온도 75℃(어패류 85℃)에서 1분 이상 충분히 가열합니다.",
@@ -213,7 +214,7 @@
     },
     {
       id: "emergency", label: "지진·화재", title: "지진·화재 발생 시 긴급 대피 행동요령",
-      subtitle: "초기 대응 및 신속 대피 · 비상구 및 집결지 숙지", color: "#b91c1c", img: "posters/지진화재.jpg",
+      subtitle: "초기 대응 및 신속 대피 · 비상구 및 집결지 숙지", color: "#b91c1c", img: "지진화재.jpg",
       steps: [
         "1. [지진-실내] 흔들림이 멈출 때까지 튼튼한 책상 아래로 들어가 머리를 보호합니다.",
         "2. [화재-초기] '불이야' 외친 후 비상벨을 누르고, 초기 화재 시 소화기로 진압합니다.",
@@ -242,24 +243,60 @@
     renderPosterModal();
   }
 
-  function renderPosterModal() {
+  async function fetchGitHubImage(fileName) {
+    if (posterCache[fileName]) return posterCache[fileName];
+
+    if (!posterListCache) {
+      const dirRes = await fetch(`${API_BASE}/posters/posters?t=${Date.now()}`);
+      if (!dirRes.ok) throw new Error(`폴더 조회 실패 (${dirRes.status})`);
+      posterListCache = await dirRes.json();
+    }
+
+    const target = fileName.normalize("NFC").toLowerCase();
+    const fileItem = posterListCache.find(f =>
+      f.name.normalize("NFC").toLowerCase() === target
+    );
+    if (!fileItem) throw new Error(`폴더 내 파일 없음 (${fileName})`);
+
+    const blobRes = await fetch(`${BLOB_BASE}/${fileItem.sha}`);
+    if (!blobRes.ok) throw new Error(`이미지 로드 실패 (${blobRes.status})`);
+    const blobData = await blobRes.json();
+    const base64 = blobData.content.replace(/\n/g, "");
+
+    const dataUrl = `data:image/jpeg;base64,${base64}`;
+    posterCache[fileName] = dataUrl;
+    return dataUrl;
+  }
+
+  async function renderPosterModal() {
     document.getElementById("posterTabs").innerHTML = POSTERS.map(p =>
       `<button class="tab-btn ${p.id === currentPosterId ? "active" : ""}" onclick="selectPoster('${p.id}')">${p.label}</button>`
     ).join("");
 
     const p = POSTERS.find(item => item.id === currentPosterId) || POSTERS[0];
-    document.getElementById("posterBody").innerHTML = `
-      <img src="${p.img}" alt="${p.title}" class="poster-img"
-           onerror="this.style.display='none'; document.getElementById('posterFallback').style.display='block';">
-      <div id="posterFallback" class="poster-card" style="display:none;">
-        <div class="poster-card-top" style="background:${p.color};">
-          <h3>${p.title}</h3>
-          <p>${p.subtitle}</p>
+    const body = document.getElementById("posterBody");
+    body.innerHTML = `<div style="padding:40px; color:#94a3b8;">GitHub에서 포스터 불러오는 중...</div>`;
+
+    try {
+      const fileName = p.img.split("/").pop();
+      const imgUrl = await fetchGitHubImage(fileName);
+      if (currentPosterId !== p.id) return;
+      body.innerHTML = `<img src="${imgUrl}" alt="${p.title}" class="poster-img">`;
+    } catch (e) {
+      body.innerHTML = `
+        <div class="poster-card">
+          <div class="poster-card-top" style="background:${p.color};">
+            <h3>${p.title}</h3>
+            <p>${p.subtitle}</p>
+          </div>
+          <ul class="poster-card-list">${p.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+          <div class="poster-card-tip">
+            <strong>${p.tip}</strong>
+            <div style="margin-top:8px; font-size:11px; color:#94a3b8;">※ 이미지 로드 실패 사유: ${e.message}</div>
+          </div>
         </div>
-        <ul class="poster-card-list">${p.steps.map(s => `<li>${s}</li>`).join("")}</ul>
-        <div class="poster-card-tip"><strong>${p.tip}</strong></div>
-      </div>
-    `;
+      `;
+    }
   }
 
   document.addEventListener("keydown", e => {
@@ -273,9 +310,16 @@
     return "";
   }
 
+  function getLogBadgeClass(level) {
+    if (level === "심각") return "bg-red";
+    if (level === "경계") return "bg-orange";
+    if (level === "주의") return "bg-yellow";
+    return "bg-blue";
+  }
+
   function downloadLogsCSV() {
     if (cachedLogs.length === 0) { alert("다운로드할 위험 감지 이력이 없습니다."); return; }
-    const headers = ["감지 시각", "사업장", "위험등급", "기상·특보·미세먼지·생활지수", "조치 권고"];
+    const headers = ["감지 시각", "사업장", "위기경보", "기상·특보·미세먼지·생활지수", "조치 권고"];
     const rows = cachedLogs.map(l => [l.time, l.site, l.level, l.metrics, l.action]);
     const csvContent = "\uFEFF" + [headers, ...rows]
       .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
@@ -285,29 +329,35 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `재난안전_통합위험감지이력_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `PoSID_자연재난_위험감지이력_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
-  // ==========================================
-  // [데이터 로드] data.json & logs.json 읽기
-  // ==========================================
+  async function fetchGitHubJson(filename) {
+    const res = await fetch(`${API_BASE}/${filename}?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`${filename} 로드 실패 (${res.status})`);
+    const meta = await res.json();
+    const binStr = atob(meta.content.replace(/\n/g, ""));
+    const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }
+
   async function loadDashboard() {
-    const bust = `?t=${Date.now()}`;
     try {
-      const [dataRes, logsRes] = await Promise.all([
-        fetch(`./data.json${bust}`),
-        fetch(`./logs.json${bust}`)
+      const [data, logs] = await Promise.all([
+        fetchGitHubJson("data.json"),
+        fetchGitHubJson("logs.json").catch(() => [])
       ]);
 
-      if (!dataRes.ok) throw new Error("data.json 없음");
-      const data = await dataRes.json();
-      cachedLogs = logsRes.ok ? await logsRes.json() : [];
-
+      cachedLogs = logs;
       document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt} (30분 주기 자동 갱신)`;
 
       document.getElementById("siteGrid").innerHTML = (data.results || []).map(r => {
+        const displayLevel = r.risk.level === "정상" ? "관심" : r.risk.level;
+        const displayColor = r.risk.level === "정상" ? "#3b82f6" : r.risk.color;
+        const displayBadge = r.risk.level === "정상" ? "bg-blue" : r.risk.badge;
+
         const btnHtml = r.risk.checklist
           ? `<a href="${r.risk.checklist}" target="_blank" class="btn">사전점검표 작성</a>`
           : `<span class="normal-txt">점검 불필요</span>`;
@@ -317,10 +367,10 @@
           : `<span class="wrn-none">발효 중인 기상특보 없음</span>`;
 
         return `
-          <div class="card" style="border-top: 6px solid ${r.risk.color};">
+          <div class="card" style="border-top: 6px solid ${displayColor};">
             <div class="card-header">
               <h2>${r.name}</h2>
-              <span class="badge ${r.risk.badge}">${r.risk.level}</span>
+              <span class="badge ${displayBadge}">${displayLevel}</span>
             </div>
             <div class="wrn-box">${wrnHtml}</div>
             <div class="metrics">
@@ -343,15 +393,14 @@
       document.getElementById("logCount").textContent = `(총 ${cachedLogs.length}건)`;
       const tbody = document.getElementById("logTableBody");
       if (cachedLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-log">아직 기록된 위험 감지 이력이 없습니다. ('주의' 또는 '경계' 발생 시 자동 기록됩니다)</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-log">아직 기록된 위험 감지 이력이 없습니다. ('주의' 이상 발생 시 자동 기록됩니다)</td></tr>`;
       } else {
         tbody.innerHTML = cachedLogs.map(log => {
-          const badgeClass = log.level === "경계" ? "bg-orange" : "bg-yellow";
           return `
             <tr>
               <td>${log.time}</td>
               <td><strong>${log.site}</strong></td>
-              <td><span class="badge ${badgeClass}">${log.level}</span></td>
+              <td><span class="badge ${getLogBadgeClass(log.level)}">${log.level}</span></td>
               <td>${log.metrics}</td>
               <td>${log.action}</td>
             </tr>
@@ -359,13 +408,13 @@
         }).join("");
       }
     } catch (e) {
-      document.getElementById("updatedTime").textContent = "초기 데이터 대기 중 (Actions 1회 실행 필요)";
-      document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">아직 수집된 데이터가 없습니다. GitHub 저장소의 <strong>Actions</strong> 탭에서 워크플로를 1회 수동 실행(Run workflow)해 주세요.</div>`;
+      document.getElementById("updatedTime").textContent = "데이터 연결 실패";
+      document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">GitHub API 데이터를 불러오지 못했습니다. (${e.message})</div>`;
     }
   }
 
   loadDashboard();
-  setInterval(loadDashboard, 10 * 60 * 1000);
+  setInterval(loadDashboard, 15 * 60 * 1000);
 </script>
 </body>
 </html>
