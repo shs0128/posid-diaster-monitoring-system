@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02 13:35 (KST)",
+  "updatedAt": "2026-12-02 13:38 (KST)",
   "results": [
     {
       "name": "당산(본사)",
@@ -15,7 +15,7 @@
         "pm25": 21
       },
       "living": {
-        "uv": "-",
+        "uv": 2,
         "food": 26
       },
       "warnings": [],
@@ -41,7 +41,7 @@
         "pm25": 21
       },
       "living": {
-        "uv": "-",
+        "uv": 2,
         "food": 26
       },
       "warnings": [],
@@ -67,7 +67,7 @@
         "pm25": 48
       },
       "living": {
-        "uv": "-",
+        "uv": 2,
         "food": 50
       },
       "warnings": [],
@@ -93,7 +93,7 @@
         "pm25": 42
       },
       "living": {
-        "uv": "-",
+        "uv": 3,
         "food": 35
       },
       "warnings": [],
