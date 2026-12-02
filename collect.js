@@ -195,41 +195,42 @@ async function fetchAirQuality(sido, station) {
 
 async function fetchLivingIndex(areaNo) {
   if (!LIVING_API_KEY) return { uv: "-", food: "-" };
-  const areaList = areaNo === "2917000000"
-    ? ["2917000000", "2911000000", "2915500000", "2920000000"]
-    : [areaNo];
-
+  const isGwangju = String(areaNo).startsWith("29");
   const tryDates = [
     getKstDate(),
     getKstDate(-3 * 60 * 60 * 1000),
     getKstDate(-6 * 60 * 60 * 1000)
   ];
 
-  for (const code of areaList) {
-    for (const d of tryDates) {
-      const yyyy = d.getUTCFullYear();
-      const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-      const dd = String(d.getUTCDate()).padStart(2, "0");
-      const hh = String(Math.floor(d.getUTCHours() / 3) * 3).padStart(2, "0");
-      const timeStr = `${yyyy}${mm}${dd}${hh}`;
+  for (const d of tryDates) {
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const hh = String(Math.floor(d.getUTCHours() / 3) * 3).padStart(2, "0");
+    const timeStr = `${yyyy}${mm}${dd}${hh}`;
 
-      const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/getUVIdxV5`
-        + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${code}&time=${timeStr}&dataType=JSON&numOfRows=10&pageNo=1`;
+    // 광주는 공백(전체지점조회)으로 호출해 '29'로 시작하는 광주 지점 자동 매칭
+    const queryArea = isGwangju ? "" : areaNo;
+    const rows = isGwangju ? 1000 : 10;
+    const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/getUVIdxV5`
+      + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${queryArea}&time=${timeStr}&dataType=JSON&numOfRows=${rows}&pageNo=1`;
 
-      try {
-        const res = await fetch(uvUrl);
-        const data = await res.json();
-        const item = data.response?.body?.items?.item?.[0];
+    try {
+      const res = await fetch(uvUrl);
+      const data = await res.json();
+      const items = data.response?.body?.items?.item || [];
+      const item = isGwangju
+        ? items.find(i => String(i.areaNo).startsWith("29"))
+        : items[0];
 
-        if (item) {
-          const val = [item.h0, item.h3, item.h6].find(v => v !== "" && v !== undefined && v !== null);
-          if (val !== undefined) return { uv: Number(val), food: "-" };
-        } else {
-          console.log(`자외선 응답 없음(${code}, ${timeStr}) [HTTP ${res.status}]:`, JSON.stringify(data).slice(0, 150));
-        }
-      } catch (e) {
-        console.error(`자외선 API 오류(${code}, ${timeStr}):`, e.message);
+      if (item) {
+        const val = [item.h0, item.h3, item.h6].find(v => v !== "" && v !== undefined && v !== null);
+        if (val !== undefined) return { uv: Number(val), food: "-" };
+      } else {
+        console.log(`자외선 응답 없음(${areaNo}, ${timeStr}) [HTTP ${res.status}]:`, JSON.stringify(data).slice(0, 150));
       }
+    } catch (e) {
+      console.error(`자외선 API 오류(${areaNo}, ${timeStr}):`, e.message);
     }
   }
   return { uv: "-", food: "-" };
