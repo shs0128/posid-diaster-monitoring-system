@@ -208,7 +208,7 @@ async function fetchLivingIndex(areaNo) {
     const hh = String(Math.floor(d.getUTCHours() / 3) * 3).padStart(2, "0");
     const timeStr = `${yyyy}${mm}${dd}${hh}`;
 
-    const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV4/getUVIdxV4`
+    const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/getUVIdxV5`
       + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${areaNo}&time=${timeStr}&dataType=JSON&numOfRows=10&pageNo=1`;
 
     try {
