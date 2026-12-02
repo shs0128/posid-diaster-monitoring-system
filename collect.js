@@ -33,7 +33,7 @@ const SITES = [
     wrnKeys: ["대구"], wrnParent: "대구", wrnSubKeys: ["군위제외", "군위 제외", "남구"]
   },
   {
-    name: "광주지사", nx: 58, ny: 74, sido: "광주", station: "농성동", areaNo: "2900000000",
+    name: "광주지사", nx: 58, ny: 74, sido: "광주", station: "농성동", areaNo: "2914000000",
     wrnKeys: ["광주"], wrnParent: "전남광주", wrnSubKeys: ["광주", "광주권", "서구", "동구", "남구", "북구", "광산구"], wrnExclude: ["경기"]
   }
 ];
