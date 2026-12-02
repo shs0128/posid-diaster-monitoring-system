@@ -213,7 +213,7 @@ async function fetchLivingIndex(areaNo) {
     const queryArea = isGwangju ? "" : areaNo;
     const rows = isGwangju ? 1000 : 10;
     const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/getUVIdxV5`
-      + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${queryArea}&time=${timeStr}&dataType=JSON&numOfRows=${rows}&pageNo=1`;
+      + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${queryArea}&time=${timeStr}&dataType=JSON&numOfRows=${rows}&pageNo=${isGwangju ? 2 : 1}`;
 
     try {
       const res = await fetch(uvUrl);
