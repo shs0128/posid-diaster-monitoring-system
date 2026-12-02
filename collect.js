@@ -195,7 +195,11 @@ async function fetchAirQuality(sido, station) {
 
 async function fetchLivingIndex(areaNo) {
   if (!LIVING_API_KEY) return { uv: "-", food: "-" };
-  const tryDates = [getKstDate(), getKstDate(-3 * 60 * 60 * 1000)];
+  const tryDates = [
+    getKstDate(),
+    getKstDate(-3 * 60 * 60 * 1000),
+    getKstDate(-6 * 60 * 60 * 1000)
+  ];
 
   for (const d of tryDates) {
     const yyyy = d.getUTCFullYear();
@@ -210,10 +214,14 @@ async function fetchLivingIndex(areaNo) {
     try {
       const res = await fetch(uvUrl);
       const data = await res.json();
+      const header = data.response?.header;
       const item = data.response?.body?.items?.item?.[0];
+
       if (item) {
-        const val = item.h0 !== "" && item.h0 !== undefined ? item.h0 : item.h3;
-        if (val !== "" && val !== undefined) return { uv: Number(val), food: "-" };
+        const val = [item.h0, item.h3, item.h6].find(v => v !== "" && v !== undefined && v !== null);
+        if (val !== undefined) return { uv: Number(val), food: "-" };
+      } else {
+        console.log(`자외선 응답 없음(${areaNo}, ${timeStr}):`, header?.resultCode, header?.resultMsg);
       }
     } catch (e) {
       console.error(`자외선 API 오류(${timeStr}):`, e.message);
