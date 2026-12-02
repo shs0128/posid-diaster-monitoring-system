@@ -221,7 +221,7 @@ async function fetchLivingIndex(areaNo) {
         const val = [item.h0, item.h3, item.h6].find(v => v !== "" && v !== undefined && v !== null);
         if (val !== undefined) return { uv: Number(val), food: "-" };
       } else {
-        console.log(`자외선 응답 없음(${areaNo}, ${timeStr}):`, header?.resultCode, header?.resultMsg);
+        console.log(`자외선 응답 없음(${areaNo}, ${timeStr}) [HTTP ${res.status}]:`, JSON.stringify(data).slice(0, 200));
       }
     } catch (e) {
       console.error(`자외선 API 오류(${timeStr}):`, e.message);
