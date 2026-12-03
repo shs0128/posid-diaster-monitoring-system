@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-03 12:32 (KST)",
+  "updatedAt": "2026-12-03 15:14 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 8.1,
-        "reh": 81,
-        "rain": 0.5,
-        "wind": 1.2,
-        "feelsLike": 9.9
+        "temp": 12,
+        "reh": 33,
+        "rain": 0,
+        "wind": 2.2,
+        "feelsLike": 11.2
       },
       "air": {
-        "pm10": 31,
-        "pm25": 22
+        "pm10": 45,
+        "pm25": 27
       },
       "living": {
-        "uv": 2,
-        "food": 36
+        "uv": 1,
+        "food": 28
       },
       "warnings": [],
       "risk": {
@@ -30,19 +30,19 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 8.1,
-        "reh": 81,
-        "rain": 0.5,
-        "wind": 1.2,
-        "feelsLike": 9.9
+        "temp": 12,
+        "reh": 33,
+        "rain": 0,
+        "wind": 2.2,
+        "feelsLike": 11.2
       },
       "air": {
-        "pm10": 31,
-        "pm25": 22
+        "pm10": 45,
+        "pm25": 27
       },
       "living": {
-        "uv": 2,
-        "food": 36
+        "uv": 1,
+        "food": 28
       },
       "warnings": [],
       "risk": {
@@ -56,18 +56,18 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 16.3,
-        "reh": 89,
+        "temp": 20.5,
+        "reh": 63,
         "rain": 0,
-        "wind": 3.7,
-        "feelsLike": 18.7
+        "wind": 3.8,
+        "feelsLike": 21.2
       },
       "air": {
-        "pm10": 16,
-        "pm25": 15
+        "pm10": 17,
+        "pm25": 11
       },
       "living": {
-        "uv": 2,
+        "uv": 1,
         "food": 57
       },
       "warnings": [],
@@ -82,45 +82,45 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 15.3,
-        "reh": 77,
+        "temp": 16.7,
+        "reh": 66,
         "rain": 0,
-        "wind": 0.8,
-        "feelsLike": 16.9
+        "wind": 1.9,
+        "feelsLike": 17.7
       },
       "air": {
-        "pm10": 70,
-        "pm25": 41
+        "pm10": 28,
+        "pm25": 12
       },
       "living": {
-        "uv": 2,
-        "food": 51
+        "uv": 1,
+        "food": 50
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
-        "checklist": "https://naver.me/미세먼지_점검표"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       }
     },
     {
       "name": "광주지사",
       "weather": {
-        "temp": 15.1,
-        "reh": 96,
+        "temp": 14.3,
+        "reh": 73,
         "rain": 0,
-        "wind": 1.9,
-        "feelsLike": 17.9
+        "wind": 2.3,
+        "feelsLike": 15.7
       },
       "air": {
-        "pm10": 27,
-        "pm25": 18
+        "pm10": 28,
+        "pm25": 22
       },
       "living": {
-        "uv": 2,
-        "food": 57
+        "uv": 1,
+        "food": 47
       },
       "warnings": [],
       "risk": {
