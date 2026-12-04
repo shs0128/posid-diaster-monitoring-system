@@ -27,6 +27,7 @@ jobs:
           AIR_API_KEY: ${{ secrets.AIR_API_KEY }}
           LIVING_API_KEY: ${{ secrets.LIVING_API_KEY }}
           MOIS_API_KEY: ${{ secrets.MOIS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node collect.js
 
       - name: 변경된 데이터(data.json, logs.json) 자동 저장
