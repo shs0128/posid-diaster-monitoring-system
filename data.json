@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-05 01:56 (KST)",
+  "updatedAt": "2026-12-05 02:57 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 7.8,
-        "reh": 75,
+        "temp": 8.2,
+        "reh": 72,
         "rain": 0,
-        "wind": 1,
-        "feelsLike": 9.3
+        "wind": 0.6,
+        "feelsLike": 9.6
       },
       "air": {
-        "pm10": 31,
-        "pm25": 22
+        "pm10": 28,
+        "pm25": 16
       },
       "living": {
         "uv": 0,
@@ -31,15 +31,15 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 7.8,
-        "reh": 75,
+        "temp": 8.2,
+        "reh": 72,
         "rain": 0,
-        "wind": 1,
-        "feelsLike": 9.3
+        "wind": 0.6,
+        "feelsLike": 9.6
       },
       "air": {
-        "pm10": 31,
-        "pm25": 22
+        "pm10": 28,
+        "pm25": 16
       },
       "living": {
         "uv": 0,
@@ -58,15 +58,15 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 12.3,
+        "temp": 12.6,
         "reh": 53,
         "rain": 0,
-        "wind": 3.9,
-        "feelsLike": 12.6
+        "wind": 3.3,
+        "feelsLike": 12.9
       },
       "air": {
-        "pm10": 22,
-        "pm25": 15
+        "pm10": 27,
+        "pm25": 14
       },
       "living": {
         "uv": 0,
@@ -85,14 +85,14 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 7.6,
-        "reh": 69,
+        "temp": 7.9,
+        "reh": 68,
         "rain": 0,
-        "wind": 0.8,
-        "feelsLike": 8.8
+        "wind": 0.7,
+        "feelsLike": 9.1
       },
       "air": {
-        "pm10": 33,
+        "pm10": 30,
         "pm25": 24
       },
       "living": {
@@ -112,19 +112,19 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 5.8,
-        "reh": 89,
+        "temp": 6.9,
+        "reh": 88,
         "rain": 0,
-        "wind": 0.1,
-        "feelsLike": 8
+        "wind": 0.5,
+        "feelsLike": 9.1
       },
       "air": {
-        "pm10": 40,
+        "pm10": 43,
         "pm25": 26
       },
       "living": {
         "uv": 0,
-        "food": 34
+        "food": 36
       },
       "warnings": [],
       "risk": {
