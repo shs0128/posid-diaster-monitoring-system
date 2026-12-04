@@ -4,6 +4,7 @@ const KMA_API_KEY    = process.env.KMA_API_KEY || "";
 const WRN_API_KEY    = process.env.WRN_API_KEY || "";
 const AIR_API_KEY    = process.env.AIR_API_KEY || "";
 const LIVING_API_KEY = process.env.LIVING_API_KEY || "";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 
 const CHECKLIST_URLS = {
   HEAT: "https://naver.me/폭염_점검표",
@@ -195,7 +196,6 @@ async function fetchAirQuality(sido, station) {
 
 async function fetchLivingIndex(areaNo) {
   if (!LIVING_API_KEY) return { uv: "-", food: "-" };
-  const isGwangju = String(areaNo).startsWith("29");
   const tryDates = [
     getKstDate(),
     getKstDate(-3 * 60 * 60 * 1000),
@@ -209,19 +209,13 @@ async function fetchLivingIndex(areaNo) {
     const hh = String(Math.floor(d.getUTCHours() / 3) * 3).padStart(2, "0");
     const timeStr = `${yyyy}${mm}${dd}${hh}`;
 
-    // 광주는 공백(전체지점조회)으로 호출해 '29'로 시작하는 광주 지점 자동 매칭
-    const queryArea = isGwangju ? "" : areaNo;
-    const rows = isGwangju ? 1000 : 10;
     const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/getUVIdxV5`
-      + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${queryArea}&time=${timeStr}&dataType=JSON&numOfRows=${rows}&pageNo=${isGwangju ? 2 : 1}`;
+      + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${areaNo}&time=${timeStr}&dataType=JSON&numOfRows=10&pageNo=1`;
 
     try {
       const res = await fetch(uvUrl);
       const data = await res.json();
-      const items = data.response?.body?.items?.item || [];
-      const item = isGwangju
-        ? items.find(i => String(i.areaNo).startsWith("29"))
-        : items[0];
+      const item = data.response?.body?.items?.item?.[0];
 
       if (item) {
         const val = [item.h0, item.h3, item.h6].find(v => v !== "" && v !== undefined && v !== null);
@@ -290,9 +284,72 @@ function evaluateRisk(w, air, living, warnings) {
   return { level: "관심", color: "#3b82f6", badge: "bg-blue", action: "특이사항 없음 (상시 모니터링 및 정상 근무)", checklist: "" };
 }
 
+// 3단계(경계)·4단계(심각) 진입 시 Gemini AI 도상훈련 시나리오 자동 생성
+async function generateAiScenario(siteName, risk, w, air, living, warnings, updatedAt) {
+  if (!GEMINI_API_KEY) {
+    console.log("GEMINI_API_KEY 미설정으로 AI 시나리오 생성을 건너뜁니다.");
+    return null;
+  }
+
+  const wrnStr = warnings.length > 0 ? warnings.join(", ") : "발효 특보 없음";
+  const prompt = `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 전문가입니다.
+현재 아래 사업장에 재난 위기경보 [${risk.level}] 단계가 발령되었습니다.
+실제 관제 데이터를 바탕으로 즉시 활용 가능한 실무형 도상훈련 시나리오를 간결하고 명확한 한국어로 작성해 주세요.
+
+[현재 관제 현황]
+- 사업장: 우체국금융개발원 ${siteName}
+- 위기경보 단계: ${risk.level} (${risk.action})
+- 발효 기상특보: ${wrnStr}
+- 기상 수치: 기온 ${w.temp}℃ (체감 ${w.feelsLike}℃), 습도 ${w.reh}%, 강수량 ${w.rain}mm/h, 풍속 ${w.wind}m/s
+- 대기/보건: 미세먼지(PM10) ${air.pm10}, 초미세먼지(PM2.5) ${air.pm25}, 자외선 ${living.uv}, 식중독지수 ${living.food}
+
+[작성 형식 - 아래 4개 항목을 반드시 포함]
+1. 상황 부여 (가상 복합 위기 메시지, 3줄 이내)
+2. 시간대별 초동조치 (T+0분 / T+10분 / T+30분 단계별 핵심 조치)
+3. 역할별 임무 카드 (안전보건담당자 / 시설·방재실(협력업체) / 부서별 대피유도요원)
+4. 도상훈련 핵심 토의 과제 (현장 작동성 점검용 질문 3가지)
+
+※ 불필요한 인사말이나 마크다운 기호(#, *)를 과도하게 쓰지 말고, 공문서·보고서 스타일의 깔끔한 텍스트로 작성해 주세요.`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 1500 }
+      })
+    });
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (text) {
+      console.log(`AI 도상훈련 시나리오 생성 완료: ${siteName} (${risk.level})`);
+      return { generatedAt: updatedAt, level: risk.level, content: text.trim() };
+    } else {
+      console.error(`AI 시나리오 응답 오류(${siteName}):`, JSON.stringify(data).slice(0, 200));
+      return null;
+    }
+  } catch (e) {
+    console.error(`AI 시나리오 API 오류(${siteName}):`, e.message);
+    return null;
+  }
+}
+
 async function main() {
   const kst = getKstDate();
   const updatedAt = `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, "0")}-${String(kst.getUTCDate()).padStart(2, "0")} ${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")} (KST)`;
+
+  let prevData = { results: [] };
+  if (fs.existsSync("data.json")) {
+    try { prevData = JSON.parse(fs.readFileSync("data.json", "utf8")); } catch {}
+  }
+
+  let logs = [];
+  if (fs.existsSync("logs.json")) {
+    try { logs = JSON.parse(fs.readFileSync("logs.json", "utf8")); } catch {}
+  }
 
   const wrnText = await fetchWeatherWarnings();
   const results = [];
@@ -305,17 +362,21 @@ async function main() {
     ]);
     living.food = calcFoodIndex(w.temp, w.reh);
     const warnings = parseSiteWarnings(wrnText, site);
-    results.push({ name: site.name, weather: w, air, living, warnings, risk: evaluateRisk(w, air, living, warnings) });
-  }
+    const risk = evaluateRisk(w, air, living, warnings);
 
-  let prevData = { results: [] };
-  if (fs.existsSync("data.json")) {
-    try { prevData = JSON.parse(fs.readFileSync("data.json", "utf8")); } catch {}
-  }
+    const prevSite = (prevData.results || []).find(p => p.name === site.name);
+    let scenario = null;
 
-  let logs = [];
-  if (fs.existsSync("logs.json")) {
-    try { logs = JSON.parse(fs.readFileSync("logs.json", "utf8")); } catch {}
+    // 3단계(경계) 또는 4단계(심각)일 때만 AI 도상훈련 시나리오 생성 (동일 단계 유지 시 기존 시나리오 재사용)
+    if (risk.level === "경계" || risk.level === "심각") {
+      if (prevSite?.risk?.level === risk.level && prevSite?.scenario?.content) {
+        scenario = prevSite.scenario;
+      } else {
+        scenario = await generateAiScenario(site.name, risk, w, air, living, warnings, updatedAt);
+      }
+    }
+
+    results.push({ name: site.name, weather: w, air, living, warnings, risk, scenario });
   }
 
   results.forEach(r => {
