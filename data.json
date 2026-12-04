@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-05 05:22 (KST)",
+  "updatedAt": "2026-12-05 06:22 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
         "temp": 8.1,
-        "reh": 73,
+        "reh": 72,
         "rain": 0,
-        "wind": 1.1,
-        "feelsLike": 9.5
+        "wind": 1.9,
+        "feelsLike": 7.1
       },
       "air": {
-        "pm10": 32,
-        "pm25": 22
+        "pm10": 34,
+        "pm25": 25
       },
       "living": {
         "uv": 0,
@@ -32,14 +32,14 @@
       "name": "영등포",
       "weather": {
         "temp": 8.1,
-        "reh": 73,
+        "reh": 72,
         "rain": 0,
-        "wind": 1.1,
-        "feelsLike": 9.5
+        "wind": 1.9,
+        "feelsLike": 7.1
       },
       "air": {
-        "pm10": 32,
-        "pm25": 22
+        "pm10": 34,
+        "pm25": 25
       },
       "living": {
         "uv": 0,
@@ -58,19 +58,19 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 12.3,
-        "reh": 52,
+        "temp": 11.7,
+        "reh": 53,
         "rain": 0,
-        "wind": 0.2,
-        "feelsLike": 12.5
+        "wind": 3.1,
+        "feelsLike": 12
       },
       "air": {
-        "pm10": 24,
-        "pm25": 18
+        "pm10": 34,
+        "pm25": 20
       },
       "living": {
         "uv": 0,
-        "food": 35
+        "food": 34
       },
       "warnings": [],
       "risk": {
@@ -85,19 +85,19 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 8.2,
-        "reh": 67,
+        "temp": 7.3,
+        "reh": 73,
         "rain": 0,
-        "wind": 1,
-        "feelsLike": 9.3
+        "wind": 0.8,
+        "feelsLike": 8.7
       },
       "air": {
-        "pm10": 33,
-        "pm25": "-"
+        "pm10": 40,
+        "pm25": 25
       },
       "living": {
         "uv": 0,
-        "food": 31
+        "food": 32
       },
       "warnings": [],
       "risk": {
@@ -112,19 +112,19 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 8.2,
-        "reh": 82,
+        "temp": 8.8,
+        "reh": 73,
         "rain": 0,
-        "wind": 0.7,
-        "feelsLike": 10.1
+        "wind": 1.5,
+        "feelsLike": 8.3
       },
       "air": {
         "pm10": 34,
-        "pm25": 26
+        "pm25": 22
       },
       "living": {
         "uv": 0,
-        "food": 37
+        "food": 35
       },
       "warnings": [],
       "risk": {
