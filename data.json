@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-06 21:20 (KST)",
+  "updatedAt": "2026-12-06 22:36 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 13.1,
+        "temp": 13.2,
         "reh": 61,
         "rain": 0,
-        "wind": 2.7,
-        "feelsLike": 13.8
+        "wind": 2.6,
+        "feelsLike": 13.9
       },
       "air": {
-        "pm10": 9,
-        "pm25": 5
+        "pm10": 8,
+        "pm25": 4
       },
       "living": {
         "uv": 0,
@@ -31,15 +31,15 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 13.1,
+        "temp": 13.2,
         "reh": 61,
         "rain": 0,
-        "wind": 2.7,
-        "feelsLike": 13.8
+        "wind": 2.6,
+        "feelsLike": 13.9
       },
       "air": {
-        "pm10": 9,
-        "pm25": 5
+        "pm10": 8,
+        "pm25": 4
       },
       "living": {
         "uv": 0,
@@ -58,15 +58,15 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 14.7,
+        "temp": 14.8,
         "reh": 90,
         "rain": 0,
         "wind": 2.6,
-        "feelsLike": 17.1
+        "feelsLike": 17.2
       },
       "air": {
         "pm10": 8,
-        "pm25": 8
+        "pm25": 4
       },
       "living": {
         "uv": 0,
@@ -85,11 +85,11 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 13.1,
-        "reh": 95,
-        "rain": 1,
-        "wind": 0.2,
-        "feelsLike": 15.8
+        "temp": 13.6,
+        "reh": 91,
+        "rain": 0,
+        "wind": 1.8,
+        "feelsLike": 16
       },
       "air": {
         "pm10": 1,
@@ -112,19 +112,19 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 15.8,
-        "reh": 88,
-        "rain": 0,
-        "wind": 2.4,
-        "feelsLike": 18.1
+        "temp": 14.9,
+        "reh": 93,
+        "rain": 3,
+        "wind": 2.1,
+        "feelsLike": 17.5
       },
       "air": {
-        "pm10": 21,
-        "pm25": 13
+        "pm10": 16,
+        "pm25": 12
       },
       "living": {
         "uv": 0,
-        "food": 56
+        "food": 55
       },
       "warnings": [],
       "risk": {
