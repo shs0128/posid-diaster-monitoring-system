@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-07 05:44 (KST)",
+  "updatedAt": "2026-12-07 06:43 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 10.8,
-        "reh": 84,
+        "temp": 10.7,
+        "reh": 85,
         "rain": 0,
-        "wind": 3.1,
+        "wind": 3.2,
         "feelsLike": 12.8
       },
       "air": {
-        "pm10": 4,
-        "pm25": 3
+        "pm10": 3,
+        "pm25": 1
       },
       "living": {
         "uv": 0,
@@ -31,15 +31,15 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 10.8,
-        "reh": 84,
+        "temp": 10.7,
+        "reh": 85,
         "rain": 0,
-        "wind": 3.1,
+        "wind": 3.2,
         "feelsLike": 12.8
       },
       "air": {
-        "pm10": 4,
-        "pm25": 3
+        "pm10": 3,
+        "pm25": 1
       },
       "living": {
         "uv": 0,
@@ -59,10 +59,10 @@
       "name": "부산지사",
       "weather": {
         "temp": 14.4,
-        "reh": 95,
-        "rain": 0,
-        "wind": 3.2,
-        "feelsLike": 17.1
+        "reh": 96,
+        "rain": 0.1,
+        "wind": 2.8,
+        "feelsLike": 17.2
       },
       "air": {
         "pm10": 2,
@@ -85,15 +85,15 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 13.9,
-        "reh": 88,
+        "temp": 14,
+        "reh": 87,
         "rain": 0,
-        "wind": 1.5,
+        "wind": 2.4,
         "feelsLike": 16.2
       },
       "air": {
         "pm10": 3,
-        "pm25": 2
+        "pm25": 3
       },
       "living": {
         "uv": 0,
@@ -112,11 +112,11 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 13.9,
-        "reh": 96,
+        "temp": 13.5,
+        "reh": 94,
         "rain": 0,
-        "wind": 0.4,
-        "feelsLike": 16.6
+        "wind": 0.1,
+        "feelsLike": 16.1
       },
       "air": {
         "pm10": 6,
@@ -124,7 +124,7 @@
       },
       "living": {
         "uv": 0,
-        "food": 54
+        "food": 53
       },
       "warnings": [],
       "risk": {
