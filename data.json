@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09 10:24 (KST)",
+  "updatedAt": "2026-12-09 10:34 (KST)",
   "results": [
     {
       "name": "당산(본사)",
@@ -8,7 +8,9 @@
         "reh": 67,
         "rain": 0,
         "wind": 3.4,
-        "feelsLike": 5
+        "feelsLike": 5,
+        "sky": 4,
+        "pty": 0
       },
       "air": {
         "pm10": 4,
@@ -35,7 +37,9 @@
         "reh": 67,
         "rain": 0,
         "wind": 3.4,
-        "feelsLike": 5
+        "feelsLike": 5,
+        "sky": 4,
+        "pty": 0
       },
       "air": {
         "pm10": 4,
@@ -62,7 +66,9 @@
         "reh": 79,
         "rain": 0,
         "wind": 3.7,
-        "feelsLike": 12.2
+        "feelsLike": 12.2,
+        "sky": 4,
+        "pty": 0
       },
       "air": {
         "pm10": 4,
@@ -89,7 +95,9 @@
         "reh": 90,
         "rain": 0,
         "wind": 2.4,
-        "feelsLike": 7.6
+        "feelsLike": 7.6,
+        "sky": 4,
+        "pty": 1
       },
       "air": {
         "pm10": 8,
@@ -116,7 +124,9 @@
         "reh": 99,
         "rain": 0.5,
         "wind": 0.3,
-        "feelsLike": 11.8
+        "feelsLike": 11.8,
+        "sky": 4,
+        "pty": 1
       },
       "air": {
         "pm10": 6,
