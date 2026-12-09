@@ -284,7 +284,7 @@ function evaluateRisk(w, air, living, warnings) {
   return { level: "관심", color: "#3b82f6", badge: "bg-blue", action: "특이사항 없음 (상시 모니터링 및 정상 근무)", checklist: "" };
 }
 
-// 3단계(경계)·4단계(심각) 진입 시 Gemini AI 도상훈련 시나리오 자동 생성
+// 3단계(경계)·4단계(심각) 진입 시 Gemini AI 실전 도상훈련 시나리오 자동 생성
 async function generateAiScenario(siteName, risk, w, air, living, warnings, updatedAt) {
   if (!GEMINI_API_KEY) {
     console.log("GEMINI_API_KEY 미설정으로 AI 시나리오 생성을 건너뜁니다.");
@@ -292,9 +292,9 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
   }
 
   const wrnStr = warnings.length > 0 ? warnings.join(", ") : "발효 특보 없음";
-  const prompt = `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 전문가입니다.
+  const prompt = `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 훈련 총괄 전문가입니다.
 현재 아래 사업장에 재난 위기경보 [${risk.level}] 단계가 발령되었습니다.
-실제 관제 데이터를 바탕으로 즉시 활용 가능한 실무형 도상훈련 시나리오를 간결하고 명확한 한국어로 작성해 주세요.
+실제 관제 데이터를 바탕으로, 현장에서 직원들이 대본을 읽으며 즉시 실시할 수 있는 [기본 개요 + 실전 도상훈련 진행 대본]을 한국어로 작성해 주세요.
 
 [현재 관제 현황]
 - 사업장: 우체국금융개발원 ${siteName}
@@ -303,15 +303,34 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
 - 기상 수치: 기온 ${w.temp}℃ (체감 ${w.feelsLike}℃), 습도 ${w.reh}%, 강수량 ${w.rain}mm/h, 풍속 ${w.wind}m/s
 - 대기/보건: 미세먼지(PM10) ${air.pm10}, 초미세먼지(PM2.5) ${air.pm25}, 자외선 ${living.uv}, 식중독지수 ${living.food}
 
-[작성 형식 - 아래 4개 항목을 반드시 포함]
-1. 상황 부여 (가상 복합 위기 메시지, 3줄 이내)
-2. 시간대별 초동조치 (T+0분 / T+10분 / T+30분 단계별 핵심 조치)
-3. 역할별 임무 카드 (안전보건담당자 / 시설·방재실(협력업체) / 부서별 대피유도요원)
-4. 도상훈련 핵심 토의 과제 (현장 작동성 점검용 질문 3가지)
+[작성 형식 - 아래 두 파트를 반드시 순서대로 포함]
 
-※ 불필요한 인사말이나 마크다운 기호(#, *)를 과도하게 쓰지 말고, 공문서·보고서 스타일의 깔끔한 텍스트로 작성해 주세요.`;
+■ PART 1. 도상훈련 기본 개요
+1. 훈련 개요: 훈련명, 대상 사업장, 위기경보 단계, 가정 상황 요약(2줄)
+2. 시간대별 핵심 초동조치 요약: T+0분 / T+10분 / T+20분 / T+30분 핵심 조치
+3. 역할별 임무 카드: 통제관(안전보건담당자) / 시설·방재실(협력업체) / 부서별 대피유도요원 / 전 직원
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+■ PART 2. 실전 도상훈련 진행 시나리오 (단계별 상황 부여 및 대응 대본)
+※ 실제 훈련처럼 통제관의 [상황 메시지 부여]와 각 담당자의 [실제 보고·지시·조치 대사] 형식으로 작성할 것.
+※ 모든 대사는 반드시 큰따옴표(" ")를 사용해 실제 말하듯이 자연스러운 구어체 대본으로 작성할 것.
+- [1단계: 상황 접수 및 전파 (T+0분)]
+  · 통제관(상황 부여): 관제 시스템 경보 발령 및 초기 현장 상황 메시지 낭독
+  · 시설·방재실 → 안전보건담당자 보고 대사
+  · 안전보건담당자 전파 및 초동 지시 대사
+- [2단계: 초동대응 및 현장 통제 (T+10분)]
+  · 시설·방재실(협력업체) 현장 방호조치 수행 및 보고 대사
+  · 부서별 대피유도요원 직원 안내 및 점검 대사
+- [3단계: 돌발 복합위기 발생 및 비상대응 (T+20분)]
+  · 통제관(돌발 메시지 부여): 재난 유형에 맞는 현실적인 돌발 변수 1건 부여 (예: 지하 전기실 누수·정전, 옥외작업자 온열질환 쓰러짐, 배관 동파 등)
+  · 현장 담당자 긴급 상황 보고 및 119 신고·응급대응 대사
+  · 안전보건담당자 비상대피 또는 작업중지 명령 및 경영진 보고 대사
+- [4단계: 상황 수습 및 강평 (T+30분)]
+  · 피해 현황 및 인원 점검 결과 보고 대사
+  · 통제관 훈련 종료 선언 및 도상훈련 핵심 토의 과제 3가지 제시
+
+※ 불필요한 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성해 주세요.`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
   try {
     const res = await fetch(url, {
@@ -319,7 +338,7 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 1500 }
+        generationConfig: { temperature: 0.4, maxOutputTokens: 3000 }
       })
     });
     const data = await res.json();
