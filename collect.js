@@ -70,33 +70,52 @@ function calcFoodIndex(temp, reh) {
 }
 
 async function fetchKmaWeather(nx, ny) {
-  if (!KMA_API_KEY) return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-" };
+  if (!KMA_API_KEY) return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0 };
   const target = getKstDate(-60 * 60 * 1000);
   const yyyy = target.getUTCFullYear();
   const mm = String(target.getUTCMonth() + 1).padStart(2, "0");
   const dd = String(target.getUTCDate()).padStart(2, "0");
   const hh = String(target.getUTCHours()).padStart(2, "0");
 
-  const url = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst`
+  const ncstUrl = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst`
     + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
     + `&numOfRows=10&pageNo=1&dataType=JSON`
     + `&base_date=${yyyy}${mm}${dd}&base_time=${hh}00&nx=${nx}&ny=${ny}`;
 
+  const fcstUrl = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtFcst`
+    + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+    + `&numOfRows=60&pageNo=1&dataType=JSON`
+    + `&base_date=${yyyy}${mm}${dd}&base_time=${hh}30&nx=${nx}&ny=${ny}`;
+
+  let temp = "-", reh = "-", rain = 0, wind = 0, pty = 0, sky = 1;
+
   try {
-    const res = await fetch(url);
-    const data = await res.json();
-    const items = data.response?.body?.items?.item || [];
-    let temp = "-", reh = "-", rain = 0, wind = 0;
-    items.forEach(item => {
+    const [ncstRes, fcstRes] = await Promise.all([
+      fetch(ncstUrl).then(r => r.json()).catch(() => null),
+      fetch(fcstUrl).then(r => r.json()).catch(() => null)
+    ]);
+
+    const ncstItems = ncstRes?.response?.body?.items?.item || [];
+    ncstItems.forEach(item => {
       if (item.category === "T1H") temp = parseFloat(item.obsrValue);
       if (item.category === "REH") reh = parseFloat(item.obsrValue);
       if (item.category === "RN1") rain = parseFloat(item.obsrValue);
       if (item.category === "WSD") wind = parseFloat(item.obsrValue);
+      if (item.category === "PTY") pty = parseInt(item.obsrValue, 10) || 0;
     });
-    return { temp, reh, rain, wind, feelsLike: calcFeelsLike(temp, reh, wind) };
+
+    const fcstItems = fcstRes?.response?.body?.items?.item || [];
+    const skyItem = fcstItems.find(item => item.category === "SKY");
+    if (skyItem) sky = parseInt(skyItem.fcstValue, 10) || 1;
+    if (pty === 0) {
+      const ptyItem = fcstItems.find(item => item.category === "PTY");
+      if (ptyItem) pty = parseInt(ptyItem.fcstValue, 10) || 0;
+    }
+
+    return { temp, reh, rain, wind, feelsLike: calcFeelsLike(temp, reh, wind), sky, pty };
   } catch (e) {
     console.error("기상청 API 오류:", e.message);
-    return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-" };
+    return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0 };
   }
 }
 
@@ -386,7 +405,6 @@ async function main() {
     const prevSite = (prevData.results || []).find(p => p.name === site.name);
     let scenario = null;
 
-    // 3단계(경계) 또는 4단계(심각)일 때만 AI 도상훈련 시나리오 생성 (동일 단계 유지 시 기존 시나리오 재사용)
     if (risk.level === "경계" || risk.level === "심각") {
       if (prevSite?.risk?.level === risk.level && prevSite?.scenario?.content) {
         scenario = prevSite.scenario;
