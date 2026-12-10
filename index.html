@@ -747,6 +747,14 @@
     display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
   }
 </style>
+  <!-- PWA 웹앱 설정 -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PoSID 재난관제">
+  <link rel="apple-touch-icon" href="./기관%20로고.jpg">
 </head>
 <body>
 <div class="container">
@@ -2583,6 +2591,12 @@
     win.document.close();
   }
 </script>
+  // PWA 서비스 워커 등록
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 </body>
 <!-- AI 연간·전년대비 사후분석 보고서 모달 -->
 <div class="annual-modal-backdrop" id="annualModal">
