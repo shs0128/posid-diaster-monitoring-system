@@ -355,7 +355,7 @@
   .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .card-header h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--text-main); }
 
-  .badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+  .badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
   .bg-blue, .bg-green { background: #dbeafe; color: #1d4ed8; }
   .bg-yellow { background: #fef3c7; color: #b45309; }
   .bg-orange { background: #ffedd5; color: #c2410c; }
@@ -1003,7 +1003,7 @@
         <table class="criteria-table">
           <thead>
             <tr>
-              <th style="width:95px;">단계</th>
+              <th style="width:120px;">단계</th>
               <th>주요 발령 조건</th>
               <th>현장 기본 조치</th>
             </tr>
@@ -2185,7 +2185,7 @@
             risk: {
               level: "심각", color: "#ef4444", badge: "bg-red",
               action: "극한 호우 심각 - 옥외작업 전면 중지, 지하 전기실 차수판 배치 및 비상대응 가동",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["호우경보", "강풍주의보"],
             weather: { temp: 23.4, feelsLike: 25.1, rain: 54.0, wind: 16.2, sky: 4, pty: 1 },
@@ -2202,7 +2202,7 @@
             risk: {
               level: "경계", color: "#f97316", badge: "bg-orange",
               action: "호우 경계 - 옥상 드레인·배수로 긴급점검 및 지하 시설물 누수 모니터링",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["호우경보"],
             weather: { temp: 23.6, feelsLike: 25.2, rain: 38.5, wind: 12.4, sky: 4, pty: 1 },
@@ -2219,7 +2219,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "호우 주의 - 지상 주차장 배수 상태 확인 및 미끄럼 주의 표지 설치",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["호우주의보"],
             weather: { temp: 24.5, feelsLike: 26.0, rain: 16.0, wind: 7.2, sky: 4, pty: 1 },
@@ -2231,7 +2231,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "강수·강풍 주의 - 옥외 부착물 및 창호 잠금 상태 점검",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["강풍주의보"],
             weather: { temp: 25.1, feelsLike: 26.3, rain: 11.5, wind: 10.2, sky: 4, pty: 1 },
@@ -2267,7 +2267,7 @@
             risk: {
               level: "심각", color: "#ef4444", badge: "bg-red",
               action: "극한 폭염·식중독 위험 - 14~17시 옥외작업 전면 중지, 온열질환 비상대응 및 급식 비가열 메뉴 제한",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["폭염경보"],
             weather: { temp: 37.8, feelsLike: 39.2, rain: 0, wind: 1.2, sky: 1, pty: 0 },
@@ -2284,7 +2284,7 @@
             risk: {
               level: "경계", color: "#f97316", badge: "bg-orange",
               action: "폭염 경계 - 옥외작업 매시간 15분 휴식 부여, 식염포도당·쿨토시 지급 및 냉방기 점검",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["폭염경보"],
             weather: { temp: 35.6, feelsLike: 36.8, rain: 0, wind: 1.5, sky: 1, pty: 0 },
@@ -2301,7 +2301,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "폭염 주의 - 물·그늘·휴식 3대 수칙 준수 및 구내식당 조리실 환기팬 가동",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["폭염주의보"],
             weather: { temp: 33.4, feelsLike: 34.1, rain: 0, wind: 2.1, sky: 1, pty: 0 },
@@ -2313,7 +2313,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "폭염 주의 - 옥외 미화·시설 근무자 보냉장구 지급 및 수분 섭취 안내",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["폭염주의보"],
             weather: { temp: 33.2, feelsLike: 33.9, rain: 0, wind: 2.0, sky: 1, pty: 0 },
@@ -2349,7 +2349,7 @@
             risk: {
               level: "심각", color: "#ef4444", badge: "bg-red",
               action: "한파·대설 심각 - 옥외작업 중지, 출입구·주차장 경사로 제설제 집중 살포 및 배관 동파 긴급점검",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["한파경보", "대설경보"],
             weather: { temp: -14.2, feelsLike: -19.8, rain: 6.5, wind: 7.2, sky: 4, pty: 3 },
@@ -2366,7 +2366,7 @@
             risk: {
               level: "경계", color: "#f97316", badge: "bg-orange",
               action: "한파·대설 경계 - 보일러·기계실 동파 방지 점검 및 새벽 출근 근무자 방한장구 지급",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["한파경보", "대설주의보"],
             weather: { temp: -13.8, feelsLike: -18.5, rain: 4.0, wind: 6.4, sky: 4, pty: 3 },
@@ -2383,7 +2383,7 @@
             risk: {
               level: "경계", color: "#f97316", badge: "bg-orange",
               action: "대설 경계 - 지상 주차장 보행로 제설 및 진출입 경보장치 정상 작동 점검",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["대설경보"],
             weather: { temp: -7.5, feelsLike: -12.1, rain: 5.5, wind: 5.8, sky: 4, pty: 3 },
@@ -2400,7 +2400,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "한파 주의 - 옥외 배관 보온재 점검 및 전열기구 화재 예방 순찰",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["한파주의보"],
             weather: { temp: -8.2, feelsLike: -11.4, rain: 0, wind: 3.9, sky: 3, pty: 0 },
@@ -2436,7 +2436,7 @@
             risk: {
               level: "심각", color: "#ef4444", badge: "bg-red",
               action: "태풍·강풍 심각 - 옥외작업 전면 중지, 간판·실외기 결속 및 창호 파손 대비 비상대응",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["태풍경보", "강풍경보"],
             weather: { temp: 22.1, feelsLike: 19.8, rain: 34.0, wind: 23.4, sky: 4, pty: 1 },
@@ -2453,7 +2453,7 @@
             risk: {
               level: "경계", color: "#f97316", badge: "bg-orange",
               action: "강풍 경계 - 옥외 부착물·현수막 철거 및 낙하물 위험 구역 통제",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["강풍경보"],
             weather: { temp: 21.4, feelsLike: 19.5, rain: 14.5, wind: 15.6, sky: 4, pty: 1 },
@@ -2470,7 +2470,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "미세먼지 매우나쁨 주의 - 옥외작업자 KF94 마스크 지급 및 공조기 필터 가동",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["미세먼지 주의보"],
             weather: { temp: 17.8, feelsLike: 17.5, rain: 0, wind: 2.5, sky: 3, pty: 0 },
@@ -2482,7 +2482,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "미세먼지 매우나쁨 주의 - 창문 밀폐, 실내 공기청정기 가동 및 옥외작업 최소화",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["미세먼지 주의보"],
             weather: { temp: 17.6, feelsLike: 17.3, rain: 0, wind: 2.4, sky: 3, pty: 0 },
@@ -2494,7 +2494,7 @@
             risk: {
               level: "주의", color: "#eab308", badge: "bg-yellow",
               action: "강풍 주의 - 옥외 시설물 점검 및 출입구 자동문 풍압 확인",
-              checklist: "https://form.naver.com"
+              checklist: "https://naver.me/x2YpG3Bq"
             },
             warnings: ["강풍주의보"],
             weather: { temp: 20.2, feelsLike: 18.9, rain: 4.5, wind: 10.4, sky: 4, pty: 1 },
