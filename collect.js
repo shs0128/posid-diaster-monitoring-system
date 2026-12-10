@@ -439,5 +439,116 @@ async function main() {
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
   console.log(`수집 완료: ${updatedAt}`);
 }
+// 연도별 연간 통계 파일(annual_YYYY.json) 자동 누적 함수
+function updateAnnualStats(results) {
+  const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const year = kstNow.getUTCFullYear();
+  const month = String(kstNow.getUTCMonth() + 1).padStart(2, "0");
+  const mmdd = `${month}-${String(kstNow.getUTCDate()).padStart(2, "0")}`;
+  const timeLabel = kstNow.toISOString().replace("T", " ").slice(0, 16) + " KST";
+  const filePath = `annual_${year}.json`;
 
+  let annual = {
+    year,
+    updatedAt: timeLabel,
+    totalCycles: 0,
+    monthlyAlerts: {}, // { "07": { "주의": 0, "경계": 0, "심각": 0 } }
+    sites: {}
+  };
+
+  if (fs.existsSync(filePath)) {
+    try {
+      annual = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    } catch (e) {
+      console.error("기존 연간 통계 파싱 실패, 새로 초기화합니다:", e.message);
+    }
+  }
+
+  annual.updatedAt = timeLabel;
+  annual.totalCycles = (annual.totalCycles || 0) + 1;
+  if (!annual.monthlyAlerts[month]) {
+    annual.monthlyAlerts[month] = { "주의": 0, "경계": 0, "심각": 0 };
+  }
+
+  // 재난 유형 분류 보조 함수
+  const detectHazards = (r) => {
+    const hazards = new Set();
+    const text = (r.warnings || []).join(" ") + " " + (r.risk?.action || "");
+    if (/호우|침수/.test(text) || (r.weather?.rain >= 15)) hazards.add("집중호우");
+    if (/폭염|온열/.test(text) || (r.weather?.feelsLike >= 33)) hazards.add("폭염");
+    if (/한파|동파/.test(text) || (r.weather?.temp <= -10)) hazards.add("한파");
+    if (/대설|폭설|눈/.test(text) || (r.weather?.pty === 3)) hazards.add("대설");
+    if (/태풍|강풍/.test(text) || (r.weather?.wind >= 10)) hazards.add("강풍·태풍");
+    if (/미세먼지/.test(text) || (r.air?.pm10 >= 81) || (r.air?.pm25 >= 36)) hazards.add("미세먼지");
+    if (/식중독/.test(text) || (r.living?.food >= 71)) hazards.add("식중독");
+    if (hazards.size === 0 && r.risk?.level !== "관심" && r.risk?.level !== "정상") {
+      hazards.add("기타기상");
+    }
+    return Array.from(hazards);
+  };
+
+  results.forEach((r) => {
+    const name = r.name;
+    if (!annual.sites[name]) {
+      annual.sites[name] = {
+        levelCounts: { "주의": 0, "경계": 0, "심각": 0 },
+        alertDays: { "주의": [], "경계": [], "심각": [] },
+        hazardDays: {}, // 재난유형별 발생 일자(MM-DD) 배열
+        extremes: {
+          maxTemp: { val: -999, at: "" },
+          minTemp: { val: 999, at: "" },
+          maxFeelsLike: { val: -999, at: "" },
+          maxRain: { val: 0, at: "" },
+          maxWind: { val: 0, at: "" },
+          maxPm10: { val: 0, at: "" },
+          maxPm25: { val: 0, at: "" }
+        }
+      };
+    }
+
+    const s = annual.sites[name];
+    const lvl = r.risk?.level;
+
+    // 1) 주의·경계·심각 누적 (감지 횟수 + 중복 제거 발생 일수)
+    if (lvl === "주의" || lvl === "경계" || lvl === "심각") {
+      s.levelCounts[lvl] = (s.levelCounts[lvl] || 0) + 1;
+      annual.monthlyAlerts[month][lvl] = (annual.monthlyAlerts[month][lvl] || 0) + 1;
+
+      if (!s.alertDays[lvl].includes(mmdd)) {
+        s.alertDays[lvl].push(mmdd);
+      }
+
+      detectHazards(r).forEach((hz) => {
+        if (!s.hazardDays[hz]) s.hazardDays[hz] = [];
+        if (!s.hazardDays[hz].includes(mmdd)) s.hazardDays[hz].push(mmdd);
+      });
+    }
+
+    // 2) 기상·대기질 연간 극값 갱신
+    const w = r.weather || {};
+    const a = r.air || {};
+    if (typeof w.temp === "number") {
+      if (w.temp > s.extremes.maxTemp.val) s.extremes.maxTemp = { val: w.temp, at: timeLabel };
+      if (w.temp < s.extremes.minTemp.val) s.extremes.minTemp = { val: w.temp, at: timeLabel };
+    }
+    if (typeof w.feelsLike === "number" && w.feelsLike > s.extremes.maxFeelsLike.val) {
+      s.extremes.maxFeelsLike = { val: w.feelsLike, at: timeLabel };
+    }
+    if (typeof w.rain === "number" && w.rain > s.extremes.maxRain.val) {
+      s.extremes.maxRain = { val: w.rain, at: timeLabel };
+    }
+    if (typeof w.wind === "number" && w.wind > s.extremes.maxWind.val) {
+      s.extremes.maxWind = { val: w.wind, at: timeLabel };
+    }
+    if (typeof a.pm10 === "number" && a.pm10 > s.extremes.maxPm10.val) {
+      s.extremes.maxPm10 = { val: a.pm10, at: timeLabel };
+    }
+    if (typeof a.pm25 === "number" && a.pm25 > s.extremes.maxPm25.val) {
+      s.extremes.maxPm25 = { val: a.pm25, at: timeLabel };
+    }
+  });
+
+  fs.writeFileSync(filePath, JSON.stringify(annual, null, 2), "utf8");
+  console.log(`연간 통계 업데이트 완료: ${filePath}`);
+}
 main();
