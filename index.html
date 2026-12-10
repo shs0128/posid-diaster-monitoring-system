@@ -2590,13 +2590,13 @@
     `);
     win.document.close();
   }
-</script>
-  // PWA 서비스 워커 등록
+    // PWA 서비스 워커 등록
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
   }
+</script>
 </body>
 <!-- AI 연간·전년대비 사후분석 보고서 모달 -->
 <div class="annual-modal-backdrop" id="annualModal">
