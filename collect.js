@@ -436,6 +436,7 @@ async function main() {
   if (logs.length > 500) logs.length = 500;
 
   fs.writeFileSync("data.json", JSON.stringify({ updatedAt, results }, null, 2), "utf8");
+  updateAnnualStats(results);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
   console.log(`수집 완료: ${updatedAt}`);
 }
