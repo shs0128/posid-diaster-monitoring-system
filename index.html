@@ -936,10 +936,6 @@
 
     <div class="demo-panel" id="demoControls">
       <div class="demo-row">
-        <input type="password" id="geminiKeyInput" class="demo-input" placeholder="Gemini API 키 입력 (AIza... · 브라우저에 1회만 저장됨)" />
-        <button class="action-btn" onclick="saveApiKey()">키 저장</button>
-      </div>
-      <div class="demo-row">
         <select id="demoSite" class="demo-select">
           <option value="당산(본사)">당산(본사)</option>
           <option value="영등포">영등포</option>
@@ -987,6 +983,7 @@
   // GitHub API 경로
   const API_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/contents";
   const BLOB_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/git/blobs";
+  const AI_PROXY_URL = "https://posid-ai-proxy.shs87567850.workers.dev/";
 
   // 로컬 '기관 로고.jpg' 없을 시 GitHub 저장소에서 자동 로드
   let logoFallbackTried = false;
@@ -1635,21 +1632,10 @@
 
   function openLiveDemoModal() {
     document.getElementById("demoControls").style.display = "flex";
-    const savedKey = localStorage.getItem("posid_gemini_key") || "";
-    document.getElementById("geminiKeyInput").value = savedKey;
     document.getElementById("scenarioTitle").textContent = "실시간 AI 도상훈련 시나리오 생성 데모";
     document.getElementById("scenarioMeta").textContent = "사업장과 가상 재난 조건을 선택한 뒤 [실시간 AI 생성]을 누르면 Gemini AI가 즉석에서 시나리오를 작성합니다.";
-    document.getElementById("scenarioContent").textContent = savedKey
-      ? "상단에서 사업장·재난유형·위기경보 단계를 선택하고 [실시간 AI 생성] 버튼을 눌러주세요."
-      : "먼저 상단 입력창에 Gemini API 키(AIza...)를 입력하고 [키 저장]을 누른 뒤 [실시간 AI 생성]을 실행해 주세요.";
+    document.getElementById("scenarioContent").textContent = "상단에서 사업장·재난유형·위기경보 단계를 선택하고 [실시간 AI 생성] 버튼을 눌러주세요.";
     document.getElementById("scenarioModal").classList.add("open");
-  }
-
-  function saveApiKey() {
-    const key = document.getElementById("geminiKeyInput").value.trim();
-    if (!key) { alert("API 키를 입력해 주세요."); return; }
-    localStorage.setItem("posid_gemini_key", key);
-    alert("Gemini API 키가 현재 브라우저에 저장되었습니다.");
   }
 
   const HAZARD_PRESETS = {
@@ -1661,9 +1647,6 @@
   };
 
   async function runLiveAiDemo() {
-    const apiKey = document.getElementById("geminiKeyInput").value.trim() || localStorage.getItem("posid_gemini_key") || "";
-    if (!apiKey) { alert("먼저 Gemini API 키를 입력해 주세요."); return; }
-    localStorage.setItem("posid_gemini_key", apiKey);
 
     const siteName = document.getElementById("demoSite").value;
     const hazardKey = document.getElementById("demoHazard").value;
@@ -1719,8 +1702,7 @@
 ※ 불필요한 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성해 주세요.`;
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
+      const res = await fetch(AI_PROXY_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1735,10 +1717,11 @@
         metaEl.textContent = `실시간 AI 생성 완료 (${nowStr}) | 조건: ${siteName} · ${level} · ${p.wrn}`;
         contentEl.textContent = text.trim();
       } else {
-        contentEl.textContent = `AI 응답 오류:\n${JSON.stringify(data, null, 2)}`;
+        const errMsg = data?.error?.message || JSON.stringify(data, null, 2);
+        contentEl.textContent = `AI 응답 안내:\n${errMsg}`;
       }
     } catch (e) {
-      contentEl.textContent = `AI 서버 연결 실패: ${e.message}\n\n※ 사내망에서 외부 AI API(generativelanguage.googleapis.com)가 차단된 경우, 모바일 핫스팟이나 외부망 환경에서 시연해 주세요.`;
+      contentEl.textContent = `AI 중계 서버 연결 실패: ${e.message}\n\n※ 사내망에서 외부 접속이 차단된 경우, 모바일 핫스팟이나 외부망 환경에서 시연해 주세요.`;
     } finally {
       btn.disabled = false;
       btn.textContent = "실시간 AI 생성";
@@ -2395,10 +2378,6 @@
       .map(y => `<option value="${y}">${y}년 (${y - 1}년 대비 비교)</option>`)
       .join("");
 
-    // 저장된 API 키 자동 불러오기
-    const savedKey = localStorage.getItem("posid_gemini_api_key") || "";
-    document.getElementById("annualApiKey").value = savedKey;
-
     modal.classList.add("open");
   }
 
@@ -2471,16 +2450,9 @@
   async function generateAnnualReport() {
     const targetYear = Number(document.getElementById("annualYearSelect").value);
     const prevYear = targetYear - 1;
-    const apiKey = document.getElementById("annualApiKey").value.trim();
     const useDemo = document.getElementById("annualDemoCheck").checked;
     const statusEl = document.getElementById("annualDataStatus");
     const outputEl = document.getElementById("annualReportOutput");
-
-    if (!apiKey) {
-      alert("Gemini API 키를 입력해 주세요.");
-      return;
-    }
-    localStorage.setItem("posid_gemini_api_key", apiKey);
 
     outputEl.textContent = "연간 누적 데이터를 불러와 AI 사후분석 보고서를 작성하고 있습니다... (약 10~15초 소요)";
 
@@ -2537,7 +2509,7 @@
 
     try {
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+        AI_PROXY_URL,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2551,7 +2523,7 @@
       lastGeneratedAnnualReport = text.trim();
       outputEl.textContent = lastGeneratedAnnualReport;
     } catch (err) {
-      outputEl.textContent = `AI 보고서 생성 중 오류가 발생했습니다.\n사유: ${err.message}\n\nAPI 키가 올바른지 확인해 주세요.`;
+      outputEl.textContent = `AI 보고서 생성 중 오류가 발생했습니다.\n사유: ${err.message}\n\n잠시 후 다시 시도해 주세요.`;
     }
   }
 
@@ -2597,7 +2569,7 @@
     });
   }
 </script>
-</body>
+
 <!-- AI 연간·전년대비 사후분석 보고서 모달 -->
 <div class="annual-modal-backdrop" id="annualModal">
   <div class="annual-modal">
@@ -2613,8 +2585,6 @@
       <label style="font-size:13px; font-weight:700;">분석 연도:</label>
       <select id="annualYearSelect"></select>
 
-      <input type="password" id="annualApiKey" placeholder="Gemini API 키 입력 (브라우저 저장)" style="width:220px;">
-
       <label class="annual-demo-label" title="데이터가 아직 부족한 도입 첫해에도 전년대비 비교 보고서를 시연할 수 있습니다.">
         <input type="checkbox" id="annualDemoCheck">
         시연용 모의 전년대비 데이터 사용
@@ -2626,7 +2596,7 @@
     </div>
 
     <div class="annual-modal-body" id="annualReportOutput">
-      상단에서 분석 연도와 Gemini API 키를 입력한 뒤 <strong>[AI 보고서 생성]</strong>을 클릭하세요.
+      상단에서 분석 연도를 선택한 뒤 <strong>[AI 보고서 생성]</strong>을 클릭하세요.
       <br><br>• 전년 통계 파일(<code>annual_YYYY.json</code>)이 GitHub에 있으면 자동으로 <strong>전년대비(YoY) 비교 분석</strong>이 포함됩니다.
       <br>• 도입 첫해이거나 보고·평가 시연이 필요할 때는 <strong>[시연용 모의 전년대비 데이터 사용]</strong>을 체크해 바로 미리보실 수 있습니다.
     </div>
@@ -2636,5 +2606,6 @@
       <button class="action-btn" style="background:#0f172a; color:#fff; border-color:#0f172a;" onclick="printAnnualReport()">A4 인쇄 / PDF 저장</button>
     </div>
   </div>
-</div>  
+</div>
+</body>
 </html>
