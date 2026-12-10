@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-10 09:36 KST",
-  "totalCycles": 1,
+  "updatedAt": "2026-12-10 10:36 KST",
+  "totalCycles": 2,
   "monthlyAlerts": {
     "12": {
       "주의": 0,
@@ -24,16 +24,16 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 3.7,
-          "at": "2026-12-10 09:36 KST"
+          "val": 3.8,
+          "at": "2026-12-10 10:36 KST"
         },
         "minTemp": {
           "val": 3.7,
           "at": "2026-12-10 09:36 KST"
         },
         "maxFeelsLike": {
-          "val": 0.9,
-          "at": "2026-12-10 09:36 KST"
+          "val": 1.3,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxRain": {
           "val": 1.5,
@@ -44,12 +44,12 @@
           "at": "2026-12-10 09:36 KST"
         },
         "maxPm10": {
-          "val": 0,
-          "at": ""
+          "val": 5,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxPm25": {
-          "val": 0,
-          "at": ""
+          "val": 1,
+          "at": "2026-12-10 10:36 KST"
         }
       }
     },
@@ -67,16 +67,16 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 3.7,
-          "at": "2026-12-10 09:36 KST"
+          "val": 3.8,
+          "at": "2026-12-10 10:36 KST"
         },
         "minTemp": {
           "val": 3.7,
           "at": "2026-12-10 09:36 KST"
         },
         "maxFeelsLike": {
-          "val": 0.9,
-          "at": "2026-12-10 09:36 KST"
+          "val": 1.3,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxRain": {
           "val": 1.5,
@@ -110,8 +110,8 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 9.2,
-          "at": "2026-12-10 09:36 KST"
+          "val": 9.7,
+          "at": "2026-12-10 10:36 KST"
         },
         "minTemp": {
           "val": 9.2,
@@ -126,16 +126,16 @@
           "at": "2026-12-10 09:36 KST"
         },
         "maxWind": {
-          "val": 2.2,
-          "at": "2026-12-10 09:36 KST"
+          "val": 3.4,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxPm10": {
-          "val": 4,
-          "at": "2026-12-10 09:36 KST"
+          "val": 6,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxPm25": {
-          "val": 2,
-          "at": "2026-12-10 09:36 KST"
+          "val": 6,
+          "at": "2026-12-10 10:36 KST"
         }
       }
     },
@@ -153,16 +153,16 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 6.2,
-          "at": "2026-12-10 09:36 KST"
+          "val": 6.3,
+          "at": "2026-12-10 10:36 KST"
         },
         "minTemp": {
           "val": 6.2,
           "at": "2026-12-10 09:36 KST"
         },
         "maxFeelsLike": {
-          "val": 8.6,
-          "at": "2026-12-10 09:36 KST"
+          "val": 8.7,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxRain": {
           "val": 0.5,
@@ -173,8 +173,8 @@
           "at": "2026-12-10 09:36 KST"
         },
         "maxPm10": {
-          "val": 2,
-          "at": "2026-12-10 09:36 KST"
+          "val": 6,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxPm25": {
           "val": 2,
@@ -196,16 +196,16 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 6.6,
-          "at": "2026-12-10 09:36 KST"
+          "val": 6.8,
+          "at": "2026-12-10 10:36 KST"
         },
         "minTemp": {
           "val": 6.6,
           "at": "2026-12-10 09:36 KST"
         },
         "maxFeelsLike": {
-          "val": 6,
-          "at": "2026-12-10 09:36 KST"
+          "val": 9.4,
+          "at": "2026-12-10 10:36 KST"
         },
         "maxRain": {
           "val": 1,
