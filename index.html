@@ -702,6 +702,50 @@
     #scenarioModal .modal-box { max-height: none; box-shadow: none; border: none; }
     #scenarioModal .modal-footer, #scenarioModal .modal-close, #demoControls { display: none !important; }
   }
+/* AI 연간 사후분석 보고서 모달 */
+  .annual-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px); display: none; align-items: center;
+    justify-content: center; z-index: 9999; padding: 18px;
+  }
+  .annual-modal-backdrop.open { display: flex; }
+  .annual-modal {
+    background: var(--surface, #ffffff); color: var(--text-main, #0f172a);
+    border: 1px solid var(--border, #e2e8f0); border-radius: 18px;
+    width: 100%; max-width: 880px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  }
+  .annual-modal-head {
+    padding: 18px 24px; border-bottom: 1px solid var(--border, #e2e8f0);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .annual-modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+  .annual-modal-controls {
+    padding: 14px 24px; background: var(--surface-sub, #f8fafc);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .annual-modal-controls select, .annual-modal-controls input[type="password"] {
+    padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 13px; background: var(--surface, #fff); color: var(--text-main, #0f172a);
+  }
+  .annual-demo-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: var(--text-sub, #475569); cursor: pointer;
+  }
+  .annual-modal-body {
+    padding: 22px 24px; overflow-y: auto; flex: 1;
+    font-size: 14.5px; line-height: 1.75; white-space: pre-wrap;
+  }
+  .annual-status-pill {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  }
+  .annual-modal-foot {
+    padding: 14px 24px; border-top: 1px solid var(--border, #e2e8f0);
+    display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  }
 </style>
 </head>
 <body>
@@ -727,6 +771,7 @@
     </div>
     <div class="controls">
       <button class="action-btn hide-in-kiosk" id="soundBtn" onclick="toggleSound()">알림음 OFF</button>
+      <button class="action-btn hide-in-kiosk" onclick="openAnnualReportModal()">AI 연간 사후분석</button>
       <button class="action-btn hide-in-kiosk" id="simBtn" onclick="toggleSimMode()">모의 시연</button>
       <button class="action-btn hide-in-kiosk" id="kioskBtn" onclick="toggleKioskMode()">관제화면 모드</button>
       <button class="action-btn kiosk-exit-btn" onclick="toggleKioskMode()">관제모드 종료 (ESC)</button>
@@ -2328,6 +2373,254 @@
     }
     return _origLoadDashboard(isManual);
   };  loadDashboard(false);
+  // === AI 연간·전년대비(YoY) 사후분석 보고서 기능 ===
+  const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/shs0128/posid-diaster-monitoring-system/main";
+  let lastGeneratedAnnualReport = "";
+
+  function openAnnualReportModal() {
+    const modal = document.getElementById("annualModal");
+    const yearSel = document.getElementById("annualYearSelect");
+    const thisYear = new Date().getFullYear();
+
+    // 최근 3개 연도 옵션 생성
+    yearSel.innerHTML = [thisYear, thisYear - 1, thisYear - 2]
+      .map(y => `<option value="${y}">${y}년 (${y - 1}년 대비 비교)</option>`)
+      .join("");
+
+    // 저장된 API 키 자동 불러오기
+    const savedKey = localStorage.getItem("posid_gemini_api_key") || "";
+    document.getElementById("annualApiKey").value = savedKey;
+
+    modal.classList.add("open");
+  }
+
+  function closeAnnualReportModal() {
+    document.getElementById("annualModal").classList.remove("open");
+  }
+
+  async function fetchAnnualFile(year) {
+    try {
+      const res = await fetch(`${GITHUB_RAW_BASE}/annual_${year}.json?t=${Date.now()}`);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
+  // 시연·테스트용 5개 사업장 연간 모의 통계 (전년 대비 비교용)
+  function getDemoAnnualPair(targetYear) {
+    const prevYear = targetYear - 1;
+    const prevData = {
+      year: prevYear,
+      updatedAt: `${prevYear}-12-31 23:30 KST (시연 데이터)`,
+      monthlyAlerts: { "01": { "주의": 5, "경계": 2, "심각": 0 }, "07": { "주의": 12, "경계": 5, "심각": 1 }, "08": { "주의": 15, "경계": 6, "심각": 1 }, "12": { "주의": 6, "경계": 1, "심각": 0 } },
+      sites: {
+        "당산(본사)": { alertDays: { "주의": 9, "경계": 3, "심각": 0 }, hazardDays: { "집중호우": 6, "폭염": 4, "한파": 3, "미세먼지": 5 }, extremes: { maxTemp: { val: 35.4, at: `${prevYear}-08-04` }, minTemp: { val: -12.1, at: `${prevYear}-01-21` }, maxRain: { val: 42.5, at: `${prevYear}-07-18` }, maxWind: { val: 13.2, at: `${prevYear}-09-02` }, maxPm10: { val: 152, at: `${prevYear}-03-29` } } },
+        "영등포": { alertDays: { "주의": 8, "경계": 2, "심각": 0 }, hazardDays: { "집중호우": 5, "폭염": 4, "한파": 3, "미세먼지": 5 }, extremes: { maxTemp: { val: 35.1, at: `${prevYear}-08-04` }, minTemp: { val: -11.8, at: `${prevYear}-01-21` }, maxRain: { val: 39.0, at: `${prevYear}-07-18` }, maxWind: { val: 12.6, at: `${prevYear}-09-02` }, maxPm10: { val: 148, at: `${prevYear}-03-29` } } },
+        "부산지사": { alertDays: { "주의": 7, "경계": 4, "심각": 1 }, hazardDays: { "강풍·태풍": 9, "집중호우": 4, "폭염": 2 }, extremes: { maxTemp: { val: 33.8, at: `${prevYear}-08-11` }, minTemp: { val: -4.2, at: `${prevYear}-01-22` }, maxRain: { val: 48.0, at: `${prevYear}-08-27` }, maxWind: { val: 21.4, at: `${prevYear}-08-27` }, maxPm10: { val: 96, at: `${prevYear}-04-12` } } },
+        "대구지사": { alertDays: { "주의": 11, "경계": 5, "심각": 1 }, hazardDays: { "폭염": 13, "식중독": 7, "한파": 2 }, extremes: { maxTemp: { val: 37.9, at: `${prevYear}-08-06` }, minTemp: { val: -9.5, at: `${prevYear}-01-22` }, maxRain: { val: 26.0, at: `${prevYear}-07-15` }, maxWind: { val: 11.8, at: `${prevYear}-08-27` }, maxPm10: { val: 118, at: `${prevYear}-03-30` } } },
+        "광주지사": { alertDays: { "주의": 8, "경계": 3, "심각": 0 }, hazardDays: { "대설": 5, "폭염": 6, "집중호우": 4 }, extremes: { maxTemp: { val: 36.2, at: `${prevYear}-08-05` }, minTemp: { val: -10.3, at: `${prevYear}-12-22` }, maxRain: { val: 34.5, at: `${prevYear}-07-16` }, maxWind: { val: 12.1, at: `${prevYear}-08-27` }, maxPm10: { val: 124, at: `${prevYear}-04-02` } } }
+      }
+    };
+    const currData = {
+      year: targetYear,
+      updatedAt: `${targetYear}-12-10 09:00 KST (시연 데이터)`,
+      monthlyAlerts: { "01": { "주의": 7, "경계": 3, "심각": 1 }, "07": { "주의": 16, "경계": 7, "심각": 2 }, "08": { "주의": 19, "경계": 9, "심각": 2 }, "12": { "주의": 5, "경계": 2, "심각": 0 } },
+      sites: {
+        "당산(본사)": { alertDays: { "주의": 12, "경계": 5, "심각": 1 }, hazardDays: { "집중호우": 9, "폭염": 6, "한파": 5, "미세먼지": 4 }, extremes: { maxTemp: { val: 36.8, at: `${targetYear}-08-02` }, minTemp: { val: -14.2, at: `${targetYear}-01-19` }, maxRain: { val: 58.5, at: `${targetYear}-07-22` }, maxWind: { val: 15.1, at: `${targetYear}-07-22` }, maxPm10: { val: 141, at: `${targetYear}-03-18` } } },
+        "영등포": { alertDays: { "주의": 11, "경계": 4, "심각": 1 }, hazardDays: { "집중호우": 8, "폭염": 6, "한파": 5, "미세먼지": 4 }, extremes: { maxTemp: { val: 36.5, at: `${targetYear}-08-02` }, minTemp: { val: -13.9, at: `${targetYear}-01-19` }, maxRain: { val: 52.0, at: `${targetYear}-07-22` }, maxWind: { val: 14.3, at: `${targetYear}-07-22` }, maxPm10: { val: 138, at: `${targetYear}-03-18` } } },
+        "부산지사": { alertDays: { "주의": 8, "경계": 5, "심각": 1 }, hazardDays: { "강풍·태풍": 11, "집중호우": 6, "폭염": 3 }, extremes: { maxTemp: { val: 34.9, at: `${targetYear}-08-14` }, minTemp: { val: -5.1, at: `${targetYear}-01-20` }, maxRain: { val: 51.0, at: `${targetYear}-09-05` }, maxWind: { val: 23.4, at: `${targetYear}-09-05` }, maxPm10: { val: 88, at: `${targetYear}-04-08` } } },
+        "대구지사": { alertDays: { "주의": 14, "경계": 8, "심각": 2 }, hazardDays: { "폭염": 18, "식중독": 10, "한파": 3 }, extremes: { maxTemp: { val: 39.1, at: `${targetYear}-08-09` }, minTemp: { val: -10.8, at: `${targetYear}-01-20` }, maxRain: { val: 31.0, at: `${targetYear}-07-19` }, maxWind: { val: 13.4, at: `${targetYear}-09-05` }, maxPm10: { val: 112, at: `${targetYear}-03-19` } } },
+        "광주지사": { alertDays: { "주의": 10, "경계": 5, "심각": 1 }, hazardDays: { "대설": 8, "폭염": 9, "집중호우": 5 }, extremes: { maxTemp: { val: 37.3, at: `${targetYear}-08-08` }, minTemp: { val: -12.4, at: `${targetYear}-12-03` }, maxRain: { val: 41.0, at: `${targetYear}-07-20` }, maxWind: { val: 13.8, at: `${targetYear}-09-05` }, maxPm10: { val: 109, at: `${targetYear}-03-21` } } }
+      }
+    };
+    return { currData, prevData };
+  }
+
+  // 실제 JSON의 배열(MM-DD)을 AI가 읽기 쉬운 일수(숫자)로 요약
+  function summarizeForAI(raw) {
+    if (!raw) return null;
+    const sitesSummary = {};
+    Object.entries(raw.sites || {}).forEach(([name, s]) => {
+      const alertDaysCount = {};
+      Object.entries(s.alertDays || {}).forEach(([k, v]) => {
+        alertDaysCount[k] = Array.isArray(v) ? v.length : v;
+      });
+      const hazardDaysCount = {};
+      Object.entries(s.hazardDays || {}).forEach(([k, v]) => {
+        hazardDaysCount[k] = Array.isArray(v) ? v.length : v;
+      });
+      sitesSummary[name] = {
+        alertDays: alertDaysCount,
+        hazardDays: hazardDaysCount,
+        extremes: s.extremes
+      };
+    });
+    return { year: raw.year, updatedAt: raw.updatedAt, monthlyAlerts: raw.monthlyAlerts, sites: sitesSummary };
+  }
+
+  async function generateAnnualReport() {
+    const targetYear = Number(document.getElementById("annualYearSelect").value);
+    const prevYear = targetYear - 1;
+    const apiKey = document.getElementById("annualApiKey").value.trim();
+    const useDemo = document.getElementById("annualDemoCheck").checked;
+    const statusEl = document.getElementById("annualDataStatus");
+    const outputEl = document.getElementById("annualReportOutput");
+
+    if (!apiKey) {
+      alert("Gemini API 키를 입력해 주세요.");
+      return;
+    }
+    localStorage.setItem("posid_gemini_api_key", apiKey);
+
+    outputEl.textContent = "연간 누적 데이터를 불러와 AI 사후분석 보고서를 작성하고 있습니다... (약 10~15초 소요)";
+
+    let currData = null;
+    let prevData = null;
+
+    if (useDemo) {
+      const demo = getDemoAnnualPair(targetYear);
+      currData = demo.currData;
+      prevData = demo.prevData;
+      statusEl.textContent = `[시연 모드] ${targetYear}년 vs ${prevYear}년 모의 데이터 비교 분석`;
+    } else {
+      currData = await fetchAnnualFile(targetYear);
+      prevData = await fetchAnnualFile(prevYear);
+      if (!currData) {
+        statusEl.textContent = `${targetYear}년 누적 데이터 없음`;
+        outputEl.textContent = `${targetYear}년 연간 통계 파일(annual_${targetYear}.json)이 아직 GitHub에 생성되지 않았습니다.\n\n• collect.js가 최소 1회 실행된 뒤 다시 시도하거나,\n• 상단의 [시연용 모의 전년대비 데이터 사용]을 체크해 보고서 양식을 먼저 확인해 보세요.`;
+        return;
+      }
+      statusEl.textContent = prevData
+        ? `실데이터 연동 완료 (${targetYear}년 vs ${prevYear}년 전년대비 비교)`
+        : `실데이터 연동 완료 (${targetYear}년 단독 분석 · ${prevYear}년 데이터 없음)`;
+    }
+
+    const currSummary = summarizeForAI(currData);
+    const prevSummary = summarizeForAI(prevData);
+
+    const prompt = `
+당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난안전 전문 분석관입니다.
+아래 JSON 데이터를 바탕으로 경영평가 보고서 및 차년도 안전경영책임계획에 바로 활용할 수 있는 「${targetYear}년 자연재난 실시간 관제 연간 사후분석 보고서」를 공문서 개조식(■, 1., ○, -)으로 작성하세요.
+
+[분석 데이터]
+- 분석 대상 연도(${targetYear}년): ${JSON.stringify(currSummary)}
+- 전년도(${prevYear}년): ${prevSummary ? JSON.stringify(prevSummary) : "없음 (도입 첫해 단독 분석)"}
+
+[필수 포함 목차 및 작성 지침]
+■ 1. 연간 자연재난 관제 총괄 현황
+  - 5개 사업장(당산 본사, 영등포, 부산지사, 대구지사, 광주지사)의 연간 경보(주의·경계·심각) 총괄 요약
+  - 전년도 데이터가 있는 경우 전년 대비 증감 추이 및 증감률(%)을 반드시 구체적 수치로 비교 제시
+
+■ 2. 사업장별 최다·최고 위험요소 분석 (핵심)
+  - 5개 사업장 각각에 대해 가장 위험도가 높았던 핵심 재난 요소 1~2순위와 그 근거(발생 일수, 기상 극값 및 발생일)를 명확히 구분해 작성
+  - 전년 대비 위험도가 급증하거나 신규 부각된 위험요소가 있다면 강조 표시
+
+■ 3. 취약 시기 및 복합 재난 발생 패턴 분석
+  - 월별·계절별(하절기·동절기·환절기) 경보 집중 시기와 복합 재난(예: 호우+강풍, 폭염+식중독, 한파+대설) 패턴 분석
+
+■ 4. 사후 환류(복구·재발 방지) 및 차년도 개선·예산 제언
+  - 사업장별 최우선 위험요소에 맞춘 맞춤형 시설 보강 및 안전예산 투자 우선순위 제안
+  - 차년도 재난대응 훈련(도상훈련·모의 시연) 중점 시나리오 및 매뉴얼 개정 방향 제시
+
+※ 마크다운 기호(#, **, *)는 사용하지 말고, 한글(HWP) 보고서에 바로 붙여넣기 좋도록 깔끔한 텍스트 공문서 형식으로 출력하세요.
+`;
+
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      const json = await resp.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error(json?.error?.message || "응답이 비어 있습니다.");
+
+      lastGeneratedAnnualReport = text.trim();
+      outputEl.textContent = lastGeneratedAnnualReport;
+    } catch (err) {
+      outputEl.textContent = `AI 보고서 생성 중 오류가 발생했습니다.\n사유: ${err.message}\n\nAPI 키가 올바른지 확인해 주세요.`;
+    }
+  }
+
+  function copyAnnualReport() {
+    if (!lastGeneratedAnnualReport) {
+      alert("먼저 AI 보고서를 생성해 주세요.");
+      return;
+    }
+    navigator.clipboard.writeText(lastGeneratedAnnualReport)
+      .then(() => showToast ? showToast("연간 사후분석 보고서가 클립보드에 복사되었습니다.") : alert("복사 완료!"))
+      .catch(() => alert("복사에 실패했습니다."));
+  }
+
+  function printAnnualReport() {
+    if (!lastGeneratedAnnualReport) {
+      alert("먼저 AI 보고서를 생성해 주세요.");
+      return;
+    }
+    const year = document.getElementById("annualYearSelect").value;
+    const win = window.open("", "_blank", "width=900,height=1000");
+    win.document.write(`
+      <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+      <title>${year}년 자연재난 연간 사후분석 보고서</title>
+      <style>
+        @page { size: A4; margin: 18mm; }
+        body { font-family: 'Malgun Gothic', sans-serif; color: #111; line-height: 1.7; font-size: 11pt; }
+        h1 { font-size: 16pt; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 6px; }
+        .meta { font-size: 9.5pt; color: #475569; margin-bottom: 18px; }
+        pre { white-space: pre-wrap; font-family: inherit; margin: 0; }
+      </style></head><body>
+      <h1>${year}년 자연재난 실시간 관제 연간 사후분석 보고서</h1>
+      <div class="meta">우체국금융개발원 안전보건관리팀 · 출력일시: ${new Date().toLocaleString("ko-KR")}</div>
+      <pre>${lastGeneratedAnnualReport.replace(/</g, "&lt;")}</pre>
+      <script>window.onload = () => { window.print(); };<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  }
 </script>
 </body>
+<!-- AI 연간·전년대비 사후분석 보고서 모달 -->
+<div class="annual-modal-backdrop" id="annualModal">
+  <div class="annual-modal">
+    <div class="annual-modal-head">
+      <div>
+        <h3>AI 연간 자연재난 사후분석 보고서 (전년대비 비교 지원)</h3>
+        <span class="annual-status-pill" id="annualDataStatus">연도 선택 후 생성 버튼을 눌러주세요</span>
+      </div>
+      <button class="action-btn" onclick="closeAnnualReportModal()">닫기</button>
+    </div>
+
+    <div class="annual-modal-controls">
+      <label style="font-size:13px; font-weight:700;">분석 연도:</label>
+      <select id="annualYearSelect"></select>
+
+      <input type="password" id="annualApiKey" placeholder="Gemini API 키 입력 (브라우저 저장)" style="width:220px;">
+
+      <label class="annual-demo-label" title="데이터가 아직 부족한 도입 첫해에도 전년대비 비교 보고서를 시연할 수 있습니다.">
+        <input type="checkbox" id="annualDemoCheck">
+        시연용 모의 전년대비 데이터 사용
+      </label>
+
+      <button class="action-btn" style="background:#2563eb; color:#fff; border-color:#2563eb;" onclick="generateAnnualReport()">
+        AI 보고서 생성
+      </button>
+    </div>
+
+    <div class="annual-modal-body" id="annualReportOutput">
+      상단에서 분석 연도와 Gemini API 키를 입력한 뒤 <strong>[AI 보고서 생성]</strong>을 클릭하세요.
+      <br><br>• 전년 통계 파일(<code>annual_YYYY.json</code>)이 GitHub에 있으면 자동으로 <strong>전년대비(YoY) 비교 분석</strong>이 포함됩니다.
+      <br>• 도입 첫해이거나 보고·평가 시연이 필요할 때는 <strong>[시연용 모의 전년대비 데이터 사용]</strong>을 체크해 바로 미리보실 수 있습니다.
+    </div>
+
+    <div class="annual-modal-foot">
+      <button class="action-btn" onclick="copyAnnualReport()">보고서 복사</button>
+      <button class="action-btn" style="background:#0f172a; color:#fff; border-color:#0f172a;" onclick="printAnnualReport()">A4 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</div>  
 </html>
