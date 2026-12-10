@@ -1,0 +1,25 @@
+{
+  "name": "PoSID 자연재난 실시간 관제 시스템",
+  "short_name": "PoSID 재난관제",
+  "description": "우체국금융개발원 5개 사업장 자연재난 실시간 관제 및 대응 시스템",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "기관%20로고.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "기관%20로고.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
