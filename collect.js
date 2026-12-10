@@ -6,14 +6,16 @@ const AIR_API_KEY    = process.env.AIR_API_KEY || "";
 const LIVING_API_KEY = process.env.LIVING_API_KEY || "";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 
+const FORM_URL = "https://naver.me/x2YpG3Bq";
+
 const CHECKLIST_URLS = {
-  HEAT: "https://naver.me/폭염_점검표",
-  COLD: "https://naver.me/한파_점검표",
-  RAIN_WIND: "https://naver.me/풍수해_점검표",
-  DUST: "https://naver.me/미세먼지_점검표",
-  HYGIENE: "https://naver.me/구내식당_식중독_점검표",
-  UV: "https://naver.me/옥외작업_자외선_점검표",
-  EMERGENCY: "https://naver.me/긴급재난_점검표"
+  HEAT: FORM_URL,
+  COLD: FORM_URL,
+  RAIN_WIND: FORM_URL,
+  DUST: FORM_URL,
+  HYGIENE: FORM_URL,
+  UV: FORM_URL,
+  EMERGENCY: FORM_URL
 };
 
 const SITES = [
