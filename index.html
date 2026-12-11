@@ -59,6 +59,8 @@
     padding: 24px 28px 72px;
     letter-spacing: -0.02em;
     line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
     transition: background-color 0.2s, color 0.2s;
   }
 
@@ -237,6 +239,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
     transition: all 0.15s;
   }
   .action-btn:hover { background: var(--btn-neutral-hover); }
@@ -313,13 +316,13 @@
   .summary-item.active-filter[data-level="경계"] { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2); }
   .summary-item.active-filter[data-level="심각"] { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22); }
 
-  .summary-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-sub); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .summary-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
   .dot-blue { background: #3b82f6; }
   .dot-yellow { background: #eab308; }
   .dot-orange { background: #f97316; }
   .dot-red { background: #ef4444; }
-  .summary-count { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-main); }
+  .summary-count { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-main); white-space: nowrap; }
   .summary-count span { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
 
   /* 사업장 카드 그리드 */
@@ -483,7 +486,22 @@
   [data-theme="dark"] .warn-txt { color: #facc15 !important; }
   [data-theme="dark"] .danger-txt { color: #fb923c !important; }
 
-  .action-box { background: var(--action-bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; font-size: 13px; font-weight: 500; color: var(--text-sub); min-height: 58px; margin-bottom: 14px; line-height: 1.45; flex-grow: 1; }
+  .action-box {
+    background: var(--action-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sub);
+    min-height: 60px;
+    margin-bottom: 14px;
+    line-height: 1.55;
+    word-break: keep-all;
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+  }
   .card-footer { display: flex; flex-direction: column; gap: 8px; }
   .btn-check { display: inline-block; width: 100%; text-align: center; background: #2563eb; color: #ffffff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; transition: background 0.15s; }
   .btn-check:hover { background: #1d4ed8; }
@@ -2791,11 +2809,10 @@
       </button>
     </div>
 
-    <div class="annual-modal-body" id="annualReportOutput">
-      분석 연도를 선택한 뒤 <strong>[AI 보고서 생성]</strong>을 눌러주세요.
-      <br><br>• 전년도 누적 데이터가 있으면 전년 대비 비교 분석이 자동 포함됩니다.
-      <br>• 누적 데이터가 없는 경우 <strong>[모의 데이터로 시연]</strong>을 선택해 미리 확인할 수 있습니다.
-    </div>
+    <div class="annual-modal-body" id="annualReportOutput">분석 연도를 선택한 뒤 <strong>[AI 보고서 생성]</strong>을 눌러주세요.
+
+• 전년도 누적 데이터가 있으면 전년 대비 비교 분석이 자동 포함됩니다.
+• 누적 데이터가 없는 경우 <strong>[모의 데이터로 시연]</strong>을 선택해 미리 확인할 수 있습니다.</div>
 
     <div class="annual-modal-foot">
       <button class="action-btn" onclick="copyAnnualReport()">보고서 복사</button>
