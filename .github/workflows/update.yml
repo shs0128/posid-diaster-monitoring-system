@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install dependencies
+        run: npm install nodemailer
+
       - name: 공공 API 데이터 수집 실행
         env:
           KMA_API_KEY: ${{ secrets.KMA_API_KEY }}
@@ -28,6 +31,9 @@ jobs:
           LIVING_API_KEY: ${{ secrets.LIVING_API_KEY }}
           MOIS_API_KEY: ${{ secrets.MOIS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          SITE_EMAILS: ${{ secrets.SITE_EMAILS }}
         run: node collect.js
 
       - name: 변경된 데이터(data.json, logs.json) 자동 저장
