@@ -1,4 +1,5 @@
 const fs = require("fs");
+const nodemailer = require("nodemailer");
 
 const KMA_API_KEY    = process.env.KMA_API_KEY || "";
 const WRN_API_KEY    = process.env.WRN_API_KEY || "";
@@ -377,6 +378,106 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
   }
 }
 
+// 사업장별 경계·심각 격상 시 자동 메일 발송 (사업장 메일 공란 시 공통참조로 단독 발송)
+async function sendAlertEmails(newResults, prevResults = []) {
+  const user = process.env.MAIL_USER;
+  const pass = process.env.MAIL_PASS;
+  const rawEmails = process.env.SITE_EMAILS;
+
+  if (!user || !pass || !rawEmails) {
+    console.log("메일 설정(MAIL_USER/MAIL_PASS/SITE_EMAILS) 미등록 - 발송 생략");
+    return;
+  }
+
+  let emailMap = {};
+  try {
+    emailMap = JSON.parse(rawEmails);
+  } catch (e) {
+    console.error("SITE_EMAILS JSON 파싱 오류:", e.message);
+    return;
+  }
+
+  const parseList = (str) =>
+    String(str || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const commonList = parseList(emailMap["공통참조"]);
+  const levelRank = { 정상: 1, 관심: 1, 주의: 2, 경계: 3, 심각: 4 };
+
+  const prevRankMap = {};
+  (prevResults || []).forEach((item) => {
+    prevRankMap[item.name] = levelRank[item.risk?.level] || 1;
+  });
+
+  // 경계(3) 이상이면서 직전보다 단계가 올라간 사업장만 추려냄 (중복 발송 방지)
+  const targets = newResults.filter((r) => {
+    const currRank = levelRank[r.risk?.level] || 1;
+    const prevRank = prevRankMap[r.name] || 1;
+    return currRank >= 3 && currRank > prevRank;
+  });
+
+  if (targets.length === 0) return;
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass }
+  });
+
+  for (const r of targets) {
+    const siteList = parseList(emailMap[r.name]);
+    if (siteList.length === 0 && commonList.length === 0) {
+      console.log(`[${r.name}] 수신자 없음 - 메일 발송 생략`);
+      continue;
+    }
+
+    // 사업장 담당자가 비어있으면 공통참조(본인)를 받는사람(to)으로 발송
+    const to = siteList.length > 0 ? siteList.join(", ") : commonList.join(", ");
+    const ccList = siteList.length > 0 ? commonList.filter((e) => !siteList.includes(e)) : [];
+    const cc = ccList.length > 0 ? ccList.join(", ") : undefined;
+
+    const wrnText = r.warnings?.length > 0 ? r.warnings.join(", ") : "없음";
+    const checklistUrl = r.risk?.checklist || FORM_URL;
+    const dashboardUrl = "https://shs0128.github.io/posid-diaster-monitoring-system/";
+    const badgeColor = r.risk.level === "심각" ? "#dc2626" : "#ea580c";
+
+    const html = `
+      <div style="font-family:'Malgun Gothic',sans-serif; max-width:600px; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">
+        <div style="background:${badgeColor}; color:#ffffff; padding:16px 20px;">
+          <h2 style="margin:0; font-size:18px;">[PoSID 자연재난 경보] ${r.name} '${r.risk.level}' 단계 발효</h2>
+        </div>
+        <div style="padding:20px; color:#0f172a; line-height:1.6; font-size:14px;">
+          <p style="margin-top:0;"><strong>우체국금융개발원 ${r.name}</strong>에 위기경보 <strong style="color:${badgeColor};">${r.risk.level}</strong> 단계가 감지되었습니다.</p>
+          <table style="width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;">
+            <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc; width:110px;"><strong>발효 특보</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">${wrnText}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>기상 현황</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">기온 ${r.weather?.temp}℃ (체감 ${r.weather?.feelsLike}℃) · 강수 ${r.weather?.rain}mm/h · 풍속 ${r.weather?.wind}m/s</td></tr>
+            <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>대기·보건</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">미세먼지 ${r.air?.pm10} · 초미세 ${r.air?.pm25} · 자외선 ${r.living?.uv} · 식중독 ${r.living?.food}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>조치 권고</strong></td><td style="padding:8px; border:1px solid #e2e8f0;"><strong>${r.risk?.action}</strong></td></tr>
+          </table>
+          <div style="margin-top:18px;">
+            <a href="${checklistUrl}" style="display:inline-block; background:#2563eb; color:#ffffff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700; margin-right:8px;">사전점검표 작성 ↗</a>
+            <a href="${dashboardUrl}" style="display:inline-block; background:#0f172a; color:#ffffff; text-decoration:none; padding:10px 16px; border-radius:8px; font-weight:700;">실시간 관제 대시보드 ↗</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    try {
+      await transporter.sendMail({
+        from: `"[PoSID] 자연재난 실시간 관제" <${user}>`,
+        to,
+        cc,
+        subject: `[PoSID 재난경보] ${r.name} '${r.risk.level}' 단계 발효 안내`,
+        html
+      });
+      console.log(`[${r.name}] 경보 메일 발송 완료 (to: ${to})`);
+    } catch (err) {
+      console.error(`[${r.name}] 메일 발송 실패:`, err.message);
+    }
+  }
+}
+
 async function main() {
   const kst = getKstDate();
   const updatedAt = `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, "0")}-${String(kst.getUTCDate()).padStart(2, "0")} ${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")} (KST)`;
@@ -437,11 +538,15 @@ async function main() {
 
   if (logs.length > 500) logs.length = 500;
 
+  // 경계·심각 격상 시 자동 메일 발송
+  await sendAlertEmails(results, prevData.results || []);
+
   fs.writeFileSync("data.json", JSON.stringify({ updatedAt, results }, null, 2), "utf8");
   updateAnnualStats(results);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
   console.log(`수집 완료: ${updatedAt}`);
 }
+
 // 연도별 연간 통계 파일(annual_YYYY.json) 자동 누적 함수
 function updateAnnualStats(results) {
   const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -554,4 +659,5 @@ function updateAnnualStats(results) {
   fs.writeFileSync(filePath, JSON.stringify(annual, null, 2), "utf8");
   console.log(`연간 통계 업데이트 완료: ${filePath}`);
 }
+
 main();
