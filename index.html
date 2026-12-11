@@ -64,7 +64,7 @@
 
   .container { max-width: 1480px; margin: 0 auto; }
 
-  /* 관제실 전체화면 모드 (Kiosk) - 화면 꽉 채우기 & 대형 확대 */
+  /* 관제실 전체화면 모드 (Kiosk) */
   body.kiosk-mode {
     padding: 18px 26px 56px;
     min-height: 100vh;
@@ -142,7 +142,6 @@
   .title-wrap { display: flex; flex-direction: column; gap: 6px; }
   .title-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
-  /* 기관 로고 (라이트모드: 배경 투명화 / 다크모드: 가독성 유지) */
   .logo-badge {
     display: inline-flex;
     align-items: center;
@@ -323,7 +322,7 @@
   .summary-count { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-main); }
   .summary-count span { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
 
-  /* 사업장 카드 그리드 (입체감 강화) */
+  /* 사업장 카드 그리드 */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 18px; margin-bottom: 24px; }
   .card {
     background: var(--surface);
@@ -338,7 +337,6 @@
   }
   .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 
-  /* 경계·심각 카드 글로우 강조 효과 */
   .card.glow-orange { border-color: rgba(249, 115, 22, 0.55); animation: glowOrange 2.4s ease-in-out infinite; }
   .card.glow-red { border-color: rgba(239, 68, 68, 0.65); animation: glowRed 1.8s ease-in-out infinite; }
   @keyframes glowOrange {
@@ -372,7 +370,7 @@
   [data-theme="dark"] .wrn-tag.advisory { background: #713f12; color: #fef08a; border-color: #eab308; }
   .wrn-none { font-size: 12px; font-weight: 500; color: var(--text-muted); background: var(--surface-sub); border: 1px dashed var(--border-strong); padding: 3px 10px; border-radius: 6px; }
 
-  /* 핵심 기온 + 날씨 아이콘 + 실시간 날씨 그라데이션 */
+  /* 핵심 기온 + 날씨 아이콘 */
   .hero-temp {
     display: flex;
     justify-content: space-between;
@@ -410,7 +408,7 @@
   .hero-temp-feels { font-size: 13px; font-weight: 600; color: var(--text-sub); text-align: right; }
   .hero-temp-feels strong { font-size: 15px; color: var(--text-main); }
 
-  /* 직전 대비 변화량 배지 (▲/▼) */
+  /* 직전 대비 변화량 배지 */
   .delta-badge {
     display: inline-block;
     font-size: 10.5px;
@@ -425,7 +423,7 @@
   [data-theme="dark"] .delta-up { color: #fca5a5; background: rgba(239, 68, 68, 0.22); }
   [data-theme="dark"] .delta-down { color: #93c5fd; background: rgba(59, 130, 246, 0.22); }
 
-  /* 세부 지표 3x2 + 하단 상태 컬러 바 + 기준치 툴팁 */
+  /* 세부 지표 3x2 */
   .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
   .metric-cell {
     background: var(--surface-sub);
@@ -552,7 +550,7 @@
     margin-top: 4px;
   }
 
-  /* 하단 고정 실시간 안전·특보 자막 바 (뉴스 티커) */
+  /* 하단 고정 실시간 안전·특보 자막 바 */
   .ticker-bar {
     position: fixed;
     left: 0;
@@ -664,7 +662,7 @@
   .poster-card-list li:last-child { border-bottom: none; }
   .poster-card-tip { margin: 0 24px 20px; padding: 12px 16px; background: var(--surface); border-left: 4px solid #2563eb; border-radius: 6px; font-size: 13px; color: var(--text-sub); }
 
-  /* AI 시나리오 데모 컨트롤 패널 */
+  /* AI 시나리오 컨트롤 패널 */
   .demo-panel { padding: 14px 22px; background: var(--surface-sub); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
   .demo-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .demo-input, .demo-select { background: var(--surface); color: var(--text-main); border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit; }
@@ -702,7 +700,8 @@
     #scenarioModal .modal-box { max-height: none; box-shadow: none; border: none; }
     #scenarioModal .modal-footer, #scenarioModal .modal-close, #demoControls { display: none !important; }
   }
-/* AI 연간 사후분석 보고서 모달 */
+
+  /* AI 연간 사후분석 보고서 모달 */
   .annual-modal-backdrop {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
     backdrop-filter: blur(4px); display: none; align-items: center;
@@ -720,7 +719,7 @@
     padding: 18px 24px; border-bottom: 1px solid var(--border, #e2e8f0);
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
   }
-  .annual-modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+  .annual-modal-head h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
   .annual-modal-controls {
     padding: 14px 24px; background: var(--surface-sub, #f8fafc);
     border-bottom: 1px solid var(--border, #e2e8f0);
@@ -739,11 +738,12 @@
     font-size: 14.5px; line-height: 1.75; white-space: pre-wrap;
   }
   .annual-status-pill {
-    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    display: inline-block;
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
     background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
   }
 
-  /* 유틸리티 SVG 아이콘 버튼 (헤더 경량화) */
+  /* 유틸리티 SVG 아이콘 버튼 */
   .icon-btn-group {
     display: inline-flex;
     align-items: center;
@@ -772,7 +772,7 @@
   .icon-btn.sound-on { background: rgba(16, 185, 129, 0.14); border-color: #10b981; color: #059669; }
   [data-theme="dark"] .icon-btn.sound-on { color: #34d399; }
 
-  /* 배너 우측 액션 (발령 기준 ? 버튼 + 필터 해제) */
+  /* 배너 우측 액션 */
   .banner-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .criteria-btn {
     display: inline-flex;
@@ -856,12 +856,11 @@
   <div class="header">
     <div class="title-wrap">
       <div class="title-top">
-        <!-- 같은 폴더의 '기관 로고.jpg' 우선 로드 → 없으면 GitHub 저장소에서 자동 로드 -->
         <span class="logo-badge" id="logoBadge">
           <img src="기관 로고.jpg" alt="PoSiD" class="agency-logo" onerror="loadGitHubLogo(this)">
         </span>
         <h1><span class="title-accent">자연재난</span> 실시간 관제 시스템</h1>
-        <span class="live-pill"><span class="live-dot"></span>24시간 클라우드 관제</span>
+        <span class="live-pill"><span class="live-dot"></span>실시간 관제</span>
       </div>
       <div class="clock-bar">
         <span class="clock-now" id="liveClock">0000.00.00 (-) 00:00:00</span>
@@ -875,9 +874,9 @@
       <button class="action-btn hide-in-kiosk" id="simBtn" onclick="toggleSimMode()">모의 시연</button>
       <button class="action-btn hide-in-kiosk" onclick="openMapModal()">전국 지도</button>
       <button class="action-btn hide-in-kiosk" onclick="openAnnualReportModal()">AI 연간 사후분석</button>
-      <button class="action-btn ai-btn hide-in-kiosk" onclick="openLiveDemoModal()">AI 시나리오 시연</button>
+      <button class="action-btn ai-btn hide-in-kiosk" onclick="openLiveDemoModal()">AI 시나리오</button>
       <button class="action-btn poster-btn hide-in-kiosk" onclick="openPosterModal()">행동요령 포스터</button>
-      <button class="action-btn kiosk-exit-btn" onclick="toggleKioskMode()">관제모드 종료 (ESC)</button>
+      <button class="action-btn kiosk-exit-btn" onclick="toggleKioskMode()">관제모드 종료</button>
       <div class="icon-btn-group">
         <button class="icon-btn hide-in-kiosk" id="soundBtn" onclick="toggleSound()" title="알림음 OFF" aria-label="알림음 전환"></button>
         <button class="icon-btn hide-in-kiosk" id="themeBtn" onclick="toggleTheme()" title="다크모드 전환" aria-label="테마 전환"></button>
@@ -895,26 +894,26 @@
   <div class="status-banner status-normal" id="statusBanner">
     <span id="statusBannerText">관제 데이터를 불러오는 중입니다...</span>
     <div class="banner-actions">
-      <button class="banner-reset" id="filterResetBtn" onclick="clearLevelFilter()">필터 해제 (전체 보기)</button>
+      <button class="banner-reset" id="filterResetBtn" onclick="clearLevelFilter()">전체 보기</button>
       <button class="criteria-btn hide-in-kiosk" onclick="openCriteriaModal()" title="위기경보 발령 기준표 보기">발령 기준 ?</button>
     </div>
   </div>
 
   <!-- 4단계 위기경보 요약 바 -->
   <div class="summary-bar">
-    <div class="summary-item" data-level="관심" onclick="toggleLevelFilter('관심')" title="클릭하여 1단계(관심) 사업장만 보기">
+    <div class="summary-item" data-level="관심" onclick="toggleLevelFilter('관심')" title="관심 단계 사업장 보기">
       <span class="summary-label"><span class="dot dot-blue"></span>관심 (1단계)</span>
       <div class="summary-count" id="cntBlue">0<span>개소</span></div>
     </div>
-    <div class="summary-item" data-level="주의" onclick="toggleLevelFilter('주의')" title="클릭하여 2단계(주의) 사업장만 보기">
+    <div class="summary-item" data-level="주의" onclick="toggleLevelFilter('주의')" title="주의 단계 사업장 보기">
       <span class="summary-label"><span class="dot dot-yellow"></span>주의 (2단계)</span>
       <div class="summary-count" id="cntYellow">0<span>개소</span></div>
     </div>
-    <div class="summary-item" data-level="경계" onclick="toggleLevelFilter('경계')" title="클릭하여 3단계(경계) 사업장만 보기">
+    <div class="summary-item" data-level="경계" onclick="toggleLevelFilter('경계')" title="경계 단계 사업장 보기">
       <span class="summary-label"><span class="dot dot-orange"></span>경계 (3단계)</span>
       <div class="summary-count" id="cntOrange">0<span>개소</span></div>
     </div>
-    <div class="summary-item" data-level="심각" onclick="toggleLevelFilter('심각')" title="클릭하여 4단계(심각) 사업장만 보기">
+    <div class="summary-item" data-level="심각" onclick="toggleLevelFilter('심각')" title="심각 단계 사업장 보기">
       <span class="summary-label"><span class="dot dot-red"></span>심각 (4단계)</span>
       <div class="summary-count" id="cntRed">0<span>개소</span></div>
     </div>
@@ -926,10 +925,10 @@
   <!-- 공식 포털 바로가기 -->
   <div class="panel hide-in-kiosk">
     <div class="panel-header">
-      <h3>긴급재난문자 및 공식 재난·기상 포털 바로가기</h3>
+      <h3>긴급재난문자 및 공식 재난·기상 포털</h3>
     </div>
     <p class="portal-desc">
-      5개 사업장 권역별 기상특보·실황·대기질·생활지수는 GitHub 클라우드에서 30분 주기로 자동 수집됩니다. 전국 긴급재난문자 원문과 상세 기상도는 아래 공식 포털에서 확인하세요.
+      전국 긴급재난문자 원문과 상세 기상·대기질 현황은 아래 공식 포털에서 확인할 수 있습니다.
     </p>
     <div class="portal-links">
       <a href="https://www.safekorea.go.kr/idsiSFK/neo/sfk/cs/sfc/dis/disasterMsgList.jsp?menuSeq=679" target="_blank" rel="noopener noreferrer" class="portal-btn portal-safekorea">
@@ -947,7 +946,7 @@
   <!-- 위험 감지 이력 -->
   <div class="panel hide-in-kiosk">
     <div class="panel-header">
-      <h3>24시간 위험 감지 이력 (증빙용 자동 기록) <span id="logCount" style="font-size:14px; color:var(--text-muted); font-weight:600;"></span></h3>
+      <h3>24시간 위험 감지 이력 <span id="logCount" style="font-size:14px; color:var(--text-muted); font-weight:600;"></span></h3>
       <div class="controls">
         <button class="action-btn csv-btn" onclick="downloadLogsCSV()">엑셀(CSV) 다운로드</button>
       </div>
@@ -978,7 +977,7 @@
 
   <!-- 공식 푸터 -->
   <footer class="site-footer hide-in-kiosk">
-    우체국금융개발원 안전보건관리팀 · 데이터 출처: 기상청(KMA) · 환경부 에어코리아(AirKorea) · 30분 주기 클라우드 자동 관제
+    우체국금융개발원 안전보건관리팀 · 데이터 출처: 기상청(KMA) · 환경부 에어코리아(AirKorea)
   </footer>
 </div>
 
@@ -1012,7 +1011,7 @@
             <tr>
               <td><span class="badge bg-blue">관심 (1단계)</span></td>
               <td>기상특보 없음 · 모든 기상·대기 지표 정상 범위</td>
-              <td>상시 모니터링 유지 (사전점검표 불필요)</td>
+              <td>상시 모니터링 유지</td>
             </tr>
             <tr>
               <td><span class="badge bg-yellow">주의 (2단계)</span></td>
@@ -1033,15 +1032,15 @@
         </table>
       </div>
 
-      <p class="criteria-section-title">2. 세부 지표별 판정 기준 (모바일 확인용)</p>
+      <p class="criteria-section-title">2. 세부 지표별 판정 기준</p>
       <div class="criteria-table-wrap">
         <table class="criteria-table">
           <thead>
             <tr>
               <th>관제 지표</th>
-              <th>주의 (노랑)</th>
-              <th>경계 (주황)</th>
-              <th>심각 (빨강)</th>
+              <th>주의</th>
+              <th>경계</th>
+              <th>심각</th>
             </tr>
           </thead>
           <tbody>
@@ -1077,7 +1076,7 @@
         </svg>
       </div>
       <div class="map-info-side">
-        <p class="map-hint">지도의 핀이나 사업장을 클릭하면 해당 카드로 바로 이동합니다.</p>
+        <p class="map-hint">사업장을 클릭하면 해당 카드로 이동합니다.</p>
         <div class="map-site-pills" id="mapSitePills"></div>
       </div>
     </div>
@@ -1094,7 +1093,7 @@
     <div class="poster-tabs" id="posterTabs"></div>
     <div class="poster-body" id="posterBody"></div>
     <div class="modal-footer">
-      <button class="action-btn poster-btn" id="posterDownloadBtn" onclick="downloadCurrentPoster()" disabled>이미지 파일 다운로드</button>
+      <button class="action-btn poster-btn" id="posterDownloadBtn" onclick="downloadCurrentPoster()" disabled>이미지 다운로드</button>
     </div>
   </div>
 </div>
@@ -1103,7 +1102,7 @@
 <div class="modal-overlay" id="scenarioModal" onclick="closeScenarioModal(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h2 id="scenarioTitle">AI 맞춤형 도상훈련 시나리오</h2>
+      <h2 id="scenarioTitle">AI 도상훈련 시나리오</h2>
       <button class="modal-close" onclick="closeScenarioModal()" title="닫기">&times;</button>
     </div>
 
@@ -1127,7 +1126,7 @@
           <option value="경계">3단계 (경계)</option>
           <option value="심각">4단계 (심각)</option>
         </select>
-        <button class="action-btn ai-btn" id="runAiBtn" onclick="runLiveAiDemo()">실시간 AI 생성</button>
+        <button class="action-btn ai-btn" id="runAiBtn" onclick="runLiveAiDemo()">시나리오 생성</button>
       </div>
     </div>
 
@@ -1153,12 +1152,10 @@
 <div class="toast" id="refreshToast">최신 관제 데이터로 갱신되었습니다.</div>
 
 <script>
-  // GitHub API 경로
   const API_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/contents";
   const BLOB_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/git/blobs";
   const AI_PROXY_URL = "https://posid-ai-proxy.shs87567850.workers.dev/";
 
-  // 로컬 '기관 로고.jpg' 없을 시 GitHub 저장소에서 자동 로드
   let logoFallbackTried = false;
   async function loadGitHubLogo(imgEl) {
     if (logoFallbackTried) {
@@ -1193,7 +1190,6 @@
     if (badge) badge.style.display = "none";
   }
 
-  // 테마 초기화 및 전환 (SVG 아이콘)
   const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
   const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
   const ICON_VOL_ON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
@@ -1203,7 +1199,7 @@
     document.documentElement.setAttribute("data-theme", theme);
     const btn = document.getElementById("themeBtn");
     btn.innerHTML = theme === "dark" ? ICON_SUN : ICON_MOON;
-    btn.title = theme === "dark" ? "라이트모드로 전환" : "다크모드로 전환";
+    btn.title = theme === "dark" ? "라이트모드" : "다크모드";
     localStorage.setItem("posid_theme", theme);
   }
   function toggleTheme() {
@@ -1212,7 +1208,6 @@
   }
   applyTheme(localStorage.getItem("posid_theme") || "light");
 
-  // 관제실 전체화면 모드 (Kiosk)
   function toggleKioskMode() {
     const isKiosk = document.body.classList.toggle("kiosk-mode");
     if (isKiosk) {
@@ -1220,7 +1215,7 @@
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
-      showToast("관제실 전체화면 모드입니다. ESC 키로 종료할 수 있습니다.");
+      showToast("관제화면 전체화면 모드입니다. ESC 키로 종료할 수 있습니다.");
     } else {
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
@@ -1233,14 +1228,13 @@
     }
   });
 
-  // 알림음 (Web Audio API)
   let soundEnabled = localStorage.getItem("posid_sound") === "on";
   let prevAlertMap = {};
 
   function updateSoundBtn() {
     const btn = document.getElementById("soundBtn");
     btn.innerHTML = soundEnabled ? ICON_VOL_ON : ICON_VOL_OFF;
-    btn.title = soundEnabled ? "알림음 ON (클릭하여 끄기)" : "알림음 OFF (클릭하여 켜기)";
+    btn.title = soundEnabled ? "알림음 ON" : "알림음 OFF";
     btn.classList.toggle("sound-on", soundEnabled);
   }
   updateSoundBtn();
@@ -1271,13 +1265,12 @@
     updateSoundBtn();
     if (soundEnabled) {
       playAlertChime(true);
-      showToast("관제 알림음이 켜졌습니다. (주의 이상 신규 감지 시 알림)");
+      showToast("관제 알림음이 켜졌습니다.");
     } else {
       showToast("관제 알림음이 꺼졌습니다.");
     }
   }
 
-  // 실시간 시계 + 다음 자동 갱신 카운트다운 (15분 = 900초)
   const REFRESH_INTERVAL_SEC = 15 * 60;
   let remainingSec = REFRESH_INTERVAL_SEC;
 
@@ -1314,7 +1307,6 @@
   let posterListCache = null;
   const posterCache = {};
 
-  // 직전 수집 데이터 대비 변화량 계산
   function computeMetricDeltas(updatedAt, results) {
     let stored = null;
     try { stored = JSON.parse(localStorage.getItem("posid_metric_snapshot") || "null"); } catch {}
@@ -1359,7 +1351,6 @@
     return `<span class="delta-badge delta-down" title="직전 수집 대비 하락">▼${Math.abs(val)}</span>`;
   }
 
-  // 하단 실시간 안전·특보 뉴스 티커 업데이트
   function updateTicker(results) {
     const bar = document.getElementById("tickerBar");
     const labelEl = document.getElementById("tickerLabel");
@@ -1390,7 +1381,6 @@
     }
   }
 
-  // 전국 지도 모달 제어
   const MAP_COORDS = {
     "당산(본사)": { x: 80, y: 66, labelX: 80, labelY: 54 },
     "영등포":     { x: 94, y: 80, labelX: 118, labelY: 84 },
@@ -1458,7 +1448,6 @@
     }).join("");
   }
 
-  // 세부 지표 하단 상태 컬러 바 판정
   function getBarClass(val, normalMin, warnMin, dangerMin) {
     if (typeof val !== "number" || isNaN(val)) return "";
     if (val >= dangerMin) return "bar-danger";
@@ -1467,7 +1456,6 @@
     return "bar-good";
   }
 
-  // 기상청 SKY/PTY 기반 SVG 날씨 아이콘 + 배경 그라데이션 클래스
   function getWeatherVisual(w) {
     const pty = Number(w.pty || 0);
     const sky = Number(w.sky || 1);
@@ -1546,7 +1534,6 @@
     };
   }
 
-  // 요약 바 클릭 필터링
   function toggleLevelFilter(level) {
     selectedLevel = (selectedLevel === level) ? null : level;
     renderSiteCards();
@@ -1564,7 +1551,6 @@
     document.getElementById("filterResetBtn").classList.toggle("show", selectedLevel !== null);
   }
 
-  // 통합 상황 배너 업데이트
   function updateStatusBanner(results) {
     const banner = document.getElementById("statusBanner");
     const textEl = document.getElementById("statusBannerText");
@@ -1592,7 +1578,6 @@
     textEl.textContent = `⚠️ [${top.name}] ${top.normLevel} 단계 발효 (${top.risk.action})${extra}`;
   }
 
-  // 사업장 카드 렌더링
   function renderSiteCards() {
     const grid = document.getElementById("siteGrid");
     const filtered = cachedResults
@@ -1600,7 +1585,7 @@
       .filter(item => !selectedLevel || item.normLevel === selectedLevel);
 
     if (filtered.length === 0) {
-      grid.innerHTML = `<div class="empty-filter">현재 [${selectedLevel}] 단계에 해당하는 사업장이 없습니다. 상단 요약 바를 다시 클릭하면 전체 사업장이 표시됩니다.</div>`;
+      grid.innerHTML = `<div class="empty-filter">현재 [${selectedLevel}] 단계에 해당하는 사업장이 없습니다.</div>`;
       return;
     }
 
@@ -1613,7 +1598,7 @@
 
       const btnHtml = r.risk.checklist
         ? `<a href="${r.risk.checklist}" target="_blank" class="btn-check">사전점검표 작성 ↗</a>`
-        : `<div class="normal-txt">특이사항 없음 (점검 불필요)</div>`;
+        : `<div class="normal-txt">특이사항 없음</div>`;
 
       const aiBtnHtml = (r.scenario && r.scenario.content)
         ? `<button class="btn-ai-card" onclick="openSiteScenario(${idx})">AI 도상훈련 시나리오 보기</button>`
@@ -1682,7 +1667,6 @@
     }).join("");
   }
 
-  // 이력 사업장별 필터
   function setLogSiteFilter(site) {
     selectedLogSite = site;
     document.querySelectorAll(".log-filter-btn").forEach(btn => {
@@ -1702,7 +1686,7 @@
 
     const tbody = document.getElementById("logTableBody");
     if (filteredLogs.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="empty-log">${selectedLogSite === "전체" ? "아직 기록된 위험 감지 이력이 없습니다. ('주의' 이상 발생 시 자동 기록됩니다)" : `[${selectedLogSite}]에 기록된 위험 감지 이력이 없습니다.`}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-log">${selectedLogSite === "전체" ? "기록된 위험 감지 이력이 없습니다." : `[${selectedLogSite}]에 기록된 위험 감지 이력이 없습니다.`}</td></tr>`;
     } else {
       tbody.innerHTML = filteredLogs.map(log => `
         <tr>
@@ -1806,16 +1790,16 @@
     if (!site || !site.scenario || !site.scenario.content) return;
     document.getElementById("demoControls").style.display = "none";
     document.getElementById("scenarioTitle").textContent = `${site.name} AI 도상훈련 시나리오 [${site.scenario.level}]`;
-    document.getElementById("scenarioMeta").textContent = `생성 시각: ${site.scenario.generatedAt} | 실제 관제 데이터 기반 자동 생성`;
+    document.getElementById("scenarioMeta").textContent = `생성 시각: ${site.scenario.generatedAt}`;
     document.getElementById("scenarioContent").textContent = site.scenario.content;
     document.getElementById("scenarioModal").classList.add("open");
   }
 
   function openLiveDemoModal() {
     document.getElementById("demoControls").style.display = "flex";
-    document.getElementById("scenarioTitle").textContent = "실시간 AI 도상훈련 시나리오 생성 데모";
-    document.getElementById("scenarioMeta").textContent = "사업장과 가상 재난 조건을 선택한 뒤 [실시간 AI 생성]을 누르면 Gemini AI가 즉석에서 시나리오를 작성합니다.";
-    document.getElementById("scenarioContent").textContent = "상단에서 사업장·재난유형·위기경보 단계를 선택하고 [실시간 AI 생성] 버튼을 눌러주세요.";
+    document.getElementById("scenarioTitle").textContent = "AI 도상훈련 시나리오 생성";
+    document.getElementById("scenarioMeta").textContent = "사업장·재난유형·위기경보 단계를 선택해 시나리오를 생성하세요.";
+    document.getElementById("scenarioContent").textContent = "상단에서 조건을 선택한 뒤 [시나리오 생성] 버튼을 눌러주세요.";
     document.getElementById("scenarioModal").classList.add("open");
   }
 
@@ -1828,7 +1812,6 @@
   };
 
   async function runLiveAiDemo() {
-
     const siteName = document.getElementById("demoSite").value;
     const hazardKey = document.getElementById("demoHazard").value;
     const level = document.getElementById("demoLevel").value;
@@ -1839,10 +1822,10 @@
     const metaEl = document.getElementById("scenarioMeta");
 
     btn.disabled = true;
-    btn.textContent = "AI 생성 중...";
-    document.getElementById("scenarioTitle").textContent = `${siteName} AI 도상훈련 시나리오 [${level} · 실시간 생성]`;
-    metaEl.textContent = `가상 조건: ${p.wrn} | 기온 ${p.temp}℃(체감 ${p.feels}℃) · 강수 ${p.rain}mm/h · 풍속 ${p.wind}m/s · PM2.5 ${p.pm25}`;
-    contentEl.textContent = "Gemini AI가 우체국금융개발원 실전 도상훈련 대본을 실시간으로 작성하고 있습니다...\n(약 5~8초 소요)";
+    btn.textContent = "생성 중...";
+    document.getElementById("scenarioTitle").textContent = `${siteName} AI 도상훈련 시나리오 [${level}]`;
+    metaEl.textContent = `${p.wrn} | 기온 ${p.temp}℃(체감 ${p.feels}℃) · 강수 ${p.rain}mm/h · 풍속 ${p.wind}m/s · PM2.5 ${p.pm25}`;
+    contentEl.textContent = "도상훈련 시나리오를 작성하고 있습니다... (약 5~8초 소요)";
 
     const prompt = `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 훈련 총괄 전문가입니다.
 현재 아래 사업장에 재난 위기경보 [${level}] 단계가 발령되었습니다.
@@ -1895,17 +1878,17 @@
       const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
       if (text) {
         const nowStr = new Date().toLocaleTimeString("ko-KR");
-        metaEl.textContent = `실시간 AI 생성 완료 (${nowStr}) | 조건: ${siteName} · ${level} · ${p.wrn}`;
+        metaEl.textContent = `생성 완료 (${nowStr}) | ${siteName} · ${level} · ${p.wrn}`;
         contentEl.textContent = text.trim();
       } else {
         const errMsg = data?.error?.message || JSON.stringify(data, null, 2);
-        contentEl.textContent = `AI 응답 안내:\n${errMsg}`;
+        contentEl.textContent = `AI 응답 오류:\n${errMsg}`;
       }
     } catch (e) {
-      contentEl.textContent = `AI 중계 서버 연결 실패: ${e.message}\n\n※ 사내망에서 외부 접속이 차단된 경우, 모바일 핫스팟이나 외부망 환경에서 시연해 주세요.`;
+      contentEl.textContent = `AI 서버 연결 실패: ${e.message}\n\n외부 네트워크 환경에서 다시 시도해 주세요.`;
     } finally {
       btn.disabled = false;
-      btn.textContent = "실시간 AI 생성";
+      btn.textContent = "시나리오 생성";
     }
   }
 
@@ -1933,7 +1916,7 @@
     }
     const target = fileName.normalize("NFC").toLowerCase();
     const fileItem = posterListCache.find(f => f.name.normalize("NFC").toLowerCase() === target);
-    if (!fileItem) throw new Error(`폴더 내 파일 없음 (${fileName})`);
+    if (!fileItem) throw new Error(`파일 없음 (${fileName})`);
     const blobRes = await fetch(`${BLOB_BASE}/${fileItem.sha}`);
     if (!blobRes.ok) throw new Error(`이미지 로드 실패 (${blobRes.status})`);
     const blobData = await blobRes.json();
@@ -1942,7 +1925,7 @@
     return dataUrl;
   }
 
- let currentPosterImgUrl = null;
+  let currentPosterImgUrl = null;
 
   function downloadCurrentPoster() {
     if (!currentPosterImgUrl) {
@@ -1971,10 +1954,10 @@
     currentPosterImgUrl = null;
     if (dlBtn) {
       dlBtn.disabled = true;
-      dlBtn.textContent = "이미지 불러오는 중...";
+      dlBtn.textContent = "불러오는 중...";
     }
 
-    body.innerHTML = `<div style="padding:48px; color:var(--text-muted); font-weight:600;">GitHub에서 포스터 불러오는 중...</div>`;
+    body.innerHTML = `<div style="padding:48px; color:var(--text-muted); font-weight:600;">포스터를 불러오는 중...</div>`;
     try {
       const imgUrl = await fetchGitHubImage(p.img.split("/").pop());
       if (currentPosterId !== p.id) return;
@@ -1982,12 +1965,12 @@
       body.innerHTML = `<img src="${imgUrl}" alt="${p.title}" class="poster-img">`;
       if (dlBtn) {
         dlBtn.disabled = false;
-        dlBtn.textContent = `이미지 파일 다운로드 (${p.label}.jpg)`;
+        dlBtn.textContent = `이미지 다운로드 (${p.label}.jpg)`;
       }
     } catch (e) {
       if (dlBtn) {
         dlBtn.disabled = true;
-        dlBtn.textContent = "이미지 없음 (다운로드 불가)";
+        dlBtn.textContent = "이미지 없음";
       }
       body.innerHTML = `
         <div class="poster-card">
@@ -1998,7 +1981,6 @@
           <ul class="poster-card-list">${p.steps.map(s => `<li>${s}</li>`).join("")}</ul>
           <div class="poster-card-tip">
             <strong>${p.tip}</strong>
-            <div style="margin-top:8px; font-size:11.5px; color:var(--text-muted);">※ 이미지 로드 실패 사유: ${e.message}</div>
           </div>
         </div>
       `;
@@ -2128,7 +2110,6 @@
         prevAlertMap[r.name] = lvl;
       });
 
-
       document.getElementById("cntBlue").innerHTML = `${counts["관심"]}<span>개소</span>`;
       document.getElementById("cntYellow").innerHTML = `${counts["주의"]}<span>개소</span>`;
       document.getElementById("cntOrange").innerHTML = `${counts["경계"]}<span>개소</span>`;
@@ -2153,7 +2134,7 @@
     } catch (e) {
       document.getElementById("updatedTime").textContent = "데이터 연결 실패";
       document.getElementById("statusBannerText").textContent = "데이터 연결에 실패했습니다. 네트워크 상태를 확인해 주세요.";
-      document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">GitHub API 데이터를 불러오지 못했습니다. (${e.message})</div>`;
+      document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">관제 데이터를 불러오지 못했습니다. (${e.message})</div>`;
       if (isManual) showToast("데이터 갱신에 실패했습니다.");
     } finally {
       if (isManual) {
@@ -2162,8 +2143,9 @@
       }
     }
   }
-// 모의 경보 시연 모드 (4가지 훈련 시나리오 순환 전환)
-  let simIndex = -1; // -1: 실제 관제, 0~3: 모의 훈련 시나리오
+
+  // 모의 경보 시연 모드
+  let simIndex = -1;
   let realResultsBackup = [];
   let realDeltasBackup = {};
 
@@ -2544,7 +2526,6 @@
     const btn = document.getElementById("simBtn");
     const scenarios = getSimScenarios();
 
-    // 처음 시연 진입 시 실제 데이터 백업
     if (simIndex === -1) {
       realResultsBackup = cachedResults;
       realDeltasBackup = metricDeltas;
@@ -2552,7 +2533,6 @@
 
     simIndex++;
 
-    // 4가지 시나리오를 다 돌면 실제 관제 화면으로 복귀
     if (simIndex >= scenarios.length) {
       simIndex = -1;
       btn.classList.remove("sim-on");
@@ -2570,7 +2550,6 @@
     showToast(`[시연 ${simIndex + 1}/${scenarios.length}] ${curr.title} 상황이 적용되었습니다.`);
   }
 
-  // 새로고침 시 모의 시연 자동 해제 후 실제 데이터 로드
   const _origLoadDashboard = loadDashboard;
   loadDashboard = async function(isManual = false) {
     if (simIndex !== -1) {
@@ -2582,7 +2561,8 @@
   };
   renderSkeletonCards();
   loadDashboard(false);
-  // === AI 연간·전년대비(YoY) 사후분석 보고서 기능 ===
+
+  // AI 연간 사후분석 보고서
   const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/shs0128/posid-diaster-monitoring-system/main";
   let lastGeneratedAnnualReport = "";
 
@@ -2591,9 +2571,8 @@
     const yearSel = document.getElementById("annualYearSelect");
     const thisYear = new Date().getFullYear();
 
-    // 최근 3개 연도 옵션 생성
     yearSel.innerHTML = [thisYear, thisYear - 1, thisYear - 2]
-      .map(y => `<option value="${y}">${y}년 (${y - 1}년 대비 비교)</option>`)
+      .map(y => `<option value="${y}">${y}년</option>`)
       .join("");
 
     modal.classList.add("open");
@@ -2613,7 +2592,6 @@
     }
   }
 
-  // 시연·테스트용 5개 사업장 연간 모의 통계 (전년 대비 비교용)
   function getDemoAnnualPair(targetYear) {
     const prevYear = targetYear - 1;
     const prevData = {
@@ -2643,7 +2621,6 @@
     return { currData, prevData };
   }
 
-  // 실제 JSON의 배열(MM-DD)을 AI가 읽기 쉬운 일수(숫자)로 요약
   function summarizeForAI(raw) {
     if (!raw) return null;
     const sitesSummary = {};
@@ -2672,7 +2649,7 @@
     const statusEl = document.getElementById("annualDataStatus");
     const outputEl = document.getElementById("annualReportOutput");
 
-    outputEl.textContent = "연간 누적 데이터를 불러와 AI 사후분석 보고서를 작성하고 있습니다... (약 10~15초 소요)";
+    outputEl.textContent = "연간 누적 데이터를 불러와 보고서를 작성하고 있습니다... (약 10~15초 소요)";
 
     let currData = null;
     let prevData = null;
@@ -2681,18 +2658,18 @@
       const demo = getDemoAnnualPair(targetYear);
       currData = demo.currData;
       prevData = demo.prevData;
-      statusEl.textContent = `[시연 모드] ${targetYear}년 vs ${prevYear}년 모의 데이터 비교 분석`;
+      statusEl.textContent = `모의 데이터 시연 (${targetYear}년 · ${prevYear}년)`;
     } else {
       currData = await fetchAnnualFile(targetYear);
       prevData = await fetchAnnualFile(prevYear);
       if (!currData) {
-        statusEl.textContent = `${targetYear}년 누적 데이터 없음`;
-        outputEl.textContent = `${targetYear}년 연간 통계 파일(annual_${targetYear}.json)이 아직 GitHub에 생성되지 않았습니다.\n\n• collect.js가 최소 1회 실행된 뒤 다시 시도하거나,\n• 상단의 [시연용 모의 전년대비 데이터 사용]을 체크해 보고서 양식을 먼저 확인해 보세요.`;
+        statusEl.textContent = `${targetYear}년 데이터 없음`;
+        outputEl.textContent = `${targetYear}년 누적 통계 데이터가 아직 없습니다.\n\n상단의 [모의 데이터로 시연]을 선택해 보고서 양식을 미리 확인할 수 있습니다.`;
         return;
       }
       statusEl.textContent = prevData
-        ? `실데이터 연동 완료 (${targetYear}년 vs ${prevYear}년 전년대비 비교)`
-        : `실데이터 연동 완료 (${targetYear}년 단독 분석 · ${prevYear}년 데이터 없음)`;
+        ? `${targetYear}년 · ${prevYear}년 비교 분석`
+        : `${targetYear}년 단독 분석`;
     }
 
     const currSummary = summarizeForAI(currData);
@@ -2708,19 +2685,19 @@
 
 [필수 포함 목차 및 작성 지침]
 ■ 1. 연간 자연재난 관제 총괄 현황
-  - 5개 사업장(당산 본사, 영등포, 부산지사, 대구지사, 광주지사)의 연간 경보(주의·경계·심각) 총괄 요약
-  - 전년도 데이터가 있는 경우 전년 대비 증감 추이 및 증감률(%)을 반드시 구체적 수치로 비교 제시
+- 5개 사업장(당산 본사, 영등포, 부산지사, 대구지사, 광주지사)의 연간 경보(주의·경계·심각) 총괄 요약
+- 전년도 데이터가 있는 경우 전년 대비 증감 추이 및 증감률(%)을 반드시 구체적 수치로 비교 제시
 
 ■ 2. 사업장별 최다·최고 위험요소 분석 (핵심)
-  - 5개 사업장 각각에 대해 가장 위험도가 높았던 핵심 재난 요소 1~2순위와 그 근거(발생 일수, 기상 극값 및 발생일)를 명확히 구분해 작성
-  - 전년 대비 위험도가 급증하거나 신규 부각된 위험요소가 있다면 강조 표시
+- 5개 사업장 각각에 대해 가장 위험도가 높았던 핵심 재난 요소 1~2순위와 그 근거(발생 일수, 기상 극값 및 발생일)를 명확히 구분해 작성
+- 전년 대비 위험도가 급증하거나 신규 부각된 위험요소가 있다면 강조 표시
 
 ■ 3. 취약 시기 및 복합 재난 발생 패턴 분석
-  - 월별·계절별(하절기·동절기·환절기) 경보 집중 시기와 복합 재난(예: 호우+강풍, 폭염+식중독, 한파+대설) 패턴 분석
+- 월별·계절별(하절기·동절기·환절기) 경보 집중 시기와 복합 재난(예: 호우+강풍, 폭염+식중독, 한파+대설) 패턴 분석
 
 ■ 4. 사후 환류(복구·재발 방지) 및 차년도 개선·예산 제언
-  - 사업장별 최우선 위험요소에 맞춘 맞춤형 시설 보강 및 안전예산 투자 우선순위 제안
-  - 차년도 재난대응 훈련(도상훈련·모의 시연) 중점 시나리오 및 매뉴얼 개정 방향 제시
+- 사업장별 최우선 위험요소에 맞춘 맞춤형 시설 보강 및 안전예산 투자 우선순위 제안
+- 차년도 재난대응 훈련(도상훈련·모의 시연) 중점 시나리오 및 매뉴얼 개정 방향 제시
 
 ※ 마크다운 기호(#, **, *)는 사용하지 말고, 한글(HWP) 보고서에 바로 붙여넣기 좋도록 깔끔한 텍스트 공문서 형식으로 출력하세요.
 `;
@@ -2741,7 +2718,7 @@
       lastGeneratedAnnualReport = text.trim();
       outputEl.textContent = lastGeneratedAnnualReport;
     } catch (err) {
-      outputEl.textContent = `AI 보고서 생성 중 오류가 발생했습니다.\n사유: ${err.message}\n\n잠시 후 다시 시도해 주세요.`;
+      outputEl.textContent = `보고서 생성 중 오류가 발생했습니다.\n사유: ${err.message}\n\n잠시 후 다시 시도해 주세요.`;
     }
   }
 
@@ -2780,7 +2757,8 @@
     `);
     win.document.close();
   }
-    // PWA 서비스 워커 등록
+
+  // PWA 서비스 워커 등록
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -2788,13 +2766,13 @@
   }
 </script>
 
-<!-- AI 연간·전년대비 사후분석 보고서 모달 -->
+<!-- AI 연간 사후분석 보고서 모달 -->
 <div class="annual-modal-backdrop" id="annualModal">
   <div class="annual-modal">
     <div class="annual-modal-head">
       <div>
-        <h3>AI 연간 자연재난 사후분석 보고서 (전년대비 비교 지원)</h3>
-        <span class="annual-status-pill" id="annualDataStatus">연도 선택 후 생성 버튼을 눌러주세요</span>
+        <h3>AI 연간 자연재난 사후분석 보고서</h3>
+        <span class="annual-status-pill" id="annualDataStatus">연도 선택 후 생성</span>
       </div>
       <button class="action-btn" onclick="closeAnnualReportModal()">닫기</button>
     </div>
@@ -2803,9 +2781,9 @@
       <label style="font-size:13px; font-weight:700;">분석 연도:</label>
       <select id="annualYearSelect"></select>
 
-      <label class="annual-demo-label" title="데이터가 아직 부족한 도입 첫해에도 전년대비 비교 보고서를 시연할 수 있습니다.">
+      <label class="annual-demo-label">
         <input type="checkbox" id="annualDemoCheck">
-        시연용 모의 전년대비 데이터 사용
+        모의 데이터로 시연
       </label>
 
       <button class="action-btn" style="background:#2563eb; color:#fff; border-color:#2563eb;" onclick="generateAnnualReport()">
@@ -2814,9 +2792,9 @@
     </div>
 
     <div class="annual-modal-body" id="annualReportOutput">
-      상단에서 분석 연도를 선택한 뒤 <strong>[AI 보고서 생성]</strong>을 클릭하세요.
-      <br><br>• 전년 통계 파일(<code>annual_YYYY.json</code>)이 GitHub에 있으면 자동으로 <strong>전년대비(YoY) 비교 분석</strong>이 포함됩니다.
-      <br>• 도입 첫해이거나 보고·평가 시연이 필요할 때는 <strong>[시연용 모의 전년대비 데이터 사용]</strong>을 체크해 바로 미리보실 수 있습니다.
+      분석 연도를 선택한 뒤 <strong>[AI 보고서 생성]</strong>을 눌러주세요.
+      <br><br>• 전년도 누적 데이터가 있으면 전년 대비 비교 분석이 자동 포함됩니다.
+      <br>• 누적 데이터가 없는 경우 <strong>[모의 데이터로 시연]</strong>을 선택해 미리 확인할 수 있습니다.
     </div>
 
     <div class="annual-modal-foot">
