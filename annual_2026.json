@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-13 13:16 KST",
-  "totalCycles": 51,
+  "updatedAt": "2026-12-13 15:39 KST",
+  "totalCycles": 52,
   "monthlyAlerts": {
     "12": {
       "주의": 0,
@@ -24,8 +24,8 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 6.5,
-          "at": "2026-12-12 15:29 KST"
+          "val": 6.6,
+          "at": "2026-12-13 15:39 KST"
         },
         "minTemp": {
           "val": 1.3,
@@ -67,8 +67,8 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 6.5,
-          "at": "2026-12-12 15:29 KST"
+          "val": 6.6,
+          "at": "2026-12-13 15:39 KST"
         },
         "minTemp": {
           "val": 1.3,
@@ -196,8 +196,8 @@
       "hazardDays": {},
       "extremes": {
         "maxTemp": {
-          "val": 9.9,
-          "at": "2026-12-12 15:29 KST"
+          "val": 10.4,
+          "at": "2026-12-13 15:39 KST"
         },
         "minTemp": {
           "val": 4.5,
