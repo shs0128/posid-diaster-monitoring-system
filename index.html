@@ -169,13 +169,13 @@
     mix-blend-mode: multiply;
   }
   [data-theme="dark"] .logo-badge {
-    background: rgba(255, 255, 255, 0.92);
-    padding: 4px 10px;
-    border-radius: 8px;
+    background: transparent;
+    padding: 0;
   }
   [data-theme="dark"] .agency-logo {
-    height: 30px;
-    mix-blend-mode: normal;
+    height: 36px;
+    filter: invert(1) hue-rotate(180deg) brightness(1.15);
+    mix-blend-mode: screen;
   }
 
   .header h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--text-main); letter-spacing: -0.03em; }
