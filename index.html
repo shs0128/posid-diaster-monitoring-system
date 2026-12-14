@@ -9,7 +9,7 @@
     --bg: #f1f5f9;
     --bg-dot: rgba(148, 163, 184, 0.28);
     --bg-glow-1: rgba(59, 130, 246, 0.10);
-    --bg-glow-2: rgba(99, 102, 241, 0.08)
+    --bg-glow-2: rgba(99, 102, 241, 0.08);
     --surface: #ffffff;
     --surface-sub: #f8fafc;
     --border: #e2e8f0;
@@ -866,6 +866,41 @@
     padding: 14px 24px; border-top: 1px solid var(--border, #e2e8f0);
     display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
   }
+
+  /* 긴급재난문자 배지 & 모달 */
+  .msg-alert-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .msg-alert-btn:hover { background: #fee2e2; }
+  [data-theme="dark"] .msg-alert-btn {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  .msg-list { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .msg-item {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .msg-item-meta { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+  .msg-item-text { font-size: 13.5px; color: var(--text-main); line-height: 1.55; }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1003,7 +1038,7 @@
 
   <!-- 공식 푸터 -->
   <footer class="site-footer hide-in-kiosk">
-    우체국금융개발원 안전보건관리팀 · 데이터 출처: 기상청(KMA) · 환경부 에어코리아(AirKorea)
+    우체국금융개발원 안전보건관리팀 · 데이터 출처: 기상청(KMA) · 환경부 에어코리아(AirKorea) · 행정안전부(MOIS)
   </footer>
 </div>
 
@@ -1327,6 +1362,7 @@
 
   let cachedResults = [];
   let cachedLogs = [];
+  let cachedDisasterMsgs = {};
   let metricDeltas = {};
   let selectedLevel = null;
   let selectedLogSite = "전체";
@@ -1386,10 +1422,21 @@
       .map(r => ({ ...r, normLevel: r.risk.level === "정상" ? "관심" : r.risk.level }))
       .filter(r => r.normLevel !== "관심");
 
-    if (alerted.length > 0) {
+    const disasterSnippets = [];
+    Object.entries(cachedDisasterMsgs || {}).forEach(([site, list]) => {
+      if (Array.isArray(list) && list.length > 0) {
+        const latest = list[0];
+        disasterSnippets.push(`[재난문자 · ${site}] ${latest.msg}`);
+      }
+    });
+
+    if (alerted.length > 0 || disasterSnippets.length > 0) {
       bar.classList.add("is-alert");
       labelEl.textContent = "재난경보 속보";
-      const msgs = alerted.map(r => `[${r.name} · ${r.normLevel}] ${r.risk.action}`);
+      const msgs = [
+        ...disasterSnippets,
+        ...alerted.map(r => `[${r.name} · ${r.normLevel}] ${r.risk.action}`)
+      ];
       textEl.textContent = msgs.join("   |   ") + "   |   각 사업장 안전·시설 담당자는 행동요령 및 사전점검표를 즉시 확인해 주시기 바랍니다.";
     } else {
       bar.classList.remove("is-alert");
@@ -1634,6 +1681,11 @@
         ? r.warnings.map(t => `<span class="wrn-tag ${t.includes("주의보") ? "advisory" : ""}">${t}</span>`).join("")
         : `<span class="wrn-none">발효 중인 기상특보 없음</span>`;
 
+      const siteMsgs = cachedDisasterMsgs[r.name] || [];
+      const msgHtml = siteMsgs.length > 0
+        ? `<button class="msg-alert-btn" onclick="openMsgModal('${r.name}')"><span>긴급재난문자 ${siteMsgs.length}건 수신</span><span>보기 ↗</span></button>`
+        : "";
+
       return `
         <div class="card ${glowClass}" data-site="${r.name}" style="border-top: 5px solid ${displayColor};">
           <div class="card-header">
@@ -1641,6 +1693,7 @@
             <span class="badge ${displayBadge}">${normLevel}</span>
           </div>
           <div class="wrn-box">${wrnHtml}</div>
+          ${msgHtml}
           <div class="hero-temp ${wx.bgClass}">
             <div class="hero-temp-left">
               <div class="wx-icon" title="${wx.label}">${wx.svg}</div>
@@ -2021,6 +2074,25 @@
     document.getElementById("criteriaModal").classList.remove("open");
   }
 
+  function openMsgModal(siteName) {
+    const msgs = cachedDisasterMsgs[siteName] || [];
+    document.getElementById("msgModalTitle").textContent = `${siteName} 긴급재난문자 (${msgs.length}건)`;
+    document.getElementById("msgModalBody").innerHTML = msgs.length === 0
+      ? `<div class="empty-log">수신된 긴급재난문자가 없습니다.</div>`
+      : msgs.map(m => `
+          <div class="msg-item">
+            <div class="msg-item-meta">${m.time} · ${m.type} · ${m.region}</div>
+            <div class="msg-item-text">${m.msg}</div>
+          </div>
+        `).join("");
+    document.getElementById("msgModal").classList.add("open");
+  }
+
+  function closeMsgModal(e) {
+    if (e && e.target !== document.getElementById("msgModal")) return;
+    document.getElementById("msgModal").classList.remove("open");
+  }
+
   function renderSkeletonCards() {
     const grid = document.getElementById("siteGrid");
     if (!grid) return;
@@ -2049,6 +2121,7 @@
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
       closeCriteriaModal();
+      closeMsgModal();
       closeMapModal();
       closePosterModal();
       closeScenarioModal();
@@ -2115,11 +2188,13 @@
     }
 
     try {
-      const [data, logs] = await Promise.all([
+      const [data, logs, disasterData] = await Promise.all([
         fetchGitHubJson("data.json"),
-        fetchGitHubJson("logs.json").catch(() => [])
+        fetchGitHubJson("logs.json").catch(() => []),
+        fetchGitHubJson("disaster_msgs.json").catch(() => ({ bySite: {} }))
       ]);
       cachedLogs = logs;
+      cachedDisasterMsgs = disasterData.bySite || {};
       document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt}`;
       cachedResults = data.results || [];
       metricDeltas = computeMetricDeltas(data.updatedAt, cachedResults);
@@ -2826,6 +2901,17 @@
       <button class="action-btn" onclick="copyAnnualReport()">보고서 복사</button>
       <button class="action-btn" style="background:#0f172a; color:#fff; border-color:#0f172a;" onclick="printAnnualReport()">A4 인쇄 / PDF 저장</button>
     </div>
+  </div>
+</div>
+
+<!-- 긴급재난문자 원문 모달 -->
+<div class="modal-overlay" id="msgModal" onclick="closeMsgModal(event)">
+  <div class="modal-box" style="max-width:640px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="msgModalTitle">긴급재난문자 수신 내역</h2>
+      <button class="modal-close" onclick="closeMsgModal()" title="닫기">&times;</button>
+    </div>
+    <div class="msg-list" id="msgModalBody"></div>
   </div>
 </div>
 </body>
