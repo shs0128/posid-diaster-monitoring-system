@@ -8,6 +8,8 @@
   :root {
     --bg: #f1f5f9;
     --bg-dot: rgba(148, 163, 184, 0.28);
+    --bg-glow-1: rgba(59, 130, 246, 0.10);
+    --bg-glow-2: rgba(99, 102, 241, 0.08)
     --surface: #ffffff;
     --surface-sub: #f8fafc;
     --border: #e2e8f0;
@@ -29,6 +31,8 @@
   [data-theme="dark"] {
     --bg: #0b1120;
     --bg-dot: rgba(148, 163, 184, 0.14);
+    --bg-glow-1: rgba(59, 130, 246, 0.16);
+    --bg-glow-2: rgba(99, 102, 241, 0.12);
     --surface: #151f32;
     --surface-sub: #0f172a;
     --border: #263449;
@@ -53,8 +57,12 @@
     margin: 0;
     font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif;
     background-color: var(--bg);
-    background-image: radial-gradient(var(--bg-dot) 1.1px, transparent 1.1px);
-    background-size: 20px 20px;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, var(--bg-glow-1), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% -10%, var(--bg-glow-2), transparent 60%),
+      radial-gradient(var(--bg-dot) 1.1px, transparent 1.1px);
+    background-size: 100% 100%, 100% 100%, 20px 20px;
+    background-attachment: fixed, fixed, scroll;
     color: var(--text-main);
     padding: 24px 28px 72px;
     letter-spacing: -0.02em;
