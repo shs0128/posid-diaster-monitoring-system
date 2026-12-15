@@ -301,6 +301,57 @@
   }
   .banner-reset.show { display: inline-block; }
 
+  .sim-quick-actions { display: none; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sim-quick-actions.show { display: inline-flex; }
+  .sim-quick-btn {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sim-quick-btn:hover { border-color: #2563eb; color: #2563eb; }
+  .sim-quick-btn.exit { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .sim-quick-btn.exit:hover { background: #b91c1c; color: #fff; }
+
+  /* 월별 시연 선택 모달 그리드 */
+  .sim-month-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 20px 22px;
+    overflow-y: auto;
+  }
+  .sim-month-card {
+    background: var(--surface-sub);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sim-month-card:hover { border-color: #2563eb; transform: translateY(-2px); box-shadow: var(--shadow); }
+  .sim-month-card.is-current { border-color: #2563eb; background: rgba(37, 99, 235, 0.06); }
+  .sim-month-card.is-active { border-color: #dc2626; background: rgba(220, 38, 38, 0.08); }
+  .sim-month-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .sim-month-num { font-size: 15px; font-weight: 800; color: var(--text-main); }
+  .sim-month-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #2563eb; color: #fff; }
+  .sim-month-tag.active { background: #dc2626; }
+  .sim-month-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+  .sim-month-sub { font-size: 11.5px; color: var(--text-muted); }
+
+  @media (max-width: 640px) {
+    .sim-month-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
   /* 4단계 현황 요약 바 */
   .summary-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
   .summary-item {
@@ -513,6 +564,8 @@
   .card-footer { display: flex; flex-direction: column; gap: 8px; }
   .btn-check { display: inline-block; width: 100%; text-align: center; background: #2563eb; color: #ffffff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; transition: background 0.15s; }
   .btn-check:hover { background: #1d4ed8; }
+  .btn-check-eq { background: #d97706; }
+  .btn-check-eq:hover { background: #b45309; }
   .btn-ai-card { display: inline-block; width: 100%; text-align: center; background: #6366f1; color: #ffffff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
   .btn-ai-card:hover { background: #4f46e5; }
   .normal-txt { font-size: 12.5px; font-weight: 600; color: var(--text-muted); width: 100%; text-align: center; padding: 8px; background: var(--surface-sub); border-radius: 8px; }
@@ -901,6 +954,27 @@
   }
   .msg-item-meta { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
   .msg-item-text { font-size: 13.5px; color: var(--text-main); line-height: 1.55; }
+  .msg-item-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .msg-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-main);
+    transition: all 0.15s;
+  }
+  .msg-action-btn:hover { border-color: #2563eb; color: #2563eb; }
+  .msg-action-btn.primary { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+  .msg-action-btn.primary:hover { background: #1d4ed8; color: #ffffff; }
+  .msg-action-btn.eq { background: #d97706; color: #ffffff; border-color: #d97706; }
+  .msg-action-btn.eq:hover { background: #b45309; color: #ffffff; }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -932,7 +1006,7 @@
       </div>
     </div>
     <div class="controls">
-      <button class="action-btn hide-in-kiosk" id="simBtn" onclick="toggleSimMode()">모의 시연</button>
+      <button class="action-btn hide-in-kiosk" id="simBtn" onclick="openSimModal()">월별 모의시연</button>
       <button class="action-btn hide-in-kiosk" onclick="openMapModal()">전국 지도</button>
       <button class="action-btn hide-in-kiosk" onclick="openAnnualReportModal()">AI 연간 사후분석</button>
       <button class="action-btn ai-btn hide-in-kiosk" onclick="openLiveDemoModal()">AI 시나리오</button>
@@ -955,6 +1029,11 @@
   <div class="status-banner status-normal" id="statusBanner">
     <span id="statusBannerText">관제 데이터를 불러오는 중입니다...</span>
     <div class="banner-actions">
+      <div class="sim-quick-actions" id="simQuickActions">
+        <button class="sim-quick-btn" onclick="openCurrentSimPoster()">이달의 포스터</button>
+        <button class="sim-quick-btn" onclick="copyMonthlyNotice()">전파 안내문 복사</button>
+        <button class="sim-quick-btn exit" onclick="exitSimMode()">시연 종료</button>
+      </div>
       <button class="banner-reset" id="filterResetBtn" onclick="clearLevelFilter()">전체 보기</button>
       <button class="criteria-btn hide-in-kiosk" onclick="openCriteriaModal()" title="위기경보 발령 기준표 보기">발령 기준 ?</button>
     </div>
@@ -1047,6 +1126,21 @@
   <div class="ticker-label" id="tickerLabel">실시간 안전속보</div>
   <div class="ticker-track-wrap">
     <div class="ticker-track" id="tickerText">우체국금융개발원 5개 사업장(당산·영등포·부산·대구·광주) 자연재난 실시간 관제 시스템이 정상 가동 중입니다.</div>
+  </div>
+</div>
+
+<!-- 월별 테마 모의시연 선택 모달 -->
+<div class="modal-overlay" id="simModal" onclick="closeSimModal(event)">
+  <div class="modal-box" style="max-width:740px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>월별 테마 모의시연 선택 (전 사업장 점검 연동)</h2>
+      <button class="modal-close" onclick="closeSimModal()" title="닫기">&times;</button>
+    </div>
+    <div class="sim-month-grid" id="simMonthGrid"></div>
+    <div class="modal-footer">
+      <button class="action-btn" id="simModalExitBtn" onclick="exitSimMode(); closeSimModal();" style="display:none;">실제 관제 화면으로 복귀</button>
+      <button class="action-btn" onclick="closeSimModal()">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -1182,6 +1276,7 @@
           <option value="cold">한파·대설 (체감 -18℃ · 한파·대설경보)</option>
           <option value="wind">강풍·태풍 (풍속 22m/s · 강풍경보)</option>
           <option value="dust">초미세먼지 (PM2.5 92 · 매우나쁨)</option>
+          <option value="earthquake">지진·복합재난 (규모 5.0 · 지진 긴급재난문자)</option>
         </select>
         <select id="demoLevel" class="demo-select">
           <option value="경계">3단계 (경계)</option>
@@ -1216,6 +1311,11 @@
   const API_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/contents";
   const BLOB_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/git/blobs";
   const AI_PROXY_URL = "https://posid-ai-proxy.shs87567850.workers.dev/";
+
+  const CHECKLIST_LINKS = {
+    default: "https://naver.me/x2YpG3Bq",
+    earthquake: "https://naver.me/x2YpG3Bq"
+  };
 
   let logoFallbackTried = false;
   async function loadGitHubLogo(imgEl) {
@@ -1368,6 +1468,27 @@
   let selectedLogSite = "전체";
   let posterListCache = null;
   const posterCache = {};
+
+  const SITE_ORDER = ["당산(본사)", "영등포", "부산지사", "대구지사", "광주지사"];
+  function sortSites(list) {
+    return [...(list || [])].sort((a, b) => {
+      const ia = SITE_ORDER.indexOf(a.name);
+      const ib = SITE_ORDER.indexOf(b.name);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  }
+
+  function detectPosterIdFromMsg(m) {
+    const text = `${m.type || ""} ${m.msg || ""}`;
+    if (text.includes("지진")) return "earthquake";
+    if (text.includes("화재") || text.includes("산불")) return "fire";
+    if (text.includes("폭염")) return "heat";
+    if (text.includes("한파") || text.includes("대설")) return "cold";
+    if (text.includes("호우") || text.includes("태풍") || text.includes("강풍") || text.includes("침수")) return "rain";
+    if (text.includes("미세먼지") || text.includes("황사")) return "dust";
+    if (text.includes("식중독")) return "food";
+    return null;
+  }
 
   function computeMetricDeltas(updatedAt, results) {
     let stored = null;
@@ -1669,9 +1790,16 @@
       const wx = getWeatherVisual(r.weather || {});
       const d = metricDeltas[r.name] || {};
 
+      const siteMsgs = cachedDisasterMsgs[r.name] || [];
+      const hasEarthquakeMsg = siteMsgs.some(m => detectPosterIdFromMsg(m) === "earthquake");
+
+      const eqCheckBtnHtml = hasEarthquakeMsg
+        ? `<a href="${CHECKLIST_LINKS.earthquake || CHECKLIST_LINKS.default}" target="_blank" class="btn-check btn-check-eq">지진 사전점검표 작성 ↗</a>`
+        : "";
+
       const btnHtml = r.risk.checklist
         ? `<a href="${r.risk.checklist}" target="_blank" class="btn-check">사전점검표 작성 ↗</a>`
-        : `<div class="normal-txt">특이사항 없음</div>`;
+        : (hasEarthquakeMsg ? "" : `<div class="normal-txt">특이사항 없음</div>`);
 
       const aiBtnHtml = (r.scenario && r.scenario.content)
         ? `<button class="btn-ai-card" onclick="openSiteScenario(${idx})">AI 도상훈련 시나리오 보기</button>`
@@ -1681,7 +1809,6 @@
         ? r.warnings.map(t => `<span class="wrn-tag ${t.includes("주의보") ? "advisory" : ""}">${t}</span>`).join("")
         : `<span class="wrn-none">발효 중인 기상특보 없음</span>`;
 
-      const siteMsgs = cachedDisasterMsgs[r.name] || [];
       const msgHtml = siteMsgs.length > 0
         ? `<button class="msg-alert-btn" onclick="openMsgModal('${r.name}')"><span>긴급재난문자 ${siteMsgs.length}건 수신</span><span>보기 ↗</span></button>`
         : "";
@@ -1740,7 +1867,7 @@
             </div>
           </div>
           <div class="action-box">${r.risk.action}</div>
-          <div class="card-footer">${btnHtml}${aiBtnHtml}</div>
+          <div class="card-footer">${eqCheckBtnHtml}${btnHtml}${aiBtnHtml}</div>
         </div>
       `;
     }).join("");
@@ -1835,7 +1962,7 @@
       ],
       tip: "현장 중점: 경고/위험 단계 시 구내식당 비가열·생식 메뉴 지양 및 식자재 검수 강화"
     },
-{
+    {
       id: "earthquake", label: "지진", title: "지진 발생 시 긴급 대피 행동요령",
       subtitle: "흔들림 시 머리 보호 · 진동 종료 후 옥외 집결지 대피", color: "#b45309", img: "지진.jpg",
       steps: [
@@ -1898,7 +2025,8 @@
     heat: { wrn: "폭염경보", temp: 36.5, feels: 38.5, reh: 65, rain: 0, wind: 1.8, pm10: 45, pm25: 22, uv: 10, food: 88, action: "극한 폭염 - 옥외작업 전면 중지 및 온열질환 비상대응" },
     cold: { wrn: "한파경보, 대설경보", temp: -13.5, feels: -18.0, reh: 60, rain: 5, wind: 6.5, pm10: 25, pm25: 12, uv: 2, food: 15, action: "한파/대설 경계 - 옥외작업 중지 및 동파·결빙 긴급점검" },
     wind: { wrn: "강풍경보, 태풍경보", temp: 22, feels: 20, reh: 85, rain: 28, wind: 22, pm10: 15, pm25: 8, uv: 2, food: 55, action: "극한 강풍 발생 - 옥외작업 전면 중지 및 낙하물·시설물 긴급대응" },
-    dust: { wrn: "미세먼지 경보", temp: 16, feels: 16, reh: 45, rain: 0, wind: 2.0, pm10: 185, pm25: 92, uv: 5, food: 40, action: "미세먼지 매우나쁨 - 옥외작업 중지 및 방진마스크 지급" }
+    dust: { wrn: "미세먼지 경보", temp: 16, feels: 16, reh: 45, rain: 0, wind: 2.0, pm10: 185, pm25: 92, uv: 5, food: 40, action: "미세먼지 매우나쁨 - 옥외작업 중지 및 방진마스크 지급" },
+    earthquake: { wrn: "지진 긴급재난문자 (규모 5.0)", temp: 14.5, feels: 14.0, reh: 50, rain: 0, wind: 2.2, pm10: 32, pm25: 16, uv: 3, food: 35, action: "지진 발생 비상대응 - 책상 아래 대피, 진동 종료 후 비상계단 대피 및 전기·가스·구조물 긴급점검" }
   };
 
   async function runLiveAiDemo() {
@@ -1924,7 +2052,7 @@
 [현재 관제 현황]
 - 사업장: 우체국금융개발원 ${siteName}
 - 위기경보 단계: ${level} (${p.action})
-- 발효 기상특보: ${p.wrn}
+- 발효 기상특보/재난문자: ${p.wrn}
 - 기상 수치: 기온 ${p.temp}℃ (체감 ${p.feels}℃), 습도 ${p.reh}%, 강수량 ${p.rain}mm/h, 풍속 ${p.wind}m/s
 - 대기/보건: 미세먼지(PM10) ${p.pm10}, 초미세먼지(PM2.5) ${p.pm25}, 자외선 ${p.uv}, 식중독지수 ${p.food}
 
@@ -1946,7 +2074,7 @@
   · 시설·방재실(협력업체) 현장 방호조치 수행 및 보고 대사
   · 부서별 대피유도요원 직원 안내 및 점검 대사
 - [3단계: 돌발 복합위기 발생 및 비상대응 (T+20분)]
-  · 통제관(돌발 메시지 부여): 재난 유형에 맞는 현실적인 돌발 변수 1건 부여 (예: 지하 전기실 누수·정전, 옥외작업자 온열질환 쓰러짐, 배관 동파 등)
+  · 통제관(돌발 메시지 부여): 재난 유형에 맞는 현실적인 돌발 변수 1건 부여 (예: 지하 전기실 누수·정전, 옥외작업자 온열질환 쓰러짐, 배관 동파, 지진 여진으로 인한 승강기 갇힘·정전·화재 등)
   · 현장 담당자 긴급 상황 보고 및 119 신고·응급대응 대사
   · 안전보건담당자 비상대피 또는 작업중지 명령 및 경영진 보고 대사
 - [4단계: 상황 수습 및 강평 (T+30분)]
@@ -2090,12 +2218,25 @@
     document.getElementById("msgModalTitle").textContent = `${siteName} 긴급재난문자 (${msgs.length}건)`;
     document.getElementById("msgModalBody").innerHTML = msgs.length === 0
       ? `<div class="empty-log">수신된 긴급재난문자가 없습니다.</div>`
-      : msgs.map(m => `
-          <div class="msg-item">
-            <div class="msg-item-meta">${m.time} · ${m.type} · ${m.region}</div>
-            <div class="msg-item-text">${m.msg}</div>
-          </div>
-        `).join("");
+      : msgs.map(m => {
+          const posterId = detectPosterIdFromMsg(m);
+          const isEq = posterId === "earthquake";
+          const checkUrl = isEq ? (CHECKLIST_LINKS.earthquake || CHECKLIST_LINKS.default) : CHECKLIST_LINKS.default;
+          const checkLabel = isEq ? "지진 사전점검표 작성 ↗" : "사전점검표 작성 ↗";
+          const posterBtn = posterId
+            ? `<button class="msg-action-btn" onclick="closeMsgModal(); openPosterModal('${posterId}')">맞춤 행동요령 포스터 보기</button>`
+            : "";
+          return `
+            <div class="msg-item">
+              <div class="msg-item-meta">${m.time} · ${m.type} · ${m.region}</div>
+              <div class="msg-item-text">${m.msg}</div>
+              <div class="msg-item-actions">
+                <a href="${checkUrl}" target="_blank" class="msg-action-btn ${isEq ? "eq" : "primary"}">${checkLabel}</a>
+                ${posterBtn}
+              </div>
+            </div>
+          `;
+        }).join("");
     document.getElementById("msgModal").classList.add("open");
   }
 
@@ -2131,6 +2272,7 @@
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
+      closeSimModal();
       closeCriteriaModal();
       closeMsgModal();
       closeMapModal();
@@ -2207,7 +2349,7 @@
       cachedLogs = logs;
       cachedDisasterMsgs = disasterData.bySite || {};
       document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt}`;
-      cachedResults = data.results || [];
+      cachedResults = sortSites(data.results || []); 
       metricDeltas = computeMetricDeltas(data.updatedAt, cachedResults);
 
       const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0 };
@@ -2256,353 +2398,298 @@
     }
   }
 
-  // 모의 경보 시연 모드
-  let simIndex = -1;
+  // ===== 월별 테마 모의시연 모드 (1~12월 · 전 사업장 주의 이상 차등 점검) =====
+  let activeSimMonth = null;
   let realResultsBackup = [];
   let realDeltasBackup = {};
+  let realMsgsBackup = {};
 
-  function getSimScenarios() {
-    const nowStr = new Date().toLocaleString("ko-KR");
-    return [
-      {
-        title: "집중호우·침수 훈련",
-        deltas: {
-          "당산(본사)": { temp: -2.4, wind: 6.5, pm10: -12 },
-          "영등포": { temp: -2.1, wind: 5.8, pm10: -10 },
-          "부산지사": { temp: -1.0, wind: 3.2, pm10: -5 },
-          "대구지사": { temp: 0.2, wind: 0.4, pm10: -2 },
-          "광주지사": { temp: -1.5, wind: 4.1, pm10: -8 }
-        },
-        results: [
-          {
-            name: "당산(본사)",
-            risk: {
-              level: "심각", color: "#ef4444", badge: "bg-red",
-              action: "극한 호우 심각 - 옥외작업 전면 중지, 지하 전기실 차수판 배치 및 비상대응 가동",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["호우경보", "강풍주의보"],
-            weather: { temp: 23.4, feelsLike: 25.1, rain: 54.0, wind: 16.2, sky: 4, pty: 1 },
-            air: { pm10: 18, pm25: 9 },
-            living: { uv: 1, food: 68 },
-            scenario: {
-              level: "심각",
-              generatedAt: `${nowStr} (훈련 시나리오 1)`,
-              content: "■ 훈련명: 당산(본사) 집중호우·지하 전기실 침수 대비 도상훈련\n■ 가정 상황: 시간당 54mm 극한 호우 및 강풍(16.2m/s) 동반으로 지하주차장 경사로 빗물 유입 우려.\n\n[1단계: 상황 전파]\n- 통제관: \"영등포구 호우경보 발효 및 시간당 54mm 강수로 위기경보 4단계(심각)를 발령합니다.\"\n[2단계: 초동 조치]\n- 방재실: \"지하주차장 배수펌프 2대 전면 가동 완료, 지하 전기실 입구 차수판 및 모래주머니 배치를 완료했습니다.\"\n[3단계: 돌발 변수 및 대응]\n- 통제관: \"돌발 상황입니다. 지하 1층 배수로 역류로 누수 경보가 울렸습니다.\"\n- 안전보건담당자: \"인근 전원 차단 여부를 즉시 확인하고, 협력업체 작업자 접근을 전면 통제해 주시기 바랍니다.\""
-            }
-          },
-          {
-            name: "영등포",
-            risk: {
-              level: "경계", color: "#f97316", badge: "bg-orange",
-              action: "호우 경계 - 옥상 드레인·배수로 긴급점검 및 지하 시설물 누수 모니터링",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["호우경보"],
-            weather: { temp: 23.6, feelsLike: 25.2, rain: 38.5, wind: 12.4, sky: 4, pty: 1 },
-            air: { pm10: 19, pm25: 9 },
-            living: { uv: 1, food: 66 },
-            scenario: {
-              level: "경계",
-              generatedAt: `${nowStr} (훈련 시나리오 1)`,
-              content: "■ 훈련명: 영등포 사업장 호우 경계 사전 방호 훈련\n- 통제관: \"시간당 38.5mm 강수로 위기경보 3단계(경계)를 발령합니다. 옥상 배수로 및 지하 출입구 차수 조치를 보고해 주십시오.\""
-            }
-          },
-          {
-            name: "광주지사",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "호우 주의 - 지상 주차장 배수 상태 확인 및 미끄럼 주의 표지 설치",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["호우주의보"],
-            weather: { temp: 24.5, feelsLike: 26.0, rain: 16.0, wind: 7.2, sky: 4, pty: 1 },
-            air: { pm10: 22, pm25: 11 },
-            living: { uv: 2, food: 64 }
-          },
-          {
-            name: "부산지사",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "강수·강풍 주의 - 옥외 부착물 및 창호 잠금 상태 점검",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["강풍주의보"],
-            weather: { temp: 25.1, feelsLike: 26.3, rain: 11.5, wind: 10.2, sky: 4, pty: 1 },
-            air: { pm10: 24, pm25: 12 },
-            living: { uv: 2, food: 62 }
-          },
-          {
-            name: "대구지사",
-            risk: {
-              level: "관심", color: "#3b82f6", badge: "bg-blue",
-              action: "기상 특이사항 없음 · 정상 관제 유지",
-              checklist: null
-            },
-            warnings: [],
-            weather: { temp: 26.2, feelsLike: 27.1, rain: 0, wind: 2.3, sky: 3, pty: 0 },
-            air: { pm10: 28, pm25: 14 },
-            living: { uv: 4, food: 52 }
-          }
-        ]
-      },
-      {
-        title: "극한 폭염·식중독 훈련",
-        deltas: {
-          "당산(본사)": { temp: 2.5, wind: -0.4, pm10: 6 },
-          "영등포": { temp: 2.4, wind: -0.3, pm10: 5 },
-          "부산지사": { temp: 1.2, wind: 0.5, pm10: 2 },
-          "대구지사": { temp: 4.1, wind: -0.8, pm10: 11 },
-          "광주지사": { temp: 3.3, wind: -0.5, pm10: 8 }
-        },
-        results: [
-          {
-            name: "대구지사",
-            risk: {
-              level: "심각", color: "#ef4444", badge: "bg-red",
-              action: "극한 폭염·식중독 위험 - 14~17시 옥외작업 전면 중지, 온열질환 비상대응 및 급식 비가열 메뉴 제한",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["폭염경보"],
-            weather: { temp: 37.8, feelsLike: 39.2, rain: 0, wind: 1.2, sky: 1, pty: 0 },
-            air: { pm10: 46, pm25: 24 },
-            living: { uv: 10, food: 89 },
-            scenario: {
-              level: "심각",
-              generatedAt: `${nowStr} (훈련 시나리오 2)`,
-              content: "■ 훈련명: 대구지사 극한 폭염 온열질환 응급대응 도상훈련\n■ 가정 상황: 체감온도 39.2℃, 식중독 지수 89(위험) 도달.\n\n[1단계: 작업 중지 발령]\n- 통제관: \"대구 남구 폭염경보 및 체감온도 39.2℃로 위기경보 4단계(심각)를 발령합니다.\"\n[2단계: 돌발 상황]\n- 통제관: \"옥외 설비 점검 중이던 협력업체 작업자 1명이 어지럼증과 구토 증세를 호소했습니다.\"\n- 안전보건담당자: \"즉시 작업을 중단하고 시원한 실내 휴게실로 이동시킨 뒤, 젖은 수건으로 체온을 낮추며 119에 신고해 주십시오.\""
-            }
-          },
-          {
-            name: "광주지사",
-            risk: {
-              level: "경계", color: "#f97316", badge: "bg-orange",
-              action: "폭염 경계 - 옥외작업 매시간 15분 휴식 부여, 식염포도당·쿨토시 지급 및 냉방기 점검",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["폭염경보"],
-            weather: { temp: 35.6, feelsLike: 36.8, rain: 0, wind: 1.5, sky: 1, pty: 0 },
-            air: { pm10: 42, pm25: 21 },
-            living: { uv: 9, food: 82 },
-            scenario: {
-              level: "경계",
-              generatedAt: `${nowStr} (훈련 시나리오 2)`,
-              content: "■ 훈련명: 광주지사 폭염 경계 및 구내식당 식중독 예방 훈련\n- 통제관: \"체감온도 36.8℃, 식중독 지수 82로 위기경보 3단계(경계) 발령. 옥외 작업자 휴식 부여 및 조리실 냉방·식자재 검수 상태를 보고해 주십시오.\""
-            }
-          },
-          {
-            name: "당산(본사)",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "폭염 주의 - 물·그늘·휴식 3대 수칙 준수 및 구내식당 조리실 환기팬 가동",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["폭염주의보"],
-            weather: { temp: 33.4, feelsLike: 34.1, rain: 0, wind: 2.1, sky: 1, pty: 0 },
-            air: { pm10: 38, pm25: 19 },
-            living: { uv: 8, food: 74 }
-          },
-          {
-            name: "영등포",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "폭염 주의 - 옥외 미화·시설 근무자 보냉장구 지급 및 수분 섭취 안내",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["폭염주의보"],
-            weather: { temp: 33.2, feelsLike: 33.9, rain: 0, wind: 2.0, sky: 1, pty: 0 },
-            air: { pm10: 39, pm25: 20 },
-            living: { uv: 8, food: 73 }
-          },
-          {
-            name: "부산지사",
-            risk: {
-              level: "관심", color: "#3b82f6", badge: "bg-blue",
-              action: "기상 특이사항 없음 · 정상 관제 유지",
-              checklist: null
-            },
-            warnings: [],
-            weather: { temp: 29.8, feelsLike: 30.5, rain: 0, wind: 3.4, sky: 3, pty: 0 },
-            air: { pm10: 25, pm25: 13 },
-            living: { uv: 6, food: 61 }
-          }
-        ]
-      },
-      {
-        title: "한파·대설·동파 훈련",
-        deltas: {
-          "당산(본사)": { temp: -6.8, wind: 3.4, pm10: -8 },
-          "영등포": { temp: -6.5, wind: 3.1, pm10: -7 },
-          "부산지사": { temp: -2.1, wind: 2.0, pm10: -3 },
-          "대구지사": { temp: -4.2, wind: 1.8, pm10: -4 },
-          "광주지사": { temp: -5.4, wind: 2.9, pm10: -6 }
-        },
-        results: [
-          {
-            name: "당산(본사)",
-            risk: {
-              level: "심각", color: "#ef4444", badge: "bg-red",
-              action: "한파·대설 심각 - 옥외작업 중지, 출입구·주차장 경사로 제설제 집중 살포 및 배관 동파 긴급점검",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["한파경보", "대설경보"],
-            weather: { temp: -14.2, feelsLike: -19.8, rain: 6.5, wind: 7.2, sky: 4, pty: 3 },
-            air: { pm10: 21, pm25: 10 },
-            living: { uv: 2, food: 12 },
-            scenario: {
-              level: "심각",
-              generatedAt: `${nowStr} (훈련 시나리오 3)`,
-              content: "■ 훈련명: 당산(본사) 한파·대설 결빙 및 배관 동파 대응 도상훈련\n■ 가정 상황: 체감온도 -19.8℃, 시간당 6.5cm 폭설로 출입구 결빙 및 옥외 소화전 배관 동파 우려.\n\n[1단계: 비상 소집 및 제설]\n- 통제관: \"한파·대설경보 동시 발효로 위기경보 4단계(심각)를 발령합니다.\"\n- 시설팀: \"정문 계단 및 지하주차장 경사로 염화칼슘 살포를 완료했고, 미끄럼 방지 매트를 추가 설치했습니다.\"\n[2단계: 돌발 상황]\n- 통제관: \"옥상 물탱크실 보조 배관 동파로 누수가 발생했습니다.\"\n- 안전보건담당자: \"즉시 밸브를 잠그고 보온재 긴급 보수 및 결빙 구역 출입 통제선을 설치해 주십시오.\""
-            }
-          },
-          {
-            name: "영등포",
-            risk: {
-              level: "경계", color: "#f97316", badge: "bg-orange",
-              action: "한파·대설 경계 - 보일러·기계실 동파 방지 점검 및 새벽 출근 근무자 방한장구 지급",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["한파경보", "대설주의보"],
-            weather: { temp: -13.8, feelsLike: -18.5, rain: 4.0, wind: 6.4, sky: 4, pty: 3 },
-            air: { pm10: 22, pm25: 11 },
-            living: { uv: 2, food: 13 },
-            scenario: {
-              level: "경계",
-              generatedAt: `${nowStr} (훈련 시나리오 3)`,
-              content: "■ 훈련명: 영등포 사업장 동절기 한파·결빙 예방 훈련\n- 통제관: \"체감온도 -18.5℃로 위기경보 3단계(경계) 발령. 옥외 계량기 보온 상태 및 제설함 재고를 보고해 주십시오.\""
-            }
-          },
-          {
-            name: "광주지사",
-            risk: {
-              level: "경계", color: "#f97316", badge: "bg-orange",
-              action: "대설 경계 - 지상 주차장 보행로 제설 및 진출입 경보장치 정상 작동 점검",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["대설경보"],
-            weather: { temp: -7.5, feelsLike: -12.1, rain: 5.5, wind: 5.8, sky: 4, pty: 3 },
-            air: { pm10: 19, pm25: 9 },
-            living: { uv: 2, food: 18 },
-            scenario: {
-              level: "경계",
-              generatedAt: `${nowStr} (훈련 시나리오 3)`,
-              content: "■ 훈련명: 광주지사 폭설 시 지상 주차장 보행로 안전 확보 훈련\n- 통제관: \"대설경보 발효에 따라 지상 주차장 보행로 제설 및 출구 경보장치 시인성 점검을 즉시 실시해 주십시오.\""
-            }
-          },
-          {
-            name: "대구지사",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "한파 주의 - 옥외 배관 보온재 점검 및 전열기구 화재 예방 순찰",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["한파주의보"],
-            weather: { temp: -8.2, feelsLike: -11.4, rain: 0, wind: 3.9, sky: 3, pty: 0 },
-            air: { pm10: 25, pm25: 12 },
-            living: { uv: 3, food: 16 }
-          },
-          {
-            name: "부산지사",
-            risk: {
-              level: "관심", color: "#3b82f6", badge: "bg-blue",
-              action: "기상 특이사항 없음 · 정상 관제 유지",
-              checklist: null
-            },
-            warnings: [],
-            weather: { temp: 1.5, feelsLike: -1.2, rain: 0, wind: 3.1, sky: 1, pty: 0 },
-            air: { pm10: 27, pm25: 13 },
-            living: { uv: 3, food: 24 }
-          }
-        ]
-      },
-      {
-        title: "태풍·강풍·미세먼지 복합 훈련",
-        deltas: {
-          "당산(본사)": { temp: 0.4, wind: 1.2, pm10: 74 },
-          "영등포": { temp: 0.3, wind: 1.1, pm10: 71 },
-          "부산지사": { temp: -1.8, wind: 11.4, pm10: -9 },
-          "대구지사": { temp: -0.9, wind: 6.2, pm10: -4 },
-          "광주지사": { temp: -0.5, wind: 4.5, pm10: 12 }
-        },
-        results: [
-          {
-            name: "부산지사",
-            risk: {
-              level: "심각", color: "#ef4444", badge: "bg-red",
-              action: "태풍·강풍 심각 - 옥외작업 전면 중지, 간판·실외기 결속 및 창호 파손 대비 비상대응",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["태풍경보", "강풍경보"],
-            weather: { temp: 22.1, feelsLike: 19.8, rain: 34.0, wind: 23.4, sky: 4, pty: 1 },
-            air: { pm10: 14, pm25: 7 },
-            living: { uv: 1, food: 58 },
-            scenario: {
-              level: "심각",
-              generatedAt: `${nowStr} (훈련 시나리오 4)`,
-              content: "■ 훈련명: 부산지사 태풍 북상·초강풍(23.4m/s) 낙하물 피해 예방 도상훈련\n■ 가정 상황: 태풍경보 발효 및 순간풍속 23.4m/s 기록.\n\n[1단계: 비상대응]\n- 통제관: \"부산 중구 태풍경보 발효로 위기경보 4단계(심각)를 발령합니다.\"\n- 시설담당자: \"옥상 실외기·안테나 결속 완료, 외벽 유리창 비산 방지 점검 및 지하 배수펌프 시험 가동을 마쳤습니다.\""
-            }
-          },
-          {
-            name: "대구지사",
-            risk: {
-              level: "경계", color: "#f97316", badge: "bg-orange",
-              action: "강풍 경계 - 옥외 부착물·현수막 철거 및 낙하물 위험 구역 통제",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["강풍경보"],
-            weather: { temp: 21.4, feelsLike: 19.5, rain: 14.5, wind: 15.6, sky: 4, pty: 1 },
-            air: { pm10: 18, pm25: 9 },
-            living: { uv: 2, food: 54 },
-            scenario: {
-              level: "경계",
-              generatedAt: `${nowStr} (훈련 시나리오 4)`,
-              content: "■ 훈련명: 대구지사 강풍 경계 옥외 시설물 안전 점검 훈련\n- 통제관: \"풍속 15.6m/s 강풍경보로 위기경보 3단계(경계) 발령. 옥외 부착물 결속 상태를 즉시 점검해 주십시오.\""
-            }
-          },
-          {
-            name: "당산(본사)",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "미세먼지 매우나쁨 주의 - 옥외작업자 KF94 마스크 지급 및 공조기 필터 가동",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["미세먼지 주의보"],
-            weather: { temp: 17.8, feelsLike: 17.5, rain: 0, wind: 2.5, sky: 3, pty: 0 },
-            air: { pm10: 168, pm25: 86 },
-            living: { uv: 4, food: 41 }
-          },
-          {
-            name: "영등포",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "미세먼지 매우나쁨 주의 - 창문 밀폐, 실내 공기청정기 가동 및 옥외작업 최소화",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["미세먼지 주의보"],
-            weather: { temp: 17.6, feelsLike: 17.3, rain: 0, wind: 2.4, sky: 3, pty: 0 },
-            air: { pm10: 162, pm25: 84 },
-            living: { uv: 4, food: 40 }
-          },
-          {
-            name: "광주지사",
-            risk: {
-              level: "주의", color: "#eab308", badge: "bg-yellow",
-              action: "강풍 주의 - 옥외 시설물 점검 및 출입구 자동문 풍압 확인",
-              checklist: "https://naver.me/x2YpG3Bq"
-            },
-            warnings: ["강풍주의보"],
-            weather: { temp: 20.2, feelsLike: 18.9, rain: 4.5, wind: 10.4, sky: 4, pty: 1 },
-            air: { pm10: 35, pm25: 17 },
-            living: { uv: 2, food: 48 }
-          }
-        ]
-      }
-    ];
+  const LEVEL_STYLE = {
+    "심각": { color: "#ef4444", badge: "bg-red" },
+    "경계": { color: "#f97316", badge: "bg-orange" },
+    "주의": { color: "#eab308", badge: "bg-yellow" }
+  };
+
+  const MONTHLY_THEMES = [
+    {
+      month: 1, title: "혹한기 한파·동파 대응", posterId: "cold", posterLabel: "한파·대설",
+      checkSummary: "옥외 수도·소화배관 동파 방지, 보온재 상태 및 출입구 결빙 점검",
+      msgType: "한파",
+      sites: [
+        { name: "당산(본사)", level: "심각", wrn: ["한파경보"], w: { temp: -15.2, feelsLike: -20.4, rain: 0, wind: 6.2, sky: 1, pty: 0 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 2, food: 12 }, action: "혹한기 심각 - 옥외작업 중지, 옥외 배관·계량기 동파 긴급점검 및 보온조치", msg: "영등포구 한파경보 발효(체감 -20℃). 수도계량기·소화배관 동파 예방 점검 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["한파경보"], w: { temp: -14.8, feelsLike: -18.9, rain: 0, wind: 5.5, sky: 1, pty: 0 }, air: { pm10: 25, pm25: 13 }, liv: { uv: 2, food: 12 }, action: "한파 경계 - 기계실·보일러 동파 점검 및 옥외 근무자 방한장구 지급", msg: "영등포구 한파경보 발효. 보일러·배관 동파 방지 및 한랭질환 예방에 유의 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["한파주의보", "대설주의보"], w: { temp: -9.5, feelsLike: -15.2, rain: 3.5, wind: 5.1, sky: 4, pty: 3 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 14 }, action: "한파·대설 경계 - 지상 주차장 결빙 제설 및 옥외 배관 보온재 점검", msg: "광주 서구 대설·한파특보 발효. 주차장·보행로 결빙 미끄럼 사고에 주의 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["한파주의보"], w: { temp: -8.4, feelsLike: -11.8, rain: 0, wind: 3.8, sky: 1, pty: 0 }, air: { pm10: 28, pm25: 14 }, liv: { uv: 3, food: 15 }, action: "한파 주의 - 출입구·계단 결빙 순찰 및 옥외 배관 동파 예방 점검", msg: "대구 남구 한파주의보 발효. 야간 급격한 기온 하강에 따른 동파에 대비 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["한파주의보"], w: { temp: -5.2, feelsLike: -10.1, rain: 0, wind: 5.4, sky: 1, pty: 0 }, air: { pm10: 26, pm25: 13 }, liv: { uv: 3, food: 18 }, action: "한파 주의 - 옥상 물탱크·배관 보온 상태 확인 및 출입구 미끄럼 주의", msg: "부산 중구 한파주의보 발효. 강풍 동반 체감온도 급강하에 유의하시기 바랍니다." }
+      ]
+    },
+    {
+      month: 2, title: "동절기 결빙·난방 화재", posterId: "fire", posterLabel: "화재",
+      checkSummary: "전열기구·문어발 콘센트 점검, 소화기·방화문 상태 및 출입구 결빙 확인",
+      msgType: "화재",
+      sites: [
+        { name: "당산(본사)", level: "심각", wrn: ["건조경보", "한파주의보"], w: { temp: -6.5, feelsLike: -11.2, rain: 0, wind: 5.8, sky: 1, pty: 0 }, air: { pm10: 34, pm25: 18 }, liv: { uv: 3, food: 16 }, action: "동절기 화재 심각 - 전기실·전산실 과부하 점검, 소화기·방화문 전수 확인", msg: "건조경보 발효 중. 난방기구 과부하 및 전기화재 예방을 위해 퇴근 전 전원을 차단 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["건조경보"], w: { temp: -2.1, feelsLike: -5.8, rain: 0, wind: 4.5, sky: 1, pty: 0 }, air: { pm10: 36, pm25: 19 }, liv: { uv: 3, food: 19 }, action: "건조·화재 경계 - 사무실 전열기구 사용 통제 및 옥내소화전 앞 적치물 제거", msg: "대구 전역 건조경보 발효. 난방기기 주변 가연물 제거 및 화기 취급에 각별히 주의 바랍니다." },
+        { name: "부산지사", level: "경계", wrn: ["건조경보"], w: { temp: 1.4, feelsLike: -2.5, rain: 0, wind: 6.1, sky: 1, pty: 0 }, air: { pm10: 31, pm25: 16 }, liv: { uv: 3, food: 21 }, action: "건조·화재 경계 - 비상구·방화문 닫힘 상태 및 화재감지기 정상 작동 점검", msg: "부산 전역 건조경보 발효. 강풍으로 화재 확산 위험이 높으니 시설 안전점검 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["건조주의보"], w: { temp: -6.2, feelsLike: -10.8, rain: 0, wind: 5.2, sky: 1, pty: 0 }, air: { pm10: 35, pm25: 18 }, liv: { uv: 3, food: 16 }, action: "화재·결빙 주의 - 개인 전열기구 점검 및 지하주차장 경사로 결빙 확인", msg: "서울 서남권 건조주의보 발효. 사무실 내 멀티탭 과부하 및 화재 예방에 유의 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["건조주의보"], w: { temp: -3.0, feelsLike: -7.1, rain: 0, wind: 4.2, sky: 3, pty: 0 }, air: { pm10: 30, pm25: 15 }, liv: { uv: 3, food: 18 }, action: "화재·결빙 주의 - 소화기 압력게이지 확인 및 보행로 결빙 구간 순찰", msg: "광주 서구 건조주의보 발효. 동절기 난방기기 안전사용 및 소화설비 점검 바랍니다." }
+      ]
+    },
+    {
+      month: 3, title: "해빙기 시설·봄철 미세먼지", posterId: "dust", posterLabel: "미세먼지",
+      checkSummary: "해빙기 외벽·지반 균열 점검, 공조기 필터 점검 및 옥외작업자 KF94 마스크 지급",
+      msgType: "미세먼지",
+      sites: [
+        { name: "당산(본사)", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.4, feelsLike: 10.5, rain: 0, wind: 3.1, sky: 3, pty: 0 }, air: { pm10: 178, pm25: 89 }, liv: { uv: 4, food: 32 }, action: "미세먼지 경계 - 옥외작업 중지, 공조기 필터 가동 및 해빙기 외벽·지반 균열 점검", msg: "서울권역 초미세먼지 경보 발령. 옥외작업을 중지하고 KF94 마스크를 착용하시기 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.2, feelsLike: 10.3, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 172, pm25: 86 }, liv: { uv: 4, food: 32 }, action: "미세먼지 경계 - 창문 밀폐·공기청정기 가동 및 해빙기 주차장 옹벽·배수로 점검", msg: "서울권역 미세먼지 매우나쁨. 실내 환기를 자제하고 옥외 근무자 보호조치 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["미세먼지 주의보"], w: { temp: 13.1, feelsLike: 12.6, rain: 0, wind: 2.8, sky: 3, pty: 0 }, air: { pm10: 158, pm25: 79 }, liv: { uv: 5, food: 36 }, action: "미세먼지 경계 - 옥외 근무자 방진마스크 지급 및 해빙기 지상 주차장 지반 점검", msg: "광주권역 고농도 미세먼지 유입. 야외활동 자제 및 보건용 마스크 착용 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 13.8, feelsLike: 13.2, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 124, pm25: 58 }, liv: { uv: 5, food: 38 }, action: "미세먼지·해빙기 주의 - 옥외작업자 KF94 착용 및 건물 외벽 타일 들뜸 점검", msg: "대구권역 미세먼지 주의보 발령. 호흡기 보호 및 해빙기 시설물 예찰 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 14.2, feelsLike: 13.5, rain: 0, wind: 3.6, sky: 3, pty: 0 }, air: { pm10: 108, pm25: 49 }, liv: { uv: 5, food: 40 }, action: "미세먼지·해빙기 주의 - 공조기 필터 상태 점검 및 옥상 방수층 균열 확인", msg: "부산권역 미세먼지 나쁨 단계. 옥외작업 시 마스크 착용을 준수해 주시기 바랍니다." }
+      ]
+    },
+    {
+      month: 4, title: "봄철 건조기 화재·강풍", posterId: "fire", posterLabel: "화재",
+      checkSummary: "소화기·옥내소화전·방화문 점검, 봄철 강풍 대비 옥외 부착물 결속 확인",
+      msgType: "화재",
+      sites: [
+        { name: "대구지사", level: "심각", wrn: ["건조경보", "강풍경보"], w: { temp: 21.5, feelsLike: 19.8, rain: 0, wind: 16.4, sky: 1, pty: 0 }, air: { pm10: 54, pm25: 26 }, liv: { uv: 6, food: 48 }, action: "건조·강풍 심각 - 화기작업 전면 중지, 소화설비·비상대피로 및 옥외 부착물 긴급점검", msg: "대구 건조·강풍경보 동시 발효. 대형 화재 및 낙하물 위험이 매우 높으니 안전점검 바랍니다." },
+        { name: "부산지사", level: "경계", wrn: ["건조경보", "강풍주의보"], w: { temp: 19.2, feelsLike: 17.5, rain: 0, wind: 14.5, sky: 1, pty: 0 }, air: { pm10: 42, pm25: 20 }, liv: { uv: 6, food: 46 }, action: "건조·강풍 경계 - 옥상 실외기·간판 결속 및 비상계단 방화문 정상 작동 점검", msg: "부산 건조경보·강풍주의보 발효. 옥외 시설물 고정 및 화재 예방 순찰을 강화 바랍니다." },
+        { name: "당산(본사)", level: "경계", wrn: ["건조주의보", "강풍주의보"], w: { temp: 18.4, feelsLike: 16.8, rain: 0, wind: 14.1, sky: 3, pty: 0 }, air: { pm10: 62, pm25: 31 }, liv: { uv: 5, food: 44 }, action: "건조·강풍 경계 - 전기실·흡연구역 화기 점검 및 강풍 낙하물 취약 구간 통제", msg: "서울 강풍·건조특보 발효. 외벽 창호 잠금 및 초기 진화용 소화기 비치 상태를 확인 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["건조주의보"], w: { temp: 18.2, feelsLike: 16.9, rain: 0, wind: 10.2, sky: 3, pty: 0 }, air: { pm10: 60, pm25: 30 }, liv: { uv: 5, food: 44 }, action: "건조·강풍 주의 - 소화전 적치물 제거 및 옥외 현수막·시설물 고정 확인", msg: "영등포구 건조주의보 발효. 봄철 화재 예방을 위해 화기 및 전기설비 점검 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["강풍주의보"], w: { temp: 19.6, feelsLike: 18.4, rain: 0, wind: 10.8, sky: 3, pty: 0 }, air: { pm10: 48, pm25: 23 }, liv: { uv: 6, food: 47 }, action: "강풍·화재 주의 - 지상 주차장 시설물 결속 확인 및 소화기·비상벨 점검", msg: "광주 서구 강풍주의보 발효. 낙하물 주의 및 봄철 화재 예방 점검을 실시 바랍니다." }
+      ]
+    },
+    {
+      month: 5, title: "하절기 대비 식중독 예방", posterId: "food", posterLabel: "식중독",
+      checkSummary: "구내식당 냉장·냉동 온도, 식자재 검수, 칼·도마 구분 사용 및 조리실 위생 점검",
+      msgType: "식중독",
+      sites: [
+        { name: "당산(본사)", level: "경계", wrn: ["식중독 경고"], w: { temp: 28.4, feelsLike: 29.1, rain: 0, wind: 2.1, sky: 1, pty: 0 }, air: { pm10: 44, pm25: 21 }, liv: { uv: 8, food: 82 }, action: "식중독 경고 - 구내식당 비가열 메뉴 지양, 냉장(5℃ 이하) 온도 및 보존식 집중 점검", msg: "기온 상승으로 식중독 지수 '경고' 단계. 구내식당 식재료 보관온도 및 위생관리를 철저히 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["식중독 경고"], w: { temp: 30.2, feelsLike: 30.8, rain: 0, wind: 1.8, sky: 1, pty: 0 }, air: { pm10: 48, pm25: 23 }, liv: { uv: 8, food: 84 }, action: "식중독 경고 - 조리실 위생·가열온도(75℃ 이상) 준수 및 정수기·제빙기 위생 점검", msg: "대구 식중독 지수 '경고' 도달. 익혀먹기·손씻기 등 식중독 예방 6대 수칙을 준수 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["식중독 경고"], w: { temp: 29.1, feelsLike: 29.6, rain: 0, wind: 2.0, sky: 1, pty: 0 }, air: { pm10: 41, pm25: 19 }, liv: { uv: 8, food: 78 }, action: "식중독 경고 - 급식·탕비실 냉장고 온도 점검 및 유통기한 경과 식자재 폐기 확인", msg: "광주 식중독 지수 '경고' 단계. 식재료 상온 방치 금지 및 위생 점검을 실시 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["식중독 주의"], w: { temp: 28.1, feelsLike: 28.8, rain: 0, wind: 2.2, sky: 1, pty: 0 }, air: { pm10: 45, pm25: 22 }, liv: { uv: 7, food: 68 }, action: "식중독 주의 - 탕비실·휴게실 정수기 위생 및 자외선 높음에 따른 옥외작업 주의", msg: "영등포구 식중독 지수 '주의' 단계. 음식물 보관 및 개인 손씻기 위생에 유의 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["식중독 주의"], w: { temp: 26.8, feelsLike: 27.5, rain: 0, wind: 3.1, sky: 1, pty: 0 }, air: { pm10: 38, pm25: 18 }, liv: { uv: 7, food: 66 }, action: "식중독 주의 - 탕비실 냉장 설비 점검 및 어패류 등 식자재 위생 관리 안내", msg: "부산 중구 식중독 지수 '주의' 단계. 하절기 대비 식품 위생 안전점검을 실시 바랍니다." }
+      ]
+    },
+    {
+      month: 6, title: "장마철 집중호우·침수 대비", posterId: "rain", posterLabel: "호우·태풍",
+      checkSummary: "옥상 드레인·지하주차장 배수로 청소, 배수펌프 시험가동 및 차수판·모래주머니 점검",
+      msgType: "호우",
+      sites: [
+        { name: "당산(본사)", level: "심각", wrn: ["호우경보", "강풍주의보"], w: { temp: 23.4, feelsLike: 25.1, rain: 54.0, wind: 14.2, sky: 4, pty: 1 }, air: { pm10: 18, pm25: 9 }, liv: { uv: 1, food: 68 }, action: "집중호우 심각 - 옥외작업 중지, 지하 전기실 차수판 배치 및 배수펌프 전면 가동", msg: "영등포구 호우경보(54mm/h). 지하주차장·전기실 침수 방지 차수판 설치 및 배수 점검 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["호우경보"], w: { temp: 23.6, feelsLike: 25.2, rain: 38.5, wind: 11.4, sky: 4, pty: 1 }, air: { pm10: 19, pm25: 9 }, liv: { uv: 1, food: 66 }, action: "호우 경계 - 옥상 드레인·배수로 이물질 제거 및 지하 누수 취약 구역 순찰", msg: "영등포구 호우경보 발효. 저지대 침수 및 하천변 접근 금지에 유의하시기 바랍니다." },
+        { name: "부산지사", level: "경계", wrn: ["호우경보"], w: { temp: 24.1, feelsLike: 25.8, rain: 35.0, wind: 12.8, sky: 4, pty: 1 }, air: { pm10: 16, pm25: 8 }, liv: { uv: 1, food: 65 }, action: "호우 경계 - 지하 배수펌프 정상 작동 확인 및 외벽 창호 누수 여부 점검", msg: "부산 중구 호우경보 발효. 시간당 35mm 강한 비가 내리고 있으니 침수 대비 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["호우주의보"], w: { temp: 24.5, feelsLike: 26.0, rain: 18.0, wind: 7.5, sky: 4, pty: 1 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 64 }, action: "호우 주의 - 지상 주차장 배수로 상태 확인 및 현관 미끄럼 주의 표지 설치", msg: "광주 서구 호우주의보 발효. 장마철 배수로 역류 및 누수 여부를 사전 점검 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["호우주의보"], w: { temp: 25.0, feelsLike: 26.2, rain: 14.5, wind: 6.8, sky: 4, pty: 1 }, air: { pm10: 22, pm25: 11 }, liv: { uv: 2, food: 63 }, action: "호우 주의 - 옥상 배수구 점검 및 비상발전기·누전차단기 정상 상태 확인", msg: "대구 남구 호우주의보 발효. 집중호우 대비 배수 설비 사전 점검을 실시 바랍니다." }
+      ]
+    },
+    {
+      month: 7, title: "극한 폭염·온열질환 예방", posterId: "heat", posterLabel: "폭염",
+      checkSummary: "14~17시 옥외작업 통제, 휴게공간 냉방 확인 및 식염포도당·보냉장구 지급 점검",
+      msgType: "폭염",
+      sites: [
+        { name: "대구지사", level: "심각", wrn: ["폭염경보"], w: { temp: 37.8, feelsLike: 39.2, rain: 0, wind: 1.2, sky: 1, pty: 0 }, air: { pm10: 44, pm25: 22 }, liv: { uv: 10, food: 86 }, action: "극한 폭염 심각 - 14~17시 옥외작업 전면 중지, 온열질환 비상대응 및 냉방 휴게실 운영", msg: "대구 남구 폭염경보(체감 39℃). 야외작업 전면 중지 및 물·그늘·휴식 수칙을 준수 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["폭염경보"], w: { temp: 35.8, feelsLike: 36.9, rain: 0, wind: 1.5, sky: 1, pty: 0 }, air: { pm10: 40, pm25: 20 }, liv: { uv: 9, food: 81 }, action: "폭염 경계 - 옥외작업 매시간 15분 휴식 부여 및 식염포도당·쿨토시 지급 확인", msg: "광주 서구 폭염경보 발효. 온열질환 예방을 위해 무더위 시간대 작업을 단축 바랍니다." },
+        { name: "당산(본사)", level: "경계", wrn: ["폭염경보"], w: { temp: 35.1, feelsLike: 35.8, rain: 0, wind: 1.8, sky: 1, pty: 0 }, air: { pm10: 42, pm25: 21 }, liv: { uv: 9, food: 78 }, action: "폭염 경계 - 시설·미화 근무자 보냉장구 지급, 조리실 환기팬·냉방기 가동 점검", msg: "영등포구 폭염경보 발효. 옥외 근로자 건강상태 수시 확인 및 충분한 수분 섭취 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["폭염주의보"], w: { temp: 33.8, feelsLike: 34.4, rain: 0, wind: 2.0, sky: 1, pty: 0 }, air: { pm10: 43, pm25: 21 }, liv: { uv: 8, food: 75 }, action: "폭염 주의 - 냉방 설비 가동 상태 확인 및 옥외 작업자 휴식시간 준수", msg: "영등포구 폭염주의보 발효. 온열질환 예방 3대 수칙(물·그늘·휴식)을 준수 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["폭염주의보"], w: { temp: 32.6, feelsLike: 33.5, rain: 0, wind: 2.8, sky: 1, pty: 0 }, air: { pm10: 32, pm25: 16 }, liv: { uv: 8, food: 74 }, action: "폭염 주의 - 전기실·기계실 냉방 부하 점검 및 옥외 근무자 보냉물품 비치 확인", msg: "부산 중구 폭염주의보 발효. 고온다습한 날씨로 온열질환 예방에 유의하시기 바랍니다." }
+      ]
+    },
+    {
+      month: 8, title: "폭염·식중독 복합위기 대응", posterId: "heat", posterLabel: "폭염",
+      checkSummary: "폭염 옥외작업 중지·냉방전력 과부하 점검 및 구내식당 식중독 위생 특별점검",
+      msgType: "폭염",
+      sites: [
+        { name: "대구지사", level: "심각", wrn: ["폭염경보", "식중독 위험"], w: { temp: 38.1, feelsLike: 39.5, rain: 0, wind: 1.1, sky: 1, pty: 0 }, air: { pm10: 46, pm25: 23 }, liv: { uv: 10, food: 91 }, action: "폭염·식중독 심각 - 옥외작업 전면 중지, 급식 비가열 메뉴 제한 및 수배전반 과열 점검", msg: "대구 폭염경보·식중독 위험 단계. 야외작업 중지 및 급식 위생관리를 최우선으로 바랍니다." },
+        { name: "당산(본사)", level: "경계", wrn: ["폭염경보", "식중독 위험"], w: { temp: 35.6, feelsLike: 36.8, rain: 0, wind: 1.6, sky: 1, pty: 0 }, air: { pm10: 39, pm25: 19 }, liv: { uv: 9, food: 88 }, action: "폭염·식중독 경계 - 구내식당 식자재 검수·냉장온도 확인 및 옥외작업 단축", msg: "서울 폭염경보 및 식중독 지수 위험. 구내식당 위생점검 및 온열질환 예방에 만전을 기 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["폭염경보", "식중독 경고"], w: { temp: 35.4, feelsLike: 36.5, rain: 0, wind: 1.7, sky: 1, pty: 0 }, air: { pm10: 38, pm25: 18 }, liv: { uv: 9, food: 84 }, action: "폭염·식중독 경계 - 냉방기·실외기 과열 점검 및 협력업체 근무자 휴게시간 확보", msg: "광주 폭염경보 발효. 냉방전력 과부하 점검 및 식중독 예방 수칙을 준수 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["폭염경보", "식중독 경고"], w: { temp: 35.2, feelsLike: 36.2, rain: 0, wind: 1.7, sky: 1, pty: 0 }, air: { pm10: 40, pm25: 20 }, liv: { uv: 9, food: 83 }, action: "폭염·식중독 경계 - 옥외 미화·시설 작업 단축 및 탕비실·휴게실 위생 점검", msg: "영등포구 폭염경보 발효. 무더위 시간대 야외활동을 자제하고 수분을 충분히 섭취 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["폭염주의보", "식중독 경고"], w: { temp: 33.4, feelsLike: 34.5, rain: 0, wind: 2.5, sky: 1, pty: 0 }, air: { pm10: 31, pm25: 15 }, liv: { uv: 8, food: 79 }, action: "폭염·식중독 주의 - 냉방설비 정상 가동 확인 및 식음료 보관 위생 관리 강화", msg: "부산 중구 폭염주의보·식중독 경고. 고온다습한 환경에 따른 안전·위생 점검 바랍니다." }
+      ]
+    },
+    {
+      month: 9, title: "지진안전주간·가을 태풍", posterId: "earthquake", posterLabel: "지진",
+      checkSummary: "비상계단 적치물 제거, 캐비닛·전산랙 고정, 건물 균열 및 전기·가스·승강기 점검",
+      msgType: "지진",
+      sites: [
+        { name: "당산(본사)", level: "심각", wrn: ["지진 긴급재난문자"], w: { temp: 22.4, feelsLike: 22.0, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 28, pm25: 14 }, liv: { uv: 4, food: 48 }, action: "지진 심각 - 책상 아래 대피 후 비상계단 옥외 대피, 전산랙·전기실·구조물 긴급점검", msg: "서울 서남권 규모 4.8 지진 발생. 진동 종료 후 비상계단으로 대피하고 지진 점검을 실시 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["지진 긴급재난문자"], w: { temp: 22.3, feelsLike: 21.9, rain: 0, wind: 2.4, sky: 3, pty: 0 }, air: { pm10: 29, pm25: 14 }, liv: { uv: 4, food: 48 }, action: "지진 경계 - 엘리베이터 가동 중지, 비상구 개폐·유리창 균열 및 배관 안전 점검", msg: "서울 서남권 지진 발생. 엘리베이터 사용을 금지하고 건물 균열·가스·전기 점검을 실시 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["지진 긴급재난문자"], w: { temp: 23.1, feelsLike: 22.8, rain: 0, wind: 2.1, sky: 3, pty: 0 }, air: { pm10: 26, pm25: 13 }, liv: { uv: 5, food: 50 }, action: "지진 경계 - 사무실 캐비닛·서고 고정 상태 및 비상물품·옥외 집결지 확인", msg: "인근 권역 지진 진동 감지. 낙하물 주의 및 사업장 지진 안전점검표를 제출 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["지진 안내", "강풍주의보"], w: { temp: 23.8, feelsLike: 23.2, rain: 4.0, wind: 10.5, sky: 4, pty: 1 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 3, food: 52 }, action: "지진·태풍 주의 - 비상계단 적치물 제거, 승강기 비상통화장치 및 외벽 창호 점검", msg: "지진안전주간 대비 점검. 비상대피로 확보 및 가을 태풍 대비 시설물 결속을 확인 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["지진 안내"], w: { temp: 22.9, feelsLike: 22.5, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 25, pm25: 12 }, liv: { uv: 4, food: 49 }, action: "지진 주의 - 소화기·구급함·손전등 비치 확인 및 옥외 대피 집결지 안내 점검", msg: "지진안전주간 대비 점검. 전도 우려 집기류 고정 및 비상연락망 최신화를 확인 바랍니다." }
+      ]
+    },
+    {
+      month: 10, title: "환절기 강풍·낙하물 예방", posterId: "rain", posterLabel: "호우·태풍",
+      checkSummary: "옥외 간판·실외기·현수막 결속, 외벽 유리창·자동문 풍압 및 낙하물 구역 점검",
+      msgType: "강풍",
+      sites: [
+        { name: "부산지사", level: "심각", wrn: ["태풍경보", "강풍경보"], w: { temp: 19.2, feelsLike: 16.5, rain: 32.0, wind: 22.8, sky: 4, pty: 1 }, air: { pm10: 15, pm25: 7 }, liv: { uv: 1, food: 46 }, action: "태풍·강풍 심각 - 옥외작업 전면 중지, 간판·실외기 결속 및 창호 파손 비상대응", msg: "부산 중구 강풍·태풍경보(22.8m/s). 옥외 부착물 탈락 및 유리창 파손 대비 긴급점검 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["강풍경보"], w: { temp: 18.4, feelsLike: 16.1, rain: 12.0, wind: 15.8, sky: 4, pty: 1 }, air: { pm10: 19, pm25: 9 }, liv: { uv: 2, food: 44 }, action: "강풍 경계 - 옥외 현수막 철거, 낙하물 위험 구역 통제 및 배수로 점검", msg: "대구 남구 강풍경보 발효. 강풍으로 인한 시설물 비산 피해 예방 점검을 실시 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["강풍경보"], w: { temp: 18.0, feelsLike: 15.8, rain: 10.5, wind: 14.9, sky: 4, pty: 1 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 43 }, action: "강풍 경계 - 지상 주차장 진출입 경보장치·시설물 결속 및 자동문 풍압 확인", msg: "광주 서구 강풍경보 발효. 옥외 시설물 결속 및 보행자 낙하물 안전에 유의 바랍니다." },
+        { name: "당산(본사)", level: "주의", wrn: ["강풍주의보"], w: { temp: 16.5, feelsLike: 14.8, rain: 5.0, wind: 11.2, sky: 4, pty: 1 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 2, food: 40 }, action: "강풍 주의 - 옥상 설비·안테나 결속 상태 확인 및 외벽 창호 잠금 순찰", msg: "서울 영등포구 강풍주의보 발효. 환절기 강풍 대비 옥외 부착물 안전점검 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["강풍주의보"], w: { temp: 16.3, feelsLike: 14.6, rain: 4.5, wind: 10.8, sky: 4, pty: 1 }, air: { pm10: 25, pm25: 12 }, liv: { uv: 2, food: 40 }, action: "강풍 주의 - 출입구·외벽 간판 흔들림 여부 확인 및 옥외 작업 시 안전모 착용", msg: "영등포구 강풍주의보 발효. 낙하물 우려 시설물 사전 점검을 실시해 주시기 바랍니다." }
+      ]
+    },
+    {
+      month: 11, title: "동절기 사전 대비(제설·보일러)", posterId: "cold", posterLabel: "한파·대설",
+      checkSummary: "제설함·염화칼슘 재고 확인, 보일러·기계실 사전 점검 및 옥외 배관 보온재 보수",
+      msgType: "한파",
+      sites: [
+        { name: "당산(본사)", level: "경계", wrn: ["한파주의보", "대설주의보"], w: { temp: -6.8, feelsLike: -15.4, rain: 3.0, wind: 6.1, sky: 4, pty: 3 }, air: { pm10: 22, pm25: 11 }, liv: { uv: 2, food: 20 }, action: "동절기 대비 경계 - 제설함·염화칼슘 비치 확인, 보일러·옥외 배관 보온재 긴급점검", msg: "서울 첫 한파·대설특보 발효. 제설 장비 점검 및 동절기 배관 동파 사전 대비 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["한파주의보"], w: { temp: -6.5, feelsLike: -15.1, rain: 2.5, wind: 5.8, sky: 4, pty: 3 }, air: { pm10: 23, pm25: 11 }, liv: { uv: 2, food: 20 }, action: "동절기 대비 경계 - 기계실·보일러 가스 누출 점검 및 현관 미끄럼 방지 매트 설치", msg: "영등포구 한파특보 발효. 출입구·계단 결빙 대비 및 난방 설비 사전 점검 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["대설주의보"], w: { temp: -3.2, feelsLike: -10.5, rain: 4.5, wind: 5.2, sky: 4, pty: 3 }, air: { pm10: 20, pm25: 10 }, liv: { uv: 2, food: 22 }, action: "대설 대비 경계 - 지상 주차장 보행로 제설 준비 및 제설제 재고·장비 점검", msg: "광주 서구 대설주의보 발효. 주차장·보행로 결빙 예방 제설 작업을 준비 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["한파주의보"], w: { temp: -4.1, feelsLike: -10.2, rain: 0, wind: 4.4, sky: 3, pty: 0 }, air: { pm10: 26, pm25: 13 }, liv: { uv: 3, food: 21 }, action: "동절기 대비 주의 - 옥외 배관 보온재 보수 및 동절기 방한장구 지급 준비", msg: "대구 남구 한파주의보 발효. 기온 급강하에 대비해 보일러·배관 상태를 점검 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["강풍주의보"], w: { temp: 1.2, feelsLike: -4.5, rain: 0, wind: 9.8, sky: 3, pty: 0 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 3, food: 25 }, action: "동절기 대비 주의 - 제설용품 재고 확인, 난방기구 안전점검 및 옥외 배관 확인", msg: "부산 중구 강풍·기온 하강 주의. 동절기 대비 시설물 사전 점검을 실시 바랍니다." }
+      ]
+    },
+    {
+      month: 12, title: "연말 대설·결빙·화재 복합", posterId: "cold", posterLabel: "한파·대설",
+      checkSummary: "주차장 경사로·출입구 제설, 배관 동파 방지 및 퇴근 전 전열기구 전원 차단 확인",
+      msgType: "대설",
+      sites: [
+        { name: "당산(본사)", level: "심각", wrn: ["한파경보", "대설경보"], w: { temp: -14.2, feelsLike: -19.8, rain: 6.5, wind: 7.2, sky: 4, pty: 3 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 12 }, action: "대설·한파 심각 - 옥외작업 중지, 주차장 경사로 집중 제설 및 전열기구 화재 순찰", msg: "영등포구 한파·대설경보 발효. 출입구·경사로 제설 및 동파·화재 예방에 만전을 기 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["대설경보"], w: { temp: -7.5, feelsLike: -12.8, rain: 5.8, wind: 5.9, sky: 4, pty: 3 }, air: { pm10: 19, pm25: 9 }, liv: { uv: 2, food: 16 }, action: "대설 경계 - 지상 주차장 보행로 제설 및 진출입 경보장치 시인성·작동 점검", msg: "광주 서구 대설경보 발효. 많은 눈으로 인한 시설물 피해 및 낙상 사고에 주의 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["한파경보", "대설주의보"], w: { temp: -13.8, feelsLike: -18.5, rain: 4.2, wind: 6.4, sky: 4, pty: 3 }, air: { pm10: 22, pm25: 11 }, liv: { uv: 2, food: 13 }, action: "한파·대설 경계 - 보일러·기계실 동파 점검 및 퇴근 전 전열기구 전원 차단 확인", msg: "영등포구 한파경보·대설주의보 발효. 결빙 구간 제설 및 난방 화재 예방에 유의 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["한파주의보", "건조주의보"], w: { temp: -8.2, feelsLike: -11.4, rain: 0, wind: 3.9, sky: 3, pty: 0 }, air: { pm10: 25, pm25: 12 }, liv: { uv: 3, food: 16 }, action: "한파·화재 주의 - 옥외 배관 보온재 점검 및 소화기·전열기구 안전 순찰", msg: "대구 남구 한파·건조주의보 발효. 연말 난방기구 화재 및 배관 동파 예방 점검 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["건조주의보", "한파주의보"], w: { temp: -2.4, feelsLike: -6.8, rain: 0, wind: 5.2, sky: 1, pty: 0 }, air: { pm10: 27, pm25: 13 }, liv: { uv: 3, food: 20 }, action: "결빙·화재 주의 - 출입구 결빙 예방, 소화설비 정상 확인 및 전열기구 점검", msg: "부산 중구 건조·한파주의보 발효. 연말 화재 예방 및 동절기 안전점검을 실시 바랍니다." }
+      ]
+    }
+  ];
+
+  function openSimModal() {
+    const currentMonth = new Date().getMonth() + 1;
+    const grid = document.getElementById("simMonthGrid");
+    grid.innerHTML = MONTHLY_THEMES.map(t => {
+      const isCurr = t.month === currentMonth;
+      const isAct = t.month === activeSimMonth;
+      const badge = isAct
+        ? `<span class="sim-month-tag active">시연 중</span>`
+        : (isCurr ? `<span class="sim-month-tag">이달의 추천</span>` : "");
+      return `
+        <button class="sim-month-card ${isCurr ? "is-current" : ""} ${isAct ? "is-active" : ""}" onclick="startMonthlySim(${t.month})">
+          <div class="sim-month-top">
+            <span class="sim-month-num">${t.month}월</span>
+            ${badge}
+          </div>
+          <div class="sim-month-title">${t.title}</div>
+          <div class="sim-month-sub">포스터: ${t.posterLabel} · 전 사업장 점검</div>
+        </button>
+      `;
+    }).join("");
+
+    const exitBtn = document.getElementById("simModalExitBtn");
+    if (exitBtn) exitBtn.style.display = activeSimMonth ? "inline-flex" : "none";
+    document.getElementById("simModal").classList.add("open");
   }
 
-  function applyDashboardView(results, deltas, simTitle = null) {
-    cachedResults = results;
+  function closeSimModal(e) {
+    if (e && e.target !== document.getElementById("simModal")) return;
+    document.getElementById("simModal").classList.remove("open");
+  }
+
+  function startMonthlySim(month) {
+    const theme = MONTHLY_THEMES.find(t => t.month === month);
+    if (!theme) return;
+
+    if (activeSimMonth === null) {
+      realResultsBackup = cachedResults;
+      realDeltasBackup = metricDeltas;
+      realMsgsBackup = cachedDisasterMsgs;
+    }
+
+    activeSimMonth = month;
+    const nowStr = new Date().toLocaleString("ko-KR");
+    const shortTime = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().replace("T", " ").slice(0, 16);
+
+    const results = [];
+    const msgs = {};
+    const deltas = {};
+
+    theme.sites.forEach(s => {
+      const st = LEVEL_STYLE[s.level] || LEVEL_STYLE["주의"];
+      const isEq = theme.posterId === "earthquake";
+      results.push({
+        name: s.name,
+        risk: {
+          level: s.level,
+          color: st.color,
+          badge: st.badge,
+          action: s.action,
+          checklist: isEq ? null : CHECKLIST_LINKS.default
+        },
+        warnings: s.wrn,
+        weather: s.w,
+        air: s.air,
+        living: s.liv,
+        scenario: (s.level === "심각" || s.level === "경계") ? {
+          level: s.level,
+          generatedAt: `${nowStr} (${month}월 월별 테마 시연)`,
+          content: `■ 훈련명: [${month}월 안전점검의 날] ${s.name} ${theme.title} 도상훈련\n■ 위기경보 단계: ${s.level} (${s.wrn.join(", ")})\n■ 중점 점검사항: ${theme.checkSummary}\n\n[1단계: 상황 전파]\n- 통제관: "${month}월 테마 '${theme.title}'에 따라 ${s.name} 위기경보 [${s.level}] 단계를 발령합니다."\n[2단계: 현장 조치 및 점검]\n- 현장담당자: "${s.action} 조치를 즉시 착수하고, 사전점검표 제출 및 ${theme.posterLabel} 행동요령 포스터 게시를 완료하겠습니다."`
+        } : null
+      });
+
+      msgs[s.name] = [{
+        time: shortTime,
+        type: theme.msgType,
+        region: s.name,
+        msg: `[${month}월 모의훈련] ${s.msg}`
+      }];
+
+      deltas[s.name] = { temp: 0, wind: 0, pm10: 0 };
+    });
+
+    const btn = document.getElementById("simBtn");
+    btn.classList.add("sim-on");
+    btn.textContent = `시연 중 (${month}월)`;
+    document.getElementById("simQuickActions").classList.add("show");
+
+    closeSimModal();
+    applyDashboardView(results, deltas, `${month}월 테마 · ${theme.title}`, msgs);
+    if (soundEnabled) playAlertChime(false);
+    showToast(`[${month}월 테마] ${theme.title} 시연이 전 사업장에 적용되었습니다.`);
+  }
+
+  function exitSimMode() {
+    if (activeSimMonth === null) return;
+    activeSimMonth = null;
+    const btn = document.getElementById("simBtn");
+    btn.classList.remove("sim-on");
+    btn.textContent = "월별 모의시연";
+    document.getElementById("simQuickActions").classList.remove("show");
+    applyDashboardView(realResultsBackup, realDeltasBackup, null, realMsgsBackup);
+    showToast("실제 실시간 관제 화면으로 복귀했습니다.");
+  }
+
+  function openCurrentSimPoster() {
+    const theme = MONTHLY_THEMES.find(t => t.month === activeSimMonth);
+    openPosterModal(theme ? theme.posterId : POSTERS[0].id);
+  }
+
+  async function copyMonthlyNotice() {
+    const theme = MONTHLY_THEMES.find(t => t.month === activeSimMonth);
+    if (!theme) return;
+    const checkUrl = theme.posterId === "earthquake" ? CHECKLIST_LINKS.earthquake : CHECKLIST_LINKS.default;
+    const notice = `[우체국금융개발원 ${theme.month}월 안전점검의 날 안내]\n` +
+      `■ 이달의 중점 테마: ${theme.title}\n` +
+      `■ 대상 사업장: 전 사업장 (당산·영등포·부산·대구·광주)\n` +
+      `■ 핵심 점검사항: ${theme.checkSummary}\n` +
+      `■ 조치 요청:\n` +
+      `  1) 사업장별 테마 안전점검 실시 후 사전점검표 제출 (${checkUrl})\n` +
+      `  2) 이달의 행동요령 포스터('${theme.posterLabel}') 사내 게시판·현장 게시\n` +
+      `※ 문의: 안전보건관리팀`;
+    try {
+      await navigator.clipboard.writeText(notice);
+      showToast(`${theme.month}월 전파 안내문이 클립보드에 복사되었습니다.`);
+    } catch {
+      alert(notice);
+    }
+  }
+
+  function applyDashboardView(results, deltas, simTitle = null, msgs = null) {
+    cachedResults = sortSites(results); 
     metricDeltas = deltas;
+    cachedDisasterMsgs = msgs || {};
 
     const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0 };
     cachedResults.forEach(r => {
@@ -2625,49 +2712,23 @@
 
     if (simTitle) {
       const bannerText = document.getElementById("statusBannerText");
-      bannerText.textContent = `[모의 훈련: ${simTitle}] ${bannerText.textContent}`;
+      bannerText.textContent = `[${simTitle}] 전 사업장(5개소) 테마 안전점검 실시`;
       const tickerText = document.getElementById("tickerText");
-      tickerText.textContent = `[모의 훈련: ${simTitle}] ${tickerText.textContent}`;
+      tickerText.textContent = `[${simTitle}] ${tickerText.textContent}`;
     }
 
     renderSiteCards();
     updateSummaryUI();
   }
 
-  function toggleSimMode() {
-    const btn = document.getElementById("simBtn");
-    const scenarios = getSimScenarios();
-
-    if (simIndex === -1) {
-      realResultsBackup = cachedResults;
-      realDeltasBackup = metricDeltas;
-    }
-
-    simIndex++;
-
-    if (simIndex >= scenarios.length) {
-      simIndex = -1;
-      btn.classList.remove("sim-on");
-      btn.textContent = "모의 시연";
-      applyDashboardView(realResultsBackup, realDeltasBackup, null);
-      showToast("실제 실시간 관제 화면으로 복귀했습니다.");
-      return;
-    }
-
-    const curr = scenarios[simIndex];
-    btn.classList.add("sim-on");
-    btn.textContent = `시연 ${simIndex + 1}/${scenarios.length} (다음)`;
-    applyDashboardView(curr.results, curr.deltas, curr.title);
-    if (soundEnabled) playAlertChime(false);
-    showToast(`[시연 ${simIndex + 1}/${scenarios.length}] ${curr.title} 상황이 적용되었습니다.`);
-  }
-
   const _origLoadDashboard = loadDashboard;
   loadDashboard = async function(isManual = false) {
-    if (simIndex !== -1) {
-      simIndex = -1;
+    if (activeSimMonth !== null) {
+      activeSimMonth = null;
       const btn = document.getElementById("simBtn");
-      if (btn) { btn.classList.remove("sim-on"); btn.textContent = "모의 시연"; }
+      if (btn) { btn.classList.remove("sim-on"); btn.textContent = "월별 모의시연"; }
+      const qa = document.getElementById("simQuickActions");
+      if (qa) qa.classList.remove("show");
     }
     return _origLoadDashboard(isManual);
   };
