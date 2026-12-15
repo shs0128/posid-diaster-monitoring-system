@@ -1,24 +1,24 @@
 {
-  "updatedAt": "2026-12-16 04:19 (KST)",
+  "updatedAt": "2026-12-16 05:44 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 7.5,
-        "reh": 59,
+        "temp": 6.9,
+        "reh": 66,
         "rain": 0,
-        "wind": 2.1,
-        "feelsLike": 6.2,
+        "wind": 1.6,
+        "feelsLike": 6,
         "sky": 4,
-        "pty": 5
+        "pty": 1
       },
       "air": {
         "pm10": 9,
-        "pm25": 7
+        "pm25": 5
       },
       "living": {
         "uv": 0,
-        "food": 27
+        "food": 28
       },
       "warnings": [],
       "risk": {
@@ -33,21 +33,21 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 7.5,
-        "reh": 59,
+        "temp": 6.9,
+        "reh": 66,
         "rain": 0,
-        "wind": 2.1,
-        "feelsLike": 6.2,
+        "wind": 1.6,
+        "feelsLike": 6,
         "sky": 4,
-        "pty": 5
+        "pty": 1
       },
       "air": {
         "pm10": 9,
-        "pm25": 7
+        "pm25": 5
       },
       "living": {
         "uv": 0,
-        "food": 27
+        "food": 28
       },
       "warnings": [],
       "risk": {
@@ -63,16 +63,45 @@
       "name": "부산지사",
       "weather": {
         "temp": 8.2,
-        "reh": 67,
+        "reh": 71,
         "rain": 0,
-        "wind": 2.8,
-        "feelsLike": 6.5,
+        "wind": 1.9,
+        "feelsLike": 7.2,
+        "sky": 4,
+        "pty": 1
+      },
+      "air": {
+        "pm10": 7,
+        "pm25": 6
+      },
+      "living": {
+        "uv": 0,
+        "food": 33
+      },
+      "warnings": [],
+      "risk": {
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
+      },
+      "scenario": null
+    },
+    {
+      "name": "대구지사",
+      "weather": {
+        "temp": 6.5,
+        "reh": 75,
+        "rain": 0,
+        "wind": 0.2,
+        "feelsLike": 8,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 3,
-        "pm25": 7
+        "pm10": 6,
+        "pm25": 3
       },
       "living": {
         "uv": 0,
@@ -89,52 +118,23 @@
       "scenario": null
     },
     {
-      "name": "대구지사",
-      "weather": {
-        "temp": 6.6,
-        "reh": 74,
-        "rain": 0,
-        "wind": 0.5,
-        "feelsLike": 8.1,
-        "sky": 4,
-        "pty": 0
-      },
-      "air": {
-        "pm10": 7,
-        "pm25": 6
-      },
-      "living": {
-        "uv": 0,
-        "food": 30
-      },
-      "warnings": [],
-      "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
-        "checklist": ""
-      },
-      "scenario": null
-    },
-    {
       "name": "광주지사",
       "weather": {
-        "temp": 6.4,
-        "reh": 100,
+        "temp": 6.3,
+        "reh": 98,
         "rain": 1.5,
         "wind": 0.6,
-        "feelsLike": 9.2,
+        "feelsLike": 9,
         "sky": 4,
         "pty": 1
       },
       "air": {
-        "pm10": 9,
-        "pm25": 9
+        "pm10": 11,
+        "pm25": 10
       },
       "living": {
         "uv": 0,
-        "food": 39
+        "food": 38
       },
       "warnings": [],
       "risk": {
