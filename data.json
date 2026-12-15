@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-16 01:04 (KST)",
+  "updatedAt": "2026-12-16 02:56 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 7.8,
-        "reh": 56,
+        "temp": 7.6,
+        "reh": 57,
         "rain": 0,
-        "wind": 2.1,
-        "feelsLike": 6.5,
+        "wind": 2.7,
+        "feelsLike": 5.8,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 12,
-        "pm25": 5
+        "pm10": 9,
+        "pm25": 4
       },
       "living": {
         "uv": 0,
@@ -33,17 +33,17 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 7.8,
-        "reh": 56,
+        "temp": 7.6,
+        "reh": 57,
         "rain": 0,
-        "wind": 2.1,
-        "feelsLike": 6.5,
+        "wind": 2.7,
+        "feelsLike": 5.8,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 12,
-        "pm25": 5
+        "pm10": 9,
+        "pm25": 4
       },
       "living": {
         "uv": 0,
@@ -62,17 +62,17 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 8,
+        "temp": 8.2,
         "reh": 66,
         "rain": 0,
-        "wind": 3,
-        "feelsLike": 6.1,
+        "wind": 2.7,
+        "feelsLike": 6.5,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 5,
-        "pm25": 3
+        "pm10": 10,
+        "pm25": 2
       },
       "living": {
         "uv": 0,
@@ -120,17 +120,17 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 6.9,
+        "temp": 6.8,
         "reh": 99,
-        "rain": 0,
+        "rain": 0.5,
         "wind": 0.1,
-        "feelsLike": 9.7,
+        "feelsLike": 9.5,
         "sky": 4,
         "pty": 1
       },
       "air": {
-        "pm10": 12,
-        "pm25": 7
+        "pm10": 9,
+        "pm25": 8
       },
       "living": {
         "uv": 0,
