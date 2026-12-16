@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-17 04:14 KST",
-  "totalCycles": 110,
+  "updatedAt": "2026-12-17 05:00 KST",
+  "totalCycles": 111,
   "monthlyAlerts": {
     "12": {
       "주의": 0,
@@ -126,8 +126,8 @@
           "at": "2026-12-14 02:10 KST"
         },
         "maxWind": {
-          "val": 5.8,
-          "at": "2026-12-14 11:25 KST"
+          "val": 6,
+          "at": "2026-12-17 05:00 KST"
         },
         "maxPm10": {
           "val": 41,
