@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-16 18:49 KST",
-  "totalCycles": 100,
+  "updatedAt": "2026-12-16 19:44 KST",
+  "totalCycles": 101,
   "monthlyAlerts": {
     "12": {
       "주의": 0,
@@ -32,8 +32,8 @@
           "at": "2026-12-12 08:34 KST"
         },
         "maxFeelsLike": {
-          "val": 8.5,
-          "at": "2026-12-16 16:36 KST"
+          "val": 8.8,
+          "at": "2026-12-16 19:44 KST"
         },
         "maxRain": {
           "val": 2,
@@ -75,8 +75,8 @@
           "at": "2026-12-12 08:34 KST"
         },
         "maxFeelsLike": {
-          "val": 8.5,
-          "at": "2026-12-16 16:36 KST"
+          "val": 8.8,
+          "at": "2026-12-16 19:44 KST"
         },
         "maxRain": {
           "val": 2,
