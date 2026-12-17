@@ -1004,6 +1004,145 @@
   }
   [data-theme="dark"] .forecast-box.fc-warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
   [data-theme="dark"] .forecast-box.fc-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+  /* 플로팅 AI 현장 도우미 챗봇 */
+  .ai-fab {
+    position: fixed;
+    right: 24px;
+    bottom: 52px;
+    z-index: 950;
+    background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .ai-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45); }
+  body.kiosk-mode .ai-fab, body.kiosk-mode .ai-chat-panel { display: none !important; }
+
+  .ai-chat-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 108px;
+    width: 370px;
+    max-width: calc(100vw - 32px);
+    height: 500px;
+    max-height: calc(100vh - 140px);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 960;
+  }
+  .ai-chat-panel.open { display: flex; }
+  .ai-chat-head {
+    background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ai-chat-head h4 { margin: 0; font-size: 14.5px; font-weight: 800; }
+  .ai-chat-head span { font-size: 11px; opacity: 0.88; display: block; margin-top: 2px; }
+  .ai-chat-close {
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .ai-chat-chips {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .ai-chip {
+    background: var(--surface);
+    color: var(--text-sub);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ai-chip:hover { border-color: #2563eb; color: #2563eb; }
+  .ai-chat-msgs {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .chat-bubble {
+    max-width: 88%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+  .chat-bubble.bot {
+    align-self: flex-start;
+    background: var(--surface-sub);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+  }
+  .chat-bubble.user {
+    align-self: flex-end;
+    background: #2563eb;
+    color: #ffffff;
+  }
+  .ai-chat-input-wrap {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-sub);
+  }
+  .ai-chat-input {
+    flex: 1;
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .ai-chat-send {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ai-chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
+
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1847,7 +1986,7 @@
       return `
         <div class="card ${glowClass}" data-site="${r.name}" style="border-top: 5px solid ${displayColor};">
           <div class="card-header">
-            <h2>${r.name}</h2>
+        <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button></h2>
             <span class="badge ${displayBadge}">${normLevel}</span>
           </div>
           <div class="wrn-box">${wrnHtml}</div>
@@ -2121,7 +2260,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 3000 }
+          generationConfig: { temperature: 0.4, maxOutputTokens: 8192 }
         })
       });
       const data = await res.json();
@@ -2973,6 +3112,159 @@
     if (!fc) return `<div class="forecast-box fc-safe">기상청 24h 예보: 데이터 갱신 대기 중</div>`;
     return `<div class="forecast-box ${fc.cls}">${fc.text}</div>`;
   }
+  // 플로팅 AI 현장 초동조치 도우미
+  function toggleAiChat() {
+    const panel = document.getElementById("aiChatPanel");
+    const isOpen = panel.classList.toggle("open");
+    if (isOpen) document.getElementById("aiChatInput").focus();
+  }
+
+  function appendChatMsg(role, text) {
+    const box = document.getElementById("aiChatMsgs");
+    const div = document.createElement("div");
+    div.className = `chat-bubble ${role}`;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function askQuickQuestion(q) {
+    document.getElementById("aiChatInput").value = q;
+    sendAiChat(new Event("submit"));
+  }
+
+  async function sendAiChat(e) {
+    e.preventDefault();
+    const input = document.getElementById("aiChatInput");
+    const btn = document.getElementById("aiChatSendBtn");
+    const question = input.value.trim();
+    if (!question) return;
+
+    appendChatMsg("user", question);
+    input.value = "";
+    btn.disabled = true;
+    const loadingEl = appendChatMsg("bot", "초동조치 매뉴얼을 확인하고 있습니다...");
+
+    const siteSummary = cachedResults.map(r => `${r.name}(${r.risk.level}, ${r.weather.temp}℃)`).join(", ");
+    const POSID_MANUAL = `
+[우체국금융개발원 재난안전 매뉴얼(개정10호) 및 5개 회관 시설현황]
+1. 위기경보 4단계 체계
+- 관심(Blue): 기상·징후 모니터링, 배수로·옥외부착물·수방자재(차수판·모래주머니·양수기) 점검
+- 주의(Yellow, 비상1단계): 사업장별 비상근무(2명), 침수 우려구역 통제 및 수방자재 전진배치, 야외작업 중지
+- 경계(Orange, 비상2단계): 종합상황실 가동(실장: 자산안전관리실장/지사장), 전산실 등 핵심인프라 보호, 출퇴근 조정·재택전환
+- 심각(Red, 비상3단계): 재난안전대책본부 가동(본부장: 원장), 24시간 비상근무, 업무연속성계획(BCP) 가동
+
+2. 유형별 핵심 초동조치
+- 풍수해: 집수정 배수펌프·초기우수배제장치 점검, 지하주차장·진입로 수방벽(차수판)·모래주머니 구축, 복구 시 2인 1조
+- 폭염: 체감 31℃↑ 적절 휴식 / 33℃↑ 매 2시간 이내 20분 이상 휴식 / 35℃↑ 무더위 시간대 옥외작업 중지 / 38℃↑ 긴급조치 외 전면 중지. 온열질환 의심자 의식 없으면 즉시 119(수분섭취 금지), 의식 있으면 시원한 곳 이동·수분섭취
+- 지진: 탁자 아래 몸 보호 → 흔들림 멈춘 후 전기·가스(정압기실)·물탱크 메인밸브 차단 및 출구 확보 → 승강기 금지, 계단으로 지정 대피장소 이동
+- 화재: "불이야" 외침·비상벨·119 신고·초기소화 → 방재실 제연댐퍼 가동·공조 급기휀 중지(배연휀 가동)·승강기 운행 중지 → 자위소방대(지휘·소화·대피·구호반) 가동
+- 정전: 승강기 갇힘 확인(임의탈출 금지, 인터폰 구조요청) → 비상발전기 자동기동(10~20초 이내, 380V 확인) 및 UPS 가동 확인 → 복전 시 메인 VCB부터 순차 투입
+- 중대재해: 즉시 작업중지 → 119 신고·응급조치 → 현장 출입통제 및 보존(사진·CCTV 확보) → 관할 노동청 보고 및 중대재해대응단(단장: 원장) 가동
+- 장애인 대피지원: 부서별 조력자 2인 이상 지정, 안전카드·비상키트 활용, 휠체어(수동전환·계단 시 2~4인 이동), 시각장애인(차분한 구두 안내·손잡고 이동)
+
+3. 5개 회관별 시설현황·대피장소·비상연락처
+- 당산(본사): 영등포구 선유동2로 6 / 지상12F·지하4F(58.5m, 2021년 준공, RC조) / 금융원·우체국 2개사 / 승강기 6대(승객3·비상1·화물2), 주차 143대 / 계약전력 1,400kVA, 비상발전기 610kW, UPS 150kVA / 냉난방(EHP·GHP·지열히트펌프·진공온수보일러), 지하저수조(시수134t·우수122t) / R형 수신기, 하론캐비닛·스프링클러·제연설비 / 대피장소: 당산서중학교(영등포구 당산로41길 12) / 방재실 02-2610-6320 / 한강성심병원 02-2639-5114
+- 영등포: 영등포구 경인로 841 / 지상11F·지하4F(44.5m, 1988년 준공, SRC조) / 17개사(우체국·신세계서울병원·한신의원·원안과 등 의료시설 다수→환자 대피 최우선) / 승강기 8대(승객4·비상1·소방1·차량용2), 주차 89대 / 계약전력 1,600kVA, 비상발전기 400kVA / 중앙냉난방(흡수식180RT×2·냉각탑250RT×2·진공온수보일러), 지하·고가수조 / R형 수신기, 하론·스프링클러·제연설비 / 대피장소: 신세계백화점 타임스퀘어점 입구(영등포구 영중로 9) / 방재실 02-2610-6370 / 한강성심병원 02-2639-5114
+- 부산지사: 부산 중구 중앙대로 63 / 지상12F·지하3F(60.63m, 1989년 준공, SRC조) / 52개사(부산우체국·건보공단·HMM 등) / 승강기 7대(승객4·화물3), 주차 148대 / 계약전력 2,650kVA, 비상발전기 600kVA / 중앙냉난방(흡수식630RT×2·냉각탑1,200RT×2·진공온수보일러), 지하·중간·고가수조 / R형 수신기, 하론·스프링클러·제연설비 / 대피장소: 중구 MG새마을금고(부산 중구 40계단길 9, 도보 2분) / 방재실 051-464-9300 / 메리놀병원 051-461-2299
+- 대구지사: 대구 남구 중앙대로 63 / 지상13F·지하6F(56.15m, 2003년 준공, SRC조, 지하6층 최심부 침수·제연 주의) / 16개사(남대구우체국·한국장애인고용공단·보험사→장애인 대피지원 유의) / 승강기 5대(승객4·화물1), 주차 171대 / 계약전력 1,600kVA, 비상발전기 750kVA / 중앙냉난방(흡수식360RT×2·냉각탑600RT×2·노통연관보일러1.5T), 지하·고가수조 / GR형 수신기, CO2·하론·스프링클러·제연설비 / 대피장소: 남대구우체국 정문 공터(대구 남구 중앙대로 200) / 방재실 053-474-3452 / 영대병원 053-623-8001
+- 광주지사: 광주 서구 상무중앙로 110 / 지상16F·지하3F(77.4m 최고층, 2009년 준공, 외벽 복층유리 마감→강풍·태풍 파손 주의) / 53개사(NH투자증권·KB손해보험·건보공단 등) / 승강기 4대(승객3·화물1), 주차 244대 / 계약전력 2,750kVA, 비상발전기 1,000kVA / 중앙냉난방(흡수식500RT×2·150RT×1·냉각탑·관류형보일러1.0T), 지하·고가수조(소화용수54t) / GR형 수신기, 청정소화·CO2·스프링클러·완강기·제연설비 / 대피장소: 평화공원(광주 서구 내방로 102) / 방재실 062-375-2607 / 상무병원 062-600-7000
+`;
+
+    const prompt = `당신은 우체국금융개발원 재난안전 매뉴얼(개정10호)에 정통한 현장 초동조치 AI 도우미입니다.
+아래 [공식 매뉴얼 기준]을 바탕으로 현장 담당자의 질문에 3~5단계 번호 목록으로 간결하고 정확하게 답하세요.
+마크다운 기호(#, **)는 쓰지 말고 깔끔한 텍스트로 답하세요.
+(현재 5개 사업장 관제 현황: ${siteSummary || "정상"})
+
+${POSID_MANUAL}
+
+질문: ${question}`;
+
+
+    try {
+      const res = await fetch(AI_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
+        })
+      });
+      const data = await res.json();
+      const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      loadingEl.textContent = answer ? answer.trim() : "응답을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    } catch (err) {
+      loadingEl.textContent = `연결 오류가 발생했습니다. (${err.message})`;
+    } finally {
+      btn.disabled = false;
+      const box = document.getElementById("aiChatMsgs");
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+  // 사업장별 비상연락·대피소·핵심시설 원터치 조회
+  const SITE_EMERGENCY_INFO = {
+    "당산(본사)": {
+      addr: "서울시 영등포구 선유동2로 6",
+      spec: "지상 12층 / 지하 4층 (58.5m, 2021년 준공)",
+      shelter: "당산서중학교 (영등포구 당산로41길 12)",
+      room: "02-2610-6320",
+      hospital: "한강성심병원 (02-2639-5114)",
+      facility: "비상발전기 610kW · UPS 150kVA · R형 수신기 · 하론캐비닛 · EHP/GHP/지열",
+      note: "본사 전산실(10F)·백업전산실(5F)·금융전산실(6F) 보호 최우선"
+    },
+    "영등포": {
+      addr: "서울시 영등포구 경인로 841",
+      spec: "지상 11층 / 지하 4층 (44.5m, 1988년 준공)",
+      shelter: "신세계백화점 타임스퀘어점 입구 (영등포구 영중로 9)",
+      room: "02-2610-6370",
+      hospital: "한강성심병원 (02-2639-5114)",
+      facility: "비상발전기 400kVA · 차량용 승강기 2대 · R형 수신기 · 하론 · 중앙냉난방",
+      note: "병원·의원(신세계서울병원·한신의원 등) 다수 입주 → 환자 대피 최우선"
+    },
+    "부산지사": {
+      addr: "부산광역시 중구 중앙대로 63",
+      spec: "지상 12층 / 지하 3층 (60.63m, 1989년 준공)",
+      shelter: "중구 MG새마을금고 (부산 중구 40계단길 9, 도보 2분)",
+      room: "051-464-9300",
+      hospital: "메리놀병원 (051-461-2299)",
+      facility: "비상발전기 600kVA · 계약전력 2,650kVA · R형 수신기 · 지하/중간/고가수조",
+      note: "52개사 대규모 입주 건물 → 층별 대피유도 및 수방벽 구축 철저"
+    },
+    "대구지사": {
+      addr: "대구광역시 남구 중앙대로 63",
+      spec: "지상 13층 / 지하 6층 (56.15m, 2003년 준공)",
+      shelter: "남대구우체국 정문 공터 (대구 남구 중앙대로 200)",
+      room: "053-474-3452",
+      hospital: "영대병원 (053-623-8001)",
+      facility: "비상발전기 750kVA · GR형 수신기 · CO2/하론 · 노통연관보일러 1.5T",
+      note: "지하 6층(최심부) 침수·제연 주의 및 한국장애인고용공단 대피지원 유의"
+    },
+    "광주지사": {
+      addr: "광주광역시 서구 상무중앙로 110",
+      spec: "지상 16층 / 지하 3층 (77.4m 최고층, 2009년 준공)",
+      shelter: "평화공원 (광주 서구 내방로 102)",
+      room: "062-375-2607",
+      hospital: "상무병원 (062-600-7000)",
+      facility: "비상발전기 1,000kVA · GR형 수신기 · 청정소화/CO2 · 완강기 · 관류형보일러",
+      note: "77.4m 고층 및 외벽 복층유리 마감 → 강풍·태풍 시 외벽·유리 파손 주의"
+    }
+  };
+
+  function openSiteInfo(siteName) {
+    const info = SITE_EMERGENCY_INFO[siteName];
+    if (!info) return;
+    document.getElementById("siteInfoTitle").textContent = `${siteName} 비상·시설 안내`;
+    document.getElementById("siteInfoBody").innerHTML = `
+      <div style="margin-bottom:8px;"><strong>📍 주소:</strong> ${info.addr}</div>
+      <div style="margin-bottom:8px;"><strong>🏢 규모:</strong> ${info.spec}</div>
+      <div style="margin-bottom:8px;"><strong>🏃 지정 대피장소:</strong> <span style="color:#2563eb; font-weight:700;">${info.shelter}</span></div>
+      <div style="margin-bottom:8px;"><strong>📞 방재실:</strong> <a href="tel:${info.room}" style="color:inherit; font-weight:700;">${info.room}</a> &nbsp;|&nbsp; <strong>🏥 병원:</strong> ${info.hospital}</div>
+      <div style="margin-bottom:10px;"><strong>⚙️ 핵심 방재설비:</strong> ${info.facility}</div>
+      <div style="background:var(--surface-sub); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12.5px;"><strong>⚠️ 중점 관리사항:</strong> ${info.note}</div>
+    `;
+    document.getElementById("siteInfoModal").style.display = "flex";
+  }
 
   // PWA 서비스 워커 등록
   if ("serviceWorker" in navigator) {
@@ -3027,6 +3319,44 @@
       <button class="modal-close" onclick="closeMsgModal()" title="닫기">&times;</button>
     </div>
     <div class="msg-list" id="msgModalBody"></div>
+  </div>
+</div>
+<!-- 플로팅 AI 현장 초동조치 도우미 -->
+<button class="ai-fab" onclick="toggleAiChat()" title="AI 현장 초동조치 도우미">
+  <span>AI 초동조치 도우미</span>
+</button>
+
+<div class="ai-chat-panel" id="aiChatPanel">
+  <div class="ai-chat-head">
+    <div>
+      <h4>AI 현장 초동조치 도우미</h4>
+      <span>시설·재난 응급대응 실시간 질의응답</span>
+    </div>
+    <button class="ai-chat-close" onclick="toggleAiChat()" title="닫기">&times;</button>
+  </div>
+  <div class="ai-chat-chips">
+    <button class="ai-chip" onclick="askQuickQuestion('지하주차장 배수펌프가 작동하지 않을 때 응급조치 순서 알려줘')">배수펌프 고장</button>
+    <button class="ai-chip" onclick="askQuickQuestion('정전으로 승강기 갇힘 사고 발생 시 초동조치 알려줘')">정전·승강기 갇힘</button>
+    <button class="ai-chip" onclick="askQuickQuestion('한파로 옥외 수도·소화배관 동파 시 응급대응 방법 알려줘')">배관 동파 대응</button>
+    <button class="ai-chip" onclick="askQuickQuestion('폭염 중 옥외 작업자가 어지럼증을 호소할 때 응급조치 알려줘')">온열질환 응급조치</button>
+  </div>
+  <div class="ai-chat-msgs" id="aiChatMsgs">
+    <div class="chat-bubble bot">안녕하세요. 우체국금융개발원 시설·재난 초동조치 AI 도우미입니다.
+현장 이상 상황이나 응급대응 절차를 질문해 주세요.</div>
+  </div>
+  <form class="ai-chat-input-wrap" onsubmit="sendAiChat(event)">
+    <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="예: 전기실 누수 시 초동조치는?" autocomplete="off">
+    <button type="submit" id="aiChatSendBtn" class="ai-chat-send">전송</button>
+  </form>
+</div>
+<!-- 사업장 비상·시설 정보 팝업 -->
+<div id="siteInfoModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:980; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:var(--surface); color:var(--text-main); width:460px; max-width:100%; border-radius:16px; border:1px solid var(--border-strong); box-shadow:0 20px 50px rgba(0,0,0,0.3); overflow:hidden;">
+    <div style="background:#0f172a; color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+      <strong id="siteInfoTitle" style="font-size:15px;">사업장 비상·시설 안내</strong>
+      <button onclick="document.getElementById('siteInfoModal').style.display='none'" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+    </div>
+    <div id="siteInfoBody" style="padding:18px; font-size:13.5px; line-height:1.65;"></div>
   </div>
 </div>
 </body>
