@@ -975,6 +975,35 @@
   .msg-action-btn.primary:hover { background: #1d4ed8; color: #ffffff; }
   .msg-action-btn.eq { background: #d97706; color: #ffffff; border-color: #d97706; }
   .msg-action-btn.eq:hover { background: #b45309; color: #ffffff; }
+    /* 기상청 24시간 예측 경보 배지 */
+  .forecast-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .forecast-box.fc-safe {
+    background: var(--surface-sub);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .forecast-box.fc-warn {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  .forecast-box.fc-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  [data-theme="dark"] .forecast-box.fc-warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
+  [data-theme="dark"] .forecast-box.fc-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1823,6 +1852,7 @@
           </div>
           <div class="wrn-box">${wrnHtml}</div>
           ${msgHtml}
+                    ${getForecastHtml(r.name)}
           <div class="hero-temp ${wx.bgClass}">
             <div class="hero-temp-left">
               <div class="wx-icon" title="${wx.label}">${wx.svg}</div>
@@ -2930,6 +2960,18 @@
       </body></html>
     `);
     win.document.close();
+  }
+  // 기상청 공식 단기예보(data.json) 24시간 예측 배지 표시
+  function getForecastHtml(siteName) {
+    if (activeSimMonth !== null) {
+      const theme = MONTHLY_THEMES.find(t => t.month === activeSimMonth);
+      const tTitle = theme ? theme.title : "테마 위험";
+      return `<div class="forecast-box fc-warn">24h 예보: ${tTitle} 지속 예상 · 선제 점검 필요</div>`;
+    }
+    const siteObj = cachedResults.find(s => s.name === siteName);
+    const fc = siteObj?.forecast;
+    if (!fc) return `<div class="forecast-box fc-safe">기상청 24h 예보: 데이터 갱신 대기 중</div>`;
+    return `<div class="forecast-box ${fc.cls}">${fc.text}</div>`;
   }
 
   // PWA 서비스 워커 등록
