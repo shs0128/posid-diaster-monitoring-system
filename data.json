@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-17 19:38 (KST)",
+  "updatedAt": "2026-12-17 20:31 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 6.3,
+        "temp": 6.2,
         "reh": 60,
         "rain": 0,
-        "wind": 1.9,
+        "wind": 1.8,
         "feelsLike": 5,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 36,
-        "pm25": 25
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
         "uv": 0,
@@ -37,10 +37,10 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 6.3,
+        "temp": 6.2,
         "reh": 60,
         "rain": 0,
-        "wind": 1.9,
+        "wind": 1.8,
         "feelsLike": 5,
         "sky": 4,
         "pty": 0
@@ -70,11 +70,11 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 7.9,
-        "reh": 49,
+        "temp": 7.2,
+        "reh": 52,
         "rain": 0,
-        "wind": 4.7,
-        "feelsLike": 5.1,
+        "wind": 2.8,
+        "feelsLike": 5.3,
         "sky": 1,
         "pty": 0
       },
@@ -84,7 +84,7 @@
       },
       "living": {
         "uv": 0,
-        "food": 25
+        "food": 24
       },
       "warnings": [],
       "risk": {
@@ -97,23 +97,23 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -0℃ ~ 9℃)"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 0℃ ~ 9℃)"
       }
     },
     {
       "name": "대구지사",
       "weather": {
-        "temp": 7.1,
-        "reh": 58,
+        "temp": 6.8,
+        "reh": 61,
         "rain": 0,
-        "wind": 1,
-        "feelsLike": 7.8,
+        "wind": 1.1,
+        "feelsLike": 7.7,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 16,
-        "pm25": 9
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
         "uv": 0,
@@ -136,11 +136,11 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 6.1,
-        "reh": 62,
+        "temp": 5.8,
+        "reh": 64,
         "rain": 0,
-        "wind": 2,
-        "feelsLike": 4.6,
+        "wind": 1.4,
+        "feelsLike": 5,
         "sky": 1,
         "pty": 0
       },
