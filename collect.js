@@ -417,6 +417,14 @@ function evaluateRisk(w, air, living, warnings) {
   return { level: "관심", color: "#3b82f6", badge: "bg-blue", action: "특이사항 없음 (상시 모니터링 및 정상 근무)", checklist: "" };
 }
 
+const SITE_PROFILES = {
+  "당산(본사)": "지상12F/지하4F(2021년 준공, RC조), 금융원·우체국 2개사, 비상발전기 610kW·UPS 150kVA, R형 수신기·하론캐비닛, 대피장소: 당산서중학교, 방재실: 02-2610-6320",
+  "영등포": "지상11F/지하4F(1988년 준공, SRC조), 17개사(신세계서울병원·한신의원 등 의료시설 다수→환자 대피 최우선), 비상발전기 400kVA, 차량용 승강기 2대, R형 수신기, 대피장소: 타임스퀘어 입구, 방재실: 02-2610-6370",
+  "부산지사": "지상12F/지하3F(1989년 준공, SRC조), 52개사(부산우체국·건보공단 등), 비상발전기 600kVA, 중앙냉난방(630RT×2), R형 수신기, 대피장소: 중구 MG새마을금고(도보 2분), 방재실: 051-464-9300",
+  "대구지사": "지상13F/지하6F(2003년 준공, SRC조, 지하6층 최심부 침수·제연 주의), 16개사(한국장애인고용공단 입주→장애인 대피지원), 비상발전기 750kVA, GR형 수신기·CO2/하론, 대피장소: 남대구우체국 정문 공터, 방재실: 053-474-3452",
+  "광주지사": "지상16F/지하3F(77.4m 최고층, 2009년 준공, 외벽 복층유리→강풍 파손 주의), 53개사, 비상발전기 1,000kVA, GR형 수신기·청정/CO2·완강기, 대피장소: 평화공원, 방재실: 062-375-2607"
+};
+
 // 3단계(경계)·4단계(심각) 진입 시 Gemini AI 실전 도상훈련 시나리오 자동 생성
 async function generateAiScenario(siteName, risk, w, air, living, warnings, updatedAt) {
   if (!GEMINI_API_KEY) {
@@ -431,6 +439,7 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
 
 [현재 관제 현황]
 - 사업장: 우체국금융개발원 ${siteName}
+- 사업장 시설·대피 현황: ${SITE_PROFILES[siteName] || "일반 업무시설"}
 - 위기경보 단계: ${risk.level} (${risk.action})
 - 발효 기상특보: ${wrnStr}
 - 기상 수치: 기온 ${w.temp}℃ (체감 ${w.feelsLike}℃), 습도 ${w.reh}%, 강수량 ${w.rain}mm/h, 풍속 ${w.wind}m/s
