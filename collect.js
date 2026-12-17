@@ -121,6 +121,103 @@ async function fetchKmaWeather(nx, ny) {
     return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0 };
   }
 }
+// 기상청 공식 단기예보(getVilageFcst) 기반 향후 24시간 예측 분석
+function parseKmaAmount(val) {
+  if (!val || val.includes("없음")) return 0;
+  if (val.includes("미만")) return 0.5;
+  const num = parseFloat(String(val).replace(/[^0-9.]/g, ""));
+  return isNaN(num) ? 0 : num;
+}
+
+async function fetchKmaForecast(nx, ny) {
+  if (!KMA_API_KEY) return { cls: "fc-safe", text: "24h 예보: API 키 미설정" };
+
+  // 단기예보 발표 시각: 02, 05, 08, 11, 14, 17, 20, 23시 (+10분 이후 제공)
+  const kst = getKstDate(-15 * 60 * 1000);
+  const baseHours = [2, 5, 8, 11, 14, 17, 20, 23];
+  let h = kst.getUTCHours();
+  let targetDate = kst;
+  let baseHour = [...baseHours].reverse().find(bh => bh <= h);
+
+  if (baseHour === undefined) {
+    baseHour = 23;
+    targetDate = getKstDate(-15 * 60 * 1000 - 24 * 60 * 60 * 1000);
+  }
+
+  const baseDate = `${targetDate.getUTCFullYear()}${String(targetDate.getUTCMonth() + 1).padStart(2, "0")}${String(targetDate.getUTCDate()).padStart(2, "0")}`;
+  const baseTime = `${String(baseHour).padStart(2, "0")}00`;
+
+  const url = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst`
+    + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+    + `&numOfRows=350&pageNo=1&dataType=JSON`
+    + `&base_date=${baseDate}&base_time=${baseTime}&nx=${nx}&ny=${ny}`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const items = data?.response?.body?.items?.item || [];
+    if (items.length === 0) return { cls: "fc-safe", text: "24h 예보: 데이터 준비 중" };
+
+    const nowKst = getKstDate();
+    const nowKey = `${nowKst.getUTCFullYear()}${String(nowKst.getUTCMonth() + 1).padStart(2, "0")}${String(nowKst.getUTCDate()).padStart(2, "0")}${String(nowKst.getUTCHours()).padStart(2, "0")}00`;
+    const limitKst = getKstDate(24 * 60 * 60 * 1000);
+    const limitKey = `${limitKst.getUTCFullYear()}${String(limitKst.getUTCMonth() + 1).padStart(2, "0")}${String(limitKst.getUTCDate()).padStart(2, "0")}${String(limitKst.getUTCHours()).padStart(2, "0")}00`;
+
+    const byTime = {};
+    items.forEach(it => {
+      const key = `${it.fcstDate}${it.fcstTime}`;
+      if (key < nowKey || key > limitKey) return;
+      if (!byTime[key]) byTime[key] = { hh: it.fcstTime.slice(0, 2) + "시" };
+      if (it.category === "TMP") byTime[key].tmp = parseFloat(it.fcstValue);
+      if (it.category === "REH") byTime[key].reh = parseFloat(it.fcstValue);
+      if (it.category === "WSD") byTime[key].wsd = parseFloat(it.fcstValue);
+      if (it.category === "PCP") byTime[key].rain = parseKmaAmount(it.fcstValue);
+      if (it.category === "SNO") byTime[key].snow = parseKmaAmount(it.fcstValue);
+    });
+
+    let maxRain = { val: 0, t: "" };
+    let maxSnow = { val: 0, t: "" };
+    let maxWind = { val: 0, t: "" };
+    let maxFeels = { val: -99, t: "" };
+    let minFeels = { val: 99, t: "" };
+
+    Object.values(byTime).forEach(slot => {
+      if (typeof slot.tmp === "number") {
+        const feels = calcFeelsLike(slot.tmp, slot.reh ?? 50, slot.wsd ?? 0);
+        if (typeof feels === "number") {
+          if (feels > maxFeels.val) maxFeels = { val: feels, t: slot.hh };
+          if (feels < minFeels.val) minFeels = { val: feels, t: slot.hh };
+        }
+      }
+      if ((slot.rain || 0) > maxRain.val) maxRain = { val: slot.rain, t: slot.hh };
+      if ((slot.snow || 0) > maxSnow.val) maxSnow = { val: slot.snow, t: slot.hh };
+      if ((slot.wsd || 0) > maxWind.val) maxWind = { val: slot.wsd, t: slot.hh };
+    });
+
+    const alerts = [];
+    let isDanger = false;
+    if (maxRain.val >= 10)  { alerts.push(`${maxRain.t} 호우(${maxRain.val}mm)`); if (maxRain.val >= 30) isDanger = true; }
+    if (maxSnow.val >= 1)   { alerts.push(`${maxSnow.t} 대설(${maxSnow.val}cm)`); if (maxSnow.val >= 3) isDanger = true; }
+    if (maxWind.val >= 12)  { alerts.push(`${maxWind.t} 강풍(${maxWind.val}m/s)`); if (maxWind.val >= 14) isDanger = true; }
+    if (maxFeels.val >= 33) { alerts.push(`${maxFeels.t} 폭염(체감 ${maxFeels.val}℃)`); if (maxFeels.val >= 35) isDanger = true; }
+    if (minFeels.val <= -10){ alerts.push(`${minFeels.t} 한파(체감 ${minFeels.val}℃)`); if (minFeels.val <= -15) isDanger = true; }
+
+    if (alerts.length > 0) {
+      return {
+        cls: isDanger ? "fc-danger" : "fc-warn",
+        text: `기상청 24h 예보: ${alerts.slice(0, 2).join(" · ")} 예고`
+      };
+    }
+    if (minFeels.val === 99) return { cls: "fc-safe", text: "기상청 24h 예보: 특이 기상 없음" };
+    return {
+      cls: "fc-safe",
+      text: `기상청 24h 예보: 특이 기상 없음 (체감 ${minFeels.val.toFixed(0)}℃ ~ ${maxFeels.val.toFixed(0)}℃)`
+    };
+  } catch (e) {
+    console.error("기상청 단기예보 API 오류:", e.message);
+    return { cls: "fc-safe", text: "기상청 24h 예보: 일시 조회 지연" };
+  }
+}
 
 async function fetchWeatherWarnings() {
   if (!WRN_API_KEY) return "";
@@ -496,11 +593,13 @@ async function main() {
   const results = [];
 
   for (const site of SITES) {
-    const [w, air, living] = await Promise.all([
+    const [w, air, living, forecast] = await Promise.all([
       fetchKmaWeather(site.nx, site.ny),
       fetchAirQuality(site.sido, site.station),
-      fetchLivingIndex(site.areaNo)
+      fetchLivingIndex(site.areaNo),
+      fetchKmaForecast(site.nx, site.ny)
     ]);
+
     living.food = calcFoodIndex(w.temp, w.reh);
     const warnings = parseSiteWarnings(wrnText, site);
     const risk = evaluateRisk(w, air, living, warnings);
@@ -516,7 +615,7 @@ async function main() {
       }
     }
 
-    results.push({ name: site.name, weather: w, air, living, warnings, risk, scenario });
+    results.push({ name: site.name, weather: w, air, living, warnings, risk, scenario, forecast });
   }
 
   results.forEach(r => {
