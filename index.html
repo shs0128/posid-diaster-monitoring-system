@@ -1314,7 +1314,8 @@
 
   const CHECKLIST_LINKS = {
     default: "https://naver.me/x2YpG3Bq",
-    earthquake: "https://naver.me/x2YpG3Bq"
+    earthquake: "https://naver.me/x2YpG3Bq",
+    monthly: "https://naver.me/GsBNcX8A"
   };
 
   let logoFallbackTried = false;
@@ -1793,13 +1794,14 @@
       const siteMsgs = cachedDisasterMsgs[r.name] || [];
       const hasEarthquakeMsg = siteMsgs.some(m => detectPosterIdFromMsg(m) === "earthquake");
 
-      const eqCheckBtnHtml = hasEarthquakeMsg
-        ? `<a href="${CHECKLIST_LINKS.earthquake || CHECKLIST_LINKS.default}" target="_blank" class="btn-check btn-check-eq">지진 사전점검표 작성 ↗</a>`
-        : "";
+      const eqCheckBtnHtml = "";
+      const isMonthlySim = activeSimMonth !== null;
+      const checkUrl = isMonthlySim ? CHECKLIST_LINKS.monthly : (r.risk.checklist || (hasEarthquakeMsg ? CHECKLIST_LINKS.default : null));
+      const checkLabel = isMonthlySim ? "안전점검의 날 점검표 작성 ↗" : "사전점검표 작성 ↗";
 
-      const btnHtml = r.risk.checklist
-        ? `<a href="${r.risk.checklist}" target="_blank" class="btn-check">사전점검표 작성 ↗</a>`
-        : (hasEarthquakeMsg ? "" : `<div class="normal-txt">특이사항 없음</div>`);
+      const btnHtml = checkUrl
+        ? `<a href="${checkUrl}" target="_blank" class="btn-check">${checkLabel}</a>`
+        : `<div class="normal-txt">특이사항 없음</div>`;
 
       const aiBtnHtml = (r.scenario && r.scenario.content)
         ? `<button class="btn-ai-card" onclick="openSiteScenario(${idx})">AI 도상훈련 시나리오 보기</button>`
@@ -2220,10 +2222,9 @@
       ? `<div class="empty-log">수신된 긴급재난문자가 없습니다.</div>`
       : msgs.map(m => {
           const posterId = detectPosterIdFromMsg(m);
-          const isEq = posterId === "earthquake";
-          const checkUrl = isEq ? (CHECKLIST_LINKS.earthquake || CHECKLIST_LINKS.default) : CHECKLIST_LINKS.default;
-          const checkLabel = isEq ? "지진 사전점검표 작성 ↗" : "사전점검표 작성 ↗";
-          const posterBtn = posterId
+          const isEq = false;
+          const checkUrl = activeSimMonth !== null ? CHECKLIST_LINKS.monthly : CHECKLIST_LINKS.default;
+          const checkLabel = activeSimMonth !== null ? "안전점검의 날 점검표 작성 ↗" : "사전점검표 작성 ↗";          const posterBtn = posterId
             ? `<button class="msg-action-btn" onclick="closeMsgModal(); openPosterModal('${posterId}')">맞춤 행동요령 포스터 보기</button>`
             : "";
           return `
@@ -2616,7 +2617,7 @@
           color: st.color,
           badge: st.badge,
           action: s.action,
-          checklist: isEq ? null : CHECKLIST_LINKS.default
+          checklist: CHECKLIST_LINKS.monthly
         },
         warnings: s.wrn,
         weather: s.w,
@@ -2669,7 +2670,7 @@
   async function copyMonthlyNotice() {
     const theme = MONTHLY_THEMES.find(t => t.month === activeSimMonth);
     if (!theme) return;
-    const checkUrl = theme.posterId === "earthquake" ? CHECKLIST_LINKS.earthquake : CHECKLIST_LINKS.default;
+    const checkUrl = CHECKLIST_LINKS.monthly;
     const notice = `[우체국금융개발원 ${theme.month}월 안전점검의 날 안내]\n` +
       `■ 이달의 중점 테마: ${theme.title}\n` +
       `■ 대상 사업장: 전 사업장 (당산·영등포·부산·대구·광주)\n` +
