@@ -1,24 +1,24 @@
 {
-  "updatedAt": "2026-12-17 14:39 (KST)",
+  "updatedAt": "2026-12-17 15:33 (KST)",
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 5.3,
-        "reh": 62,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 4.1,
-        "sky": 3,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": 17,
-        "pm25": 13
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
-        "uv": 1,
-        "food": 23
+        "uv": "-",
+        "food": "-"
       },
       "warnings": [],
       "risk": {
@@ -28,26 +28,30 @@
         "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
         "checklist": ""
       },
-      "scenario": null
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
+      }
     },
     {
       "name": "영등포",
       "weather": {
-        "temp": 5.3,
-        "reh": 62,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 4.1,
-        "sky": 3,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": 17,
-        "pm25": 13
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
-        "uv": 1,
-        "food": 23
+        "uv": "-",
+        "food": "-"
       },
       "warnings": [],
       "risk": {
@@ -57,26 +61,30 @@
         "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
         "checklist": ""
       },
-      "scenario": null
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
+      }
     },
     {
       "name": "부산지사",
       "weather": {
-        "temp": 10.7,
-        "reh": 56,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 4.5,
-        "feelsLike": 11.2,
-        "sky": 4,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": 6,
-        "pm25": 2
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
-        "uv": 2,
-        "food": 33
+        "uv": "-",
+        "food": "-"
       },
       "warnings": [],
       "risk": {
@@ -86,26 +94,30 @@
         "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
         "checklist": ""
       },
-      "scenario": null
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
+      }
     },
     {
       "name": "대구지사",
       "weather": {
-        "temp": 7.5,
-        "reh": 70,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 6.7,
-        "sky": 3,
-        "pty": 5
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
+        "pty": 0
       },
       "air": {
-        "pm10": 9,
-        "pm25": 1
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
-        "uv": 1,
-        "food": 31
+        "uv": "-",
+        "food": "-"
       },
       "warnings": [],
       "risk": {
@@ -115,26 +127,30 @@
         "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
         "checklist": ""
       },
-      "scenario": null
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
+      }
     },
     {
       "name": "광주지사",
       "weather": {
-        "temp": 7.4,
-        "reh": 68,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 3.3,
-        "feelsLike": 5.2,
-        "sky": 4,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": 23,
-        "pm25": 15
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
-        "uv": 2,
-        "food": 30
+        "uv": "-",
+        "food": "-"
       },
       "warnings": [],
       "risk": {
@@ -144,7 +160,11 @@
         "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
         "checklist": ""
       },
-      "scenario": null
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
+      }
     }
   ]
 }
