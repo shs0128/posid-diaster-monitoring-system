@@ -42,6 +42,20 @@ const SITES = [
   }
 ];
 
+// 공공데이터포털 일시적 통신 장애(fetch failed) 대비 최대 3회 자동 재시도
+async function fetchWithRetry(url, options = {}, retries = 3, delayMs = 2000) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const res = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+      if (res.ok) return res;
+      throw new Error(`HTTP ${res.status}`);
+    } catch (e) {
+      if (i === retries - 1) throw e;
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+}
+
 function getKstDate(offsetMs = 0) {
   return new Date(Date.now() + 9 * 60 * 60 * 1000 + offsetMs);
 }
@@ -94,8 +108,8 @@ async function fetchKmaWeather(nx, ny) {
 
   try {
     const [ncstRes, fcstRes] = await Promise.all([
-      fetch(ncstUrl).then(r => r.json()).catch(() => null),
-      fetch(fcstUrl).then(r => r.json()).catch(() => null)
+      fetchWithRetry(ncstUrl).then(r => r.json()).catch(() => null),
+      fetchWithRetry(fcstUrl).then(r => r.json()).catch(() => null)
     ]);
 
     const ncstItems = ncstRes?.response?.body?.items?.item || [];
@@ -153,7 +167,7 @@ async function fetchKmaForecast(nx, ny) {
     + `&base_date=${baseDate}&base_time=${baseTime}&nx=${nx}&ny=${ny}`;
 
   try {
-    const res = await fetch(url);
+    const res = await fetchWithRetry(url);
     const data = await res.json();
     const items = data?.response?.body?.items?.item || [];
     if (items.length === 0) return { cls: "fc-safe", text: "24h 예보: 데이터 준비 중" };
@@ -224,7 +238,7 @@ async function fetchWeatherWarnings() {
   const url = `https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus`
     + `?serviceKey=${encodeURIComponent(WRN_API_KEY)}&numOfRows=10&pageNo=1&dataType=JSON`;
   try {
-    const res = await fetch(url);
+    const res = await fetchWithRetry(url);
     const data = await res.json();
     return data.response?.body?.items?.item?.[0]?.t6 || "";
   } catch (e) {
@@ -296,7 +310,7 @@ async function fetchAirQuality(sido, station) {
     + `&returnType=json&numOfRows=50&pageNo=1&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
 
   try {
-    const res = await fetch(url);
+    const res = await fetchWithRetry(url);
     const data = await res.json();
     const items = data.response?.body?.items || [];
     let target = items.find(i => i.stationName.includes(station) && i.pm10Value !== "-");
@@ -332,7 +346,7 @@ async function fetchLivingIndex(areaNo) {
       + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${areaNo}&time=${timeStr}&dataType=JSON&numOfRows=10&pageNo=1`;
 
     try {
-      const res = await fetch(uvUrl);
+      const res = await fetchWithRetry(uvUrl);
       const data = await res.json();
       const item = data.response?.body?.items?.item?.[0];
 
@@ -452,7 +466,7 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
   try {
-    const res = await fetch(url, {
+    const res = await fetchWithRetry(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
