@@ -21,7 +21,7 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install nodemailer
+        run: npm install nodemailer web-push
 
       - name: 공공 API 데이터 수집 실행
         env:
@@ -31,6 +31,9 @@ jobs:
           LIVING_API_KEY: ${{ secrets.LIVING_API_KEY }}
           MOIS_API_KEY: ${{ secrets.MOIS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_ADMIN_KEY: ${{ secrets.PUSH_ADMIN_KEY }}
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           SITE_EMAILS: ${{ secrets.SITE_EMAILS }}
