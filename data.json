@@ -1,26 +1,26 @@
 {
-  "updatedAt": "2026-12-18 16:56 (KST)",
+  "updatedAt": "2026-12-18 17:46 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 1.3,
+        "reh": 43,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
+        "wind": 2.6,
+        "feelsLike": -1.6,
         "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 30,
+        "pm25": 19
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 1,
+        "food": 8
       },
       "warnings": [],
       "risk": {
@@ -33,27 +33,27 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -7℃ ~ -1℃)"
       }
     },
     {
       "name": "영등포",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 1.3,
+        "reh": 43,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
+        "wind": 2.6,
+        "feelsLike": -1.6,
         "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 30,
+        "pm25": 19
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 1,
+        "food": 8
       },
       "warnings": [],
       "risk": {
@@ -66,27 +66,27 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -7℃ ~ -1℃)"
       }
     },
     {
       "name": "부산지사",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 7.8,
+        "reh": 49,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
-        "sky": 1,
+        "wind": 0.9,
+        "feelsLike": 8.1,
+        "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 54,
+        "pm25": 31
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 1,
+        "food": 24
       },
       "warnings": [],
       "risk": {
@@ -99,27 +99,27 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 0℃ ~ 7℃)"
       }
     },
     {
       "name": "대구지사",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 6.6,
+        "reh": 46,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
-        "sky": 1,
+        "wind": 2.6,
+        "feelsLike": 4.7,
+        "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 39,
+        "pm25": 25
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 1,
+        "food": 21
       },
       "warnings": [],
       "risk": {
@@ -132,27 +132,27 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -5℃ ~ 3℃)"
       }
     },
     {
       "name": "광주지사",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 5.2,
+        "reh": 56,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
-        "sky": 1,
+        "wind": 1.7,
+        "feelsLike": 3.9,
+        "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 32,
+        "pm25": 22
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 1,
+        "food": 21
       },
       "warnings": [],
       "risk": {
@@ -165,7 +165,7 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -3℃ ~ 3℃)"
       }
     }
   ]
