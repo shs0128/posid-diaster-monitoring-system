@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-18 14:51 KST",
-  "totalCycles": 153,
+  "updatedAt": "2026-12-18 15:50 KST",
+  "totalCycles": 154,
   "monthlyAlerts": {
     "12": {
       "주의": 16,
@@ -148,8 +148,8 @@
           "at": "2026-12-17 05:00 KST"
         },
         "maxPm10": {
-          "val": 47,
-          "at": "2026-12-18 14:26 KST"
+          "val": 48,
+          "at": "2026-12-18 15:50 KST"
         },
         "maxPm25": {
           "val": 37,
