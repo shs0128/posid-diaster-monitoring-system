@@ -1143,6 +1143,66 @@
   }
   .ai-chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
 
+  /* 업그레이드 Leaflet 실시간 관제 지도 (태풍·지진 연계) */
+  .modal-box.map-modal-box { max-width: 980px; }
+  .map-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .map-mode-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .map-mode-btn {
+    background: var(--surface);
+    color: var(--text-sub);
+    border: 1px solid var(--border-strong);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .map-mode-btn:hover { border-color: #2563eb; color: #2563eb; }
+  .map-mode-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .map-mode-btn.active.typhoon { background: #0284c7; border-color: #0284c7; }
+  .map-mode-btn.active.eq { background: #dc2626; border-color: #dc2626; }
+  .map-modal-body.leaflet-layout {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  #leafletMap {
+    width: 100%;
+    height: 450px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    z-index: 1;
+    background: #dbeafe;
+  }
+  .map-event-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-main);
+  }
+  .map-event-box.is-warn { border-left: 4px solid #f97316; background: #fff7ed; color: #9a3412; }
+  .map-event-box.is-danger { border-left: 4px solid #dc2626; background: #fef2f2; color: #991b1b; }
+  [data-theme="dark"] .map-event-box.is-warn { background: rgba(249, 115, 22, 0.16); color: #fed7aa; }
+  [data-theme="dark"] .map-event-box.is-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+  @media (max-width: 820px) {
+    .map-modal-body.leaflet-layout { grid-template-columns: 1fr; }
+    #leafletMap { height: 340px; }
+  }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1152,6 +1212,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PoSID 재난관제">
   <link rel="apple-touch-icon" href="./기관%20로고.jpg">
+  <!-- Leaflet.js 실시간 관제 지도 (무료 오픈소스) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 <div class="container">
@@ -1382,24 +1445,25 @@
   </div>
 </div>
 
-<!-- 전국 5개 사업장 관제 지도 모달 -->
+<!-- 전국 5개 사업장 관제 지도 모달 (Leaflet + 태풍·지진 연계) -->
 <div class="modal-overlay" id="mapModal" onclick="closeMapModal(event)">
   <div class="modal-box map-modal-box" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h2>전국 5개 사업장 실시간 관제 지도</h2>
+      <h2>전국 5개 사업장 실시간 관제 지도 (태풍·지진 연계)</h2>
       <button class="modal-close" onclick="closeMapModal()" title="닫기">&times;</button>
     </div>
-    <div class="map-modal-body">
-      <div class="map-svg-wrap">
-        <svg viewBox="0 0 240 280" aria-label="전국 5개 사업장 관제 지도">
-          <path d="M98,22 L134,26 L160,52 L176,92 L188,136 L195,180 L184,210 L156,225 L122,232 L86,238 L58,222 L54,188 L46,144 L58,108 L48,78 L66,46 Z"
-                fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="2" stroke-linejoin="round"/>
-          <ellipse cx="76" cy="262" rx="18" ry="7" fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.8"/>
-          <g id="mapPins"></g>
-        </svg>
+    <div class="map-toolbar">
+      <div class="map-mode-group">
+        <button class="map-mode-btn active" id="mapModeLive" onclick="setMapMode('live')">실제 관제</button>
+        <button class="map-mode-btn" id="mapModeTyphoon" onclick="setMapMode('sim_typhoon')">태풍 진로 모의시연</button>
+        <button class="map-mode-btn" id="mapModeEq" onclick="setMapMode('sim_eq')">지진 거리판정 모의시연</button>
       </div>
+      <span style="font-size:12px; color:var(--text-muted); font-weight:600;">핀 클릭 시 상세 정보 · 사업장 목록 클릭 시 카드 이동</span>
+    </div>
+    <div class="map-modal-body leaflet-layout">
+      <div id="leafletMap"></div>
       <div class="map-info-side">
-        <p class="map-hint">사업장을 클릭하면 해당 카드로 이동합니다.</p>
+        <div class="map-event-box" id="mapEventSummary">현재 발효 중인 태풍·지진 특이사항이 없습니다.</div>
         <div class="map-site-pills" id="mapSitePills"></div>
       </div>
     </div>
@@ -1632,6 +1696,8 @@
   let cachedResults = [];
   let cachedLogs = [];
   let cachedDisasterMsgs = {};
+  let cachedEarthquake = null;
+  let cachedTyphoon = null;
   let metricDeltas = {};
   let selectedLevel = null;
   let selectedLogSite = "전체";
@@ -1744,18 +1810,85 @@
     }
   }
 
-  const MAP_COORDS = {
-    "당산(본사)": { x: 80, y: 66, labelX: 80, labelY: 54 },
-    "영등포":     { x: 94, y: 80, labelX: 118, labelY: 84 },
-    "대구지사":   { x: 152, y: 158, labelX: 152, labelY: 146 },
-    "광주지사":   { x: 76, y: 194, labelX: 76, labelY: 212 },
-    "부산지사":   { x: 174, y: 196, labelX: 174, labelY: 214 }
+  // ===== Leaflet 실시간 관제 지도 (5개 사업장 + 태풍 진로 + 지진 거리판정) =====
+  const SITE_LATLNG = {
+    "당산(본사)": [37.5301, 126.8965],
+    "영등포":     [37.5162, 126.9065],
+    "부산지사":   [35.1031, 129.0355],
+    "대구지사":   [35.8530, 128.5905],
+    "광주지사":   [35.1520, 126.8495]
   };
 
-  function openMapModal() {
-    renderMap(cachedResults);
-    document.getElementById("mapModal").classList.add("open");
+  let leafletMap = null;
+  let leafletLayerGroup = null;
+  let currentMapMode = "live";
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) ** 2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
+
+  function judgeEqRisk(mag, distKm) {
+    if (mag >= 5.0 && distKm <= 100) return { level: "심각", color: "#ef4444" };
+    if ((mag >= 4.0 && distKm <= 100) || (mag >= 3.0 && distKm <= 50)) return { level: "경계", color: "#f97316" };
+    if (mag >= 3.0 && distKm <= 150) return { level: "주의", color: "#eab308" };
+    return { level: "관심", color: "#3b82f6" };
+  }
+
+  function getSimTyphoonData() {
+    return {
+      name: "제11호 태풍 힌남노(모의)",
+      points: [
+        { lat: 28.5, lon: 127.8, time: "현재", wind: 45, rad: 350, type: "curr" },
+        { lat: 31.8, lon: 128.4, time: "+24h 예상", wind: 43, rad: 330, type: "fcst" },
+        { lat: 34.9, lon: 129.1, time: "+48h 예상 (부산 근접)", wind: 38, rad: 280, type: "fcst" },
+        { lat: 37.6, lon: 130.8, time: "+72h 예상 (동해 진출)", wind: 29, rad: 220, type: "fcst" }
+      ]
+    };
+  }
+
+  function getSimEqData() {
+    return {
+      mag: 4.8,
+      loc: "경북 경주시 남남서쪽 12km 지역 (모의)",
+      lat: 35.75,
+      lon: 129.18,
+      time: new Date().toLocaleString("ko-KR")
+    };
+  }
+
+  function initLeafletIfNeeded() {
+    if (leafletMap || typeof L === "undefined") return;
+    leafletMap = L.map("leafletMap", { zoomControl: true }).setView([36.2, 127.8], 7);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri",
+      maxZoom: 18
+    }).addTo(leafletMap);
+    leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+  }
+
+  function setMapMode(mode) {
+    currentMapMode = mode;
+    document.getElementById("mapModeLive").className = "map-mode-btn" + (mode === "live" ? " active" : "");
+    document.getElementById("mapModeTyphoon").className = "map-mode-btn" + (mode === "sim_typhoon" ? " active typhoon" : "");
+    document.getElementById("mapModeEq").className = "map-mode-btn" + (mode === "sim_eq" ? " active eq" : "");
+    renderMap(cachedResults);
+  }
+
+  function openMapModal() {
+    document.getElementById("mapModal").classList.add("open");
+    initLeafletIfNeeded();
+    setTimeout(() => {
+      if (leafletMap) leafletMap.invalidateSize();
+      renderMap(cachedResults);
+    }, 120);
+  }
+
   function closeMapModal(e) {
     if (e && e.target !== document.getElementById("mapModal")) return;
     document.getElementById("mapModal").classList.remove("open");
@@ -1776,36 +1909,129 @@
   }
 
   function renderMap(results) {
-    const pinsEl = document.getElementById("mapPins");
     const pillsEl = document.getElementById("mapSitePills");
+    const summaryEl = document.getElementById("mapEventSummary");
+    if (!leafletMap || !leafletLayerGroup) return;
 
-    pinsEl.innerHTML = results.map(r => {
-      const pos = MAP_COORDS[r.name] || { x: 120, y: 120, labelX: 120, labelY: 108 };
-      const normLevel = r.risk.level === "정상" ? "관심" : r.risk.level;
-      const color = r.risk.level === "정상" ? "#3b82f6" : r.risk.color;
-      const isAlert = normLevel !== "관심";
-      const wrnStr = r.warnings.length > 0 ? ` · ${r.warnings.join(", ")}` : "";
+    leafletLayerGroup.clearLayers();
 
-      return `
-        <g class="map-pin" onclick="focusSiteCard('${r.name}')">
-          <title>${r.name} [${normLevel}] ${r.weather.temp}℃${wrnStr}</title>
-          ${isAlert ? `<circle cx="${pos.x}" cy="${pos.y}" r="8" fill="${color}" class="pin-pulse"/>` : ""}
-          <circle class="pin-core" cx="${pos.x}" cy="${pos.y}" r="6.5" fill="${color}" stroke="#ffffff" stroke-width="2"/>
-          <text x="${pos.labelX}" y="${pos.labelY}" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--text-main)">${r.name.replace("(본사)", "")}</text>
-        </g>
-      `;
-    }).join("");
+    const activeTyphoon = currentMapMode === "sim_typhoon" ? getSimTyphoonData() : (currentMapMode === "live" ? cachedTyphoon : null);
+    const activeEq = currentMapMode === "sim_eq" ? getSimEqData() : (currentMapMode === "live" ? cachedEarthquake : null);
 
-    pillsEl.innerHTML = results.map(r => {
-      const normLevel = r.risk.level === "정상" ? "관심" : r.risk.level;
-      const color = r.risk.level === "정상" ? "#3b82f6" : r.risk.color;
+    // 1. 5개 사업장 마커 표시
+    const eqInfoBySite = {};
+    (results || []).forEach(r => {
+      const coords = SITE_LATLNG[r.name];
+      if (!coords) return;
+      let normLevel = r.risk.level === "정상" ? "관심" : r.risk.level;
+      let color = r.risk.level === "정상" ? "#3b82f6" : r.risk.color;
+
+      if (activeEq) {
+        const dist = haversineKm(activeEq.lat, activeEq.lon, coords[0], coords[1]);
+        const judged = judgeEqRisk(activeEq.mag, dist);
+        eqInfoBySite[r.name] = { dist, level: judged.level, color: judged.color };
+        normLevel = judged.level;
+        color = judged.color;
+      }
+
+      const marker = L.circleMarker(coords, {
+        radius: 8,
+        fillColor: color,
+        color: "#ffffff",
+        weight: 2.5,
+        fillOpacity: 0.95
+      }).addTo(leafletLayerGroup);
+
+      const extraPopup = eqInfoBySite[r.name]
+        ? `<br>진앙지 거리: <strong>${eqInfoBySite[r.name].dist}km</strong> (${eqInfoBySite[r.name].level})`
+        : `<br>기온: ${r.weather.temp}℃ · ${normLevel}`;
+
+      marker.bindPopup(`<strong>${r.name}</strong>${extraPopup}`);
+      marker.bindTooltip(r.name.replace("(본사)", ""), { permanent: true, direction: "top", offset: [0, -8] });
+    });
+
+    // 2. 태풍 예상 진로 표시
+    if (activeTyphoon && Array.isArray(activeTyphoon.points) && activeTyphoon.points.length > 0) {
+      const latlngs = activeTyphoon.points.map(p => [p.lat, p.lon]);
+      L.polyline(latlngs, { color: "#0284c7", weight: 3.5, dashArray: "8, 8" }).addTo(leafletLayerGroup);
+
+      activeTyphoon.points.forEach(p => {
+        if (p.rad) {
+          L.circle([p.lat, p.lon], {
+            radius: p.rad * 1000,
+            color: p.type === "curr" ? "#dc2626" : "#0284c7",
+            weight: 1.5,
+            fillColor: p.type === "curr" ? "#ef4444" : "#38bdf8",
+            fillOpacity: p.type === "curr" ? 0.16 : 0.08
+          }).addTo(leafletLayerGroup);
+        }
+        L.circleMarker([p.lat, p.lon], {
+          radius: p.type === "curr" ? 7 : 5,
+          fillColor: p.type === "curr" ? "#dc2626" : "#0284c7",
+          color: "#ffffff",
+          weight: 2,
+          fillOpacity: 1
+        }).bindPopup(`<strong>${activeTyphoon.name}</strong><br>${p.time}<br>최대풍속 ${p.wind}m/s · 강풍반경 ${p.rad}km`).addTo(leafletLayerGroup);
+      });
+
+      leafletMap.setView([33.2, 128.5], 5);
+      summaryEl.className = "map-event-box is-warn";
+      summaryEl.innerHTML = `<strong>🌀 ${activeTyphoon.name} 북상 관제</strong><br>예상 진로(점선) 및 강풍반경(원)을 지도에서 확인하세요. 부산·대구·광주 지사 수방벽·유리창 사전 점검 필요.`;
+    }
+    // 3. 지진 진앙지 및 거리 연결선 표시
+    else if (activeEq) {
+      L.circle([activeEq.lat, activeEq.lon], {
+        radius: 100000,
+        color: "#dc2626",
+        weight: 1.5,
+        dashArray: "5, 5",
+        fillColor: "#ef4444",
+        fillOpacity: 0.12
+      }).addTo(leafletLayerGroup);
+
+      L.circleMarker([activeEq.lat, activeEq.lon], {
+        radius: 9,
+        fillColor: "#dc2626",
+        color: "#ffffff",
+        weight: 2.5,
+        fillOpacity: 1
+      }).bindPopup(`<strong>진앙지 (규모 ${activeEq.mag})</strong><br>${activeEq.loc}<br>${activeEq.time}`).addTo(leafletLayerGroup);
+
+      Object.entries(SITE_LATLNG).forEach(([name, coords]) => {
+        const info = eqInfoBySite[name];
+        if (!info) return;
+        L.polyline([[activeEq.lat, activeEq.lon], coords], {
+          color: info.color,
+          weight: info.dist <= 100 ? 2.5 : 1.5,
+          dashArray: "4, 6",
+          opacity: 0.85
+        }).addTo(leafletLayerGroup);
+      });
+
+      leafletMap.setView([36.0, 128.2], 7);
+      summaryEl.className = "map-event-box is-danger";
+      summaryEl.innerHTML = `<strong>🚨 지진 감지 (규모 ${activeEq.mag})</strong><br>위치: ${activeEq.loc}<br>반경 100km 이내 사업장 자동 경보 판정이 적용되었습니다.`;
+    }
+    // 4. 평상시
+    else {
+      leafletMap.setView([36.2, 127.8], 7);
+      summaryEl.className = "map-event-box";
+      summaryEl.innerHTML = `<strong>✓ 태풍·지진 특이사항 없음</strong><br>상단 버튼으로 태풍 예상 진로 또는 지진 거리 판정을 모의 시연할 수 있습니다.`;
+    }
+
+    // 5. 우측 사업장 목록 갱신
+    pillsEl.innerHTML = (results || []).map(r => {
+      const eqInfo = eqInfoBySite[r.name];
+      const normLevel = eqInfo ? eqInfo.level : (r.risk.level === "정상" ? "관심" : r.risk.level);
+      const color = eqInfo ? eqInfo.color : (r.risk.level === "정상" ? "#3b82f6" : r.risk.color);
+      const rightTxt = eqInfo ? `${eqInfo.dist}km · ${normLevel}` : `${r.weather.temp}℃ · ${normLevel}`;
       return `
         <div class="map-site-pill" onclick="focusSiteCard('${r.name}')">
           <span class="map-pill-left">
             <span class="dot" style="background:${color};"></span>
             <span>${r.name}</span>
           </span>
-          <span class="map-pill-right">${r.weather.temp}℃ · ${normLevel}</span>
+          <span class="map-pill-right">${rightTxt}</span>
         </div>
       `;
     }).join("");
@@ -2255,16 +2481,30 @@
 ※ 불필요한 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성해 주세요.`;
 
     try {
-      const res = await fetch(AI_PROXY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 8192 }
-        })
-      });
-      const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      let data = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const res = await fetch(AI_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.4
+            }
+          })
+        });
+        data = await res.json();
+        const errMsg = data?.error?.message || "";
+        if (data?.candidates?.[0]?.content?.parts?.[0]?.text || !errMsg.includes("high demand")) {
+          break;
+        }
+        if (attempt < 3) {
+          contentEl.textContent = `AI 서버 접속이 많아 자동 재시도 중입니다... (${attempt}/3)`;
+          await new Promise(r => setTimeout(r, 2000));
+        }
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (text) {
         const nowStr = new Date().toLocaleTimeString("ko-KR");
         metaEl.textContent = `생성 완료 (${nowStr}) | ${siteName} · ${level} · ${p.wrn}`;
@@ -2519,7 +2759,9 @@
       cachedLogs = logs;
       cachedDisasterMsgs = disasterData.bySite || {};
       document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt}`;
-      cachedResults = sortSites(data.results || []); 
+      cachedResults = sortSites(data.results || []);
+      cachedEarthquake = data.earthquake || null;
+      cachedTyphoon = data.typhoon || null; 
       metricDeltas = computeMetricDeltas(data.updatedAt, cachedResults);
 
       const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0 };
@@ -3183,17 +3425,38 @@ ${POSID_MANUAL}
 
 
     try {
-      const res = await fetch(AI_PROXY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
-        })
-      });
-      const data = await res.json();
+      let res = null;
+      let data = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        res = await fetch(AI_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.3
+            }
+          })
+        });
+        data = await res.json();
+        const errMsg = data?.error?.message || "";
+        if (data?.candidates?.[0]?.content?.parts?.[0]?.text || !errMsg.includes("high demand")) {
+          break;
+        }
+        if (attempt < 3) {
+          loadingEl.textContent = `AI 서버 접속이 많아 재시도 중입니다... (${attempt}/3)`;
+          await new Promise(r => setTimeout(r, 2000));
+        }
+      }
+
       const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      loadingEl.textContent = answer ? answer.trim() : "응답을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      if (answer) {
+        loadingEl.textContent = answer.trim();
+      } else if (res?.status === 429 || data?.error?.code === 429) {
+        loadingEl.textContent = "무료 AI 호출 한도(분당 제한)에 도달했습니다. 30초~1분 뒤 다시 질문해 주세요.";
+      } else {
+        loadingEl.textContent = `응답 오류: ${data?.error?.message || "잠시 후 다시 시도해 주세요."}`;
+      }
     } catch (err) {
       loadingEl.textContent = `연결 오류가 발생했습니다. (${err.message})`;
     } finally {
