@@ -1,11 +1,17 @@
 const fs = require("fs");
 const nodemailer = require("nodemailer");
+let webpush = null;
+try { webpush = require("web-push"); } catch {}
 
 const KMA_API_KEY    = process.env.KMA_API_KEY || "";
 const WRN_API_KEY    = process.env.WRN_API_KEY || "";
 const AIR_API_KEY    = process.env.AIR_API_KEY || "";
 const LIVING_API_KEY = process.env.LIVING_API_KEY || "";
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_API_KEY   = process.env.GEMINI_API_KEY || "";
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
+const PUSH_ADMIN_KEY   = process.env.PUSH_ADMIN_KEY || "";
+const PUSH_SERVER_URL  = "https://posid-push.shs87567850.workers.dev";
 
 const FORM_URL = "https://naver.me/x2YpG3Bq";
 
@@ -729,6 +735,70 @@ async function sendAlertEmails(newResults, prevResults = []) {
   }
 }
 
+
+// 경계·심각 격상 시 백그라운드 웹 푸시 일괄 발송 (Cloudflare KV 구독자 대상)
+async function sendWebPushAlerts(newResults, prevResults = []) {
+  if (!webpush || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !PUSH_ADMIN_KEY) {
+    console.log("웹 푸시 설정 미등록(web-push/VAPID/PUSH_ADMIN_KEY) - 푸시 발송 생략");
+    return;
+  }
+
+  const levelRank = { 정상: 1, 관심: 1, 주의: 2, 경계: 3, 심각: 4 };
+  const prevRankMap = {};
+  (prevResults || []).forEach((item) => {
+    prevRankMap[item.name] = levelRank[item.risk?.level] || 1;
+  });
+
+  const targets = newResults.filter((r) => {
+    const currRank = levelRank[r.risk?.level] || 1;
+    const prevRank = prevRankMap[r.name] || 1;
+    return currRank >= 3 && currRank > prevRank;
+  });
+
+  if (targets.length === 0) return;
+
+  try {
+    webpush.setVapidDetails("mailto:shs87567850@gmail.com", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    const listRes = await fetchWithRetry(`${PUSH_SERVER_URL}/list`, {
+      headers: { Authorization: `Bearer ${PUSH_ADMIN_KEY}` }
+    });
+    const subs = await listRes.json();
+    if (!Array.isArray(subs) || subs.length === 0) {
+      console.log("등록된 푸시 구독 기기 없음");
+      return;
+    }
+
+    for (const r of targets) {
+      const payload = JSON.stringify({
+        title: `[PoSID 재난경보] ${r.name} '${r.risk.level}' 단계`,
+        body: `${r.risk.action}`,
+        url: "https://shs0128.github.io/posid-diaster-monitoring-system/"
+      });
+
+      for (const sub of subs) {
+        try {
+          await webpush.sendNotification(sub, payload);
+        } catch (err) {
+          if (err.statusCode === 404 || err.statusCode === 410) {
+            // 만료된 기기 자동 삭제
+            await fetch(`${PUSH_SERVER_URL}/delete`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${PUSH_ADMIN_KEY}`
+              },
+              body: JSON.stringify({ endpoint: sub.endpoint })
+            }).catch(() => {});
+          }
+        }
+      }
+      console.log(`[${r.name}] 웹 푸시 발송 완료 (대상 ${subs.length}대)`);
+    }
+  } catch (e) {
+    console.error("웹 푸시 발송 오류:", e.message);
+  }
+}
+
 async function main() {
   const kst = getKstDate();
   const updatedAt = `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, "0")}-${String(kst.getUTCDate()).padStart(2, "0")} ${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")} (KST)`;
@@ -835,8 +905,9 @@ async function main() {
 
   if (logs.length > 500) logs.length = 500;
 
-  // 경계·심각 격상 시 자동 메일 발송
+  // 경계·심각 격상 시 자동 메일 및 백그라운드 웹 푸시 발송
   await sendAlertEmails(results, prevData.results || []);
+  await sendWebPushAlerts(results, prevData.results || []);
 
   fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results }, null, 2), "utf8");
   updateAnnualStats(results);
