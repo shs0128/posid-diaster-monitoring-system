@@ -42,6 +42,26 @@ const SITES = [
   }
 ];
 
+// 5개 사업장 실제 좌표 (지진 진앙지 거리 계산용)
+const SITE_LATLNG = {
+  "당산(본사)": [37.5301, 126.8965],
+  "영등포":     [37.5162, 126.9065],
+  "부산지사":   [35.1031, 129.0355],
+  "대구지사":   [35.8530, 128.5905],
+  "광주지사":   [35.1520, 126.8495]
+};
+
+// 두 좌표 간 직선거리(km) 계산 (Haversine 공식)
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
 // 공공데이터포털 일시적 통신 장애(fetch failed) 대비 최대 3회 자동 재시도
 async function fetchWithRetry(url, options = {}, retries = 3, delayMs = 2000) {
   for (let i = 0; i < retries; i++) {
@@ -58,6 +78,116 @@ async function fetchWithRetry(url, options = {}, retries = 3, delayMs = 2000) {
 
 function getKstDate(offsetMs = 0) {
   return new Date(Date.now() + 9 * 60 * 60 * 1000 + offsetMs);
+}
+
+// 1) 기상청 지진정보 조회 (최근 24시간 국내 규모 2.5 이상)
+async function fetchLatestEarthquake() {
+  if (!KMA_API_KEY) return null;
+  try {
+    const now = getKstDate();
+    const prev = getKstDate(-24 * 60 * 60 * 1000);
+    const toStr = now.toISOString().slice(0, 10).replace(/-/g, "");
+    const fromStr = prev.toISOString().slice(0, 10).replace(/-/g, "");
+
+    const url = `https://apis.data.go.kr/1360000/EqkInfoService/getEqkMsg`
+      + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+      + `&numOfRows=5&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
+
+    const res = await fetchWithRetry(url);
+    const json = await res.json();
+    const items = json?.response?.body?.items?.item || [];
+    const list = Array.isArray(items) ? items : [items];
+
+    // 국내 영향권(위도 32~40, 경도 123~132) & 규모 2.5 이상 최신 1건 추출
+    const domestic = list.find(it => {
+      const lat = Number(it.lat), lon = Number(it.lon), mag = Number(it.mt);
+      return lat >= 32 && lat <= 40 && lon >= 123 && lon <= 132 && mag >= 2.5;
+    });
+    if (!domestic) return null;
+
+    const tm = String(domestic.tmEqk || "");
+    const formattedTime = tm.length >= 12
+      ? `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)} ${tm.slice(8, 10)}:${tm.slice(10, 12)}`
+      : tm;
+
+    return {
+      mag: Number(domestic.mt),
+      loc: domestic.loc || "국내 지진 발생",
+      lat: Number(domestic.lat),
+      lon: Number(domestic.lon),
+      time: formattedTime
+    };
+  } catch (e) {
+    console.log("지진정보 조회 생략:", e.message);
+    return null;
+  }
+}
+
+// 2) 기상청 태풍정보 조회 (현재 위치 + 예상 진로)
+async function fetchActiveTyphoon() {
+  if (!KMA_API_KEY) return null;
+  try {
+    const now = getKstDate();
+    const prev = getKstDate(-48 * 60 * 60 * 1000);
+    const toStr = now.toISOString().slice(0, 10).replace(/-/g, "");
+    const fromStr = prev.toISOString().slice(0, 10).replace(/-/g, "");
+
+    const infoUrl = `https://apis.data.go.kr/1360000/TyphoonInfoService/getTyphoonInfo`
+      + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+      + `&numOfRows=5&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
+
+    const res = await fetchWithRetry(infoUrl);
+    const json = await res.json();
+    const items = json?.response?.body?.items?.item || [];
+    const list = Array.isArray(items) ? items : [items];
+    if (list.length === 0 || !list[0]?.typName) return null;
+
+    const latest = list[0];
+    const points = [{
+      lat: Number(latest.typLat),
+      lon: Number(latest.typLon),
+      time: "현재 위치",
+      wind: Number(latest.typWs || 0),
+      rad: Number(latest.typ15 || 200),
+      type: "curr"
+    }];
+
+    // 예상 경로 조회 (getTyphoonFcst)
+    if (latest.tmFc && latest.typSeq) {
+      const fcstUrl = `https://apis.data.go.kr/1360000/TyphoonInfoService/getTyphoonFcst`
+        + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+        + `&numOfRows=10&pageNo=1&dataType=JSON&tmFc=${latest.tmFc}&typSeq=${latest.typSeq}`;
+
+      const fRes = await fetchWithRetry(fcstUrl);
+      const fJson = await fRes.json();
+      const fItems = fJson?.response?.body?.items?.item || [];
+      const fList = Array.isArray(fItems) ? fItems : [fItems];
+      fList.forEach(fp => {
+        if (fp.fcstLat && fp.fcstLon) {
+          const ft = String(fp.fcstTm || "");
+          const timeLabel = ft.length >= 10
+            ? `${ft.slice(4, 6)}/${ft.slice(6, 8)} ${ft.slice(8, 10)}시 예상`
+            : "예상 위치";
+          points.push({
+            lat: Number(fp.fcstLat),
+            lon: Number(fp.fcstLon),
+            time: timeLabel,
+            wind: Number(fp.fcstWs || 0),
+            rad: Number(fp.fcst15 || 200),
+            type: "fcst"
+          });
+        }
+      });
+    }
+
+    return {
+      name: `제${latest.typSeq}호 태풍 ${latest.typName}`,
+      points
+    };
+  } catch (e) {
+    console.log("태풍정보 조회 생략:", e.message);
+    return null;
+  }
 }
 
 function calcFeelsLike(temp, reh, windMs) {
@@ -135,6 +265,7 @@ async function fetchKmaWeather(nx, ny) {
     return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0 };
   }
 }
+
 // 기상청 공식 단기예보(getVilageFcst) 기반 향후 24시간 예측 분석
 function parseKmaAmount(val) {
   if (!val || val.includes("없음")) return 0;
@@ -612,8 +743,15 @@ async function main() {
     try { logs = JSON.parse(fs.readFileSync("logs.json", "utf8")); } catch {}
   }
 
-  const wrnText = await fetchWeatherWarnings();
+  // 기상특보 + 지진정보 + 태풍정보 병렬 조회
+  const [wrnText, earthquake, typhoon] = await Promise.all([
+    fetchWeatherWarnings(),
+    fetchLatestEarthquake(),
+    fetchActiveTyphoon()
+  ]);
+
   const results = [];
+  const levelPriority = { "정상": 1, "관심": 1, "주의": 2, "경계": 3, "심각": 4 };
 
   for (const site of SITES) {
     const [w, air, living, forecast] = await Promise.all([
@@ -625,7 +763,44 @@ async function main() {
 
     living.food = calcFoodIndex(w.temp, w.reh);
     const warnings = parseSiteWarnings(wrnText, site);
-    const risk = evaluateRisk(w, air, living, warnings);
+    let risk = evaluateRisk(w, air, living, warnings);
+
+    // 지진 진앙지 거리 계산 및 위기경보 자동 상향 반영
+    if (earthquake && SITE_LATLNG[site.name]) {
+      const [sLat, sLon] = SITE_LATLNG[site.name];
+      const distKm = haversineKm(earthquake.lat, earthquake.lon, sLat, sLon);
+      let eqRisk = null;
+
+      if (earthquake.mag >= 5.0 && distKm <= 100) {
+        eqRisk = {
+          level: "심각",
+          color: "#ef4444",
+          badge: "bg-red",
+          action: `지진 심각(규모 ${earthquake.mag}, 거리 ${distKm}km) - 즉시 대피 및 승강기·가스·전기 차단`
+        };
+      } else if ((earthquake.mag >= 4.0 && distKm <= 100) || (earthquake.mag >= 3.0 && distKm <= 50)) {
+        eqRisk = {
+          level: "경계",
+          color: "#f97316",
+          badge: "bg-orange",
+          action: `지진 경계(규모 ${earthquake.mag}, 거리 ${distKm}km) - 시설물·균열·승강기 긴급점검`
+        };
+      } else if (earthquake.mag >= 3.0 && distKm <= 150) {
+        eqRisk = {
+          level: "주의",
+          color: "#eab308",
+          badge: "bg-yellow",
+          action: `지진 주의(규모 ${earthquake.mag}, 거리 ${distKm}km) - 흔들림 감지 주의 및 여진 대비`
+        };
+      }
+
+      if (eqRisk) {
+        warnings.unshift(`지진 감지(규모 ${earthquake.mag} · ${distKm}km)`);
+        if (levelPriority[eqRisk.level] > (levelPriority[risk.level] || 1)) {
+          risk = { ...risk, ...eqRisk, checklist: CHECKLIST_URLS.EMERGENCY };
+        }
+      }
+    }
 
     const prevSite = (prevData.results || []).find(p => p.name === site.name);
     let scenario = null;
@@ -663,7 +838,7 @@ async function main() {
   // 경계·심각 격상 시 자동 메일 발송
   await sendAlertEmails(results, prevData.results || []);
 
-  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, results }, null, 2), "utf8");
+  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results }, null, 2), "utf8");
   updateAnnualStats(results);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
   console.log(`수집 완료: ${updatedAt}`);
@@ -704,6 +879,7 @@ function updateAnnualStats(results) {
   const detectHazards = (r) => {
     const hazards = new Set();
     const text = (r.warnings || []).join(" ") + " " + (r.risk?.action || "");
+    if (/지진/.test(text)) hazards.add("지진");
     if (/호우|침수/.test(text) || (r.weather?.rain >= 15)) hazards.add("집중호우");
     if (/폭염|온열/.test(text) || (r.weather?.feelsLike >= 33)) hazards.add("폭염");
     if (/한파|동파/.test(text) || (r.weather?.temp <= -10)) hazards.add("한파");
