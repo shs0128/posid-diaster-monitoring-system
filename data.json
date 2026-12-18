@@ -1,26 +1,26 @@
 {
-  "updatedAt": "2026-12-18 20:33 (KST)",
+  "updatedAt": "2026-12-18 21:44 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 0.4,
+        "reh": 51,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
+        "wind": 1.6,
+        "feelsLike": -1.5,
         "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 29,
+        "pm25": 19
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 0,
+        "food": 9
       },
       "warnings": [],
       "risk": {
@@ -33,7 +33,7 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -7℃ ~ -2℃)"
       }
     },
     {
@@ -48,11 +48,11 @@
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 29,
+        "pm25": 19
       },
       "living": {
-        "uv": "-",
+        "uv": 0,
         "food": "-"
       },
       "warnings": [],
@@ -66,7 +66,7 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -7℃ ~ -2℃)"
       }
     },
     {
@@ -77,49 +77,49 @@
         "rain": 0,
         "wind": 0,
         "feelsLike": "-",
-        "sky": 1,
+        "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 57,
+        "pm25": 43
       },
       "living": {
-        "uv": "-",
+        "uv": 0,
         "food": "-"
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
-        "checklist": ""
+        "level": "주의",
+        "color": "#eab308",
+        "badge": "bg-yellow",
+        "action": "미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
+        "checklist": "https://naver.me/x2YpG3Bq"
       },
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -0℃ ~ 7℃)"
       }
     },
     {
       "name": "대구지사",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 4.2,
+        "reh": 47,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
-        "sky": 1,
+        "wind": 1,
+        "feelsLike": 4.6,
+        "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 29,
+        "pm25": 23
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 0,
+        "food": 16
       },
       "warnings": [],
       "risk": {
@@ -132,27 +132,27 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -5℃ ~ 3℃)"
       }
     },
     {
       "name": "광주지사",
       "weather": {
-        "temp": "-",
-        "reh": "-",
+        "temp": 3.9,
+        "reh": 63,
         "rain": 0,
-        "wind": 0,
-        "feelsLike": "-",
-        "sky": 1,
+        "wind": 2.1,
+        "feelsLike": 2,
+        "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": "-",
-        "pm25": "-"
+        "pm10": 35,
+        "pm25": 26
       },
       "living": {
-        "uv": "-",
-        "food": "-"
+        "uv": 0,
+        "food": 21
       },
       "warnings": [],
       "risk": {
@@ -165,7 +165,7 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -3℃ ~ 3℃)"
       }
     }
   ]
