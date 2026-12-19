@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-19 14:30 (KST)",
+  "updatedAt": "2026-12-19 15:06 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": 0,
-        "reh": 34,
+        "temp": 0.2,
+        "reh": 32,
         "rain": 0,
-        "wind": 2.3,
-        "feelsLike": -2.8,
-        "sky": 1,
+        "wind": 1.9,
+        "feelsLike": -2.1,
+        "sky": 3,
         "pty": 0
       },
       "air": {
@@ -19,7 +19,7 @@
         "pm25": 10
       },
       "living": {
-        "uv": 2,
+        "uv": 1,
         "food": 2
       },
       "warnings": [],
@@ -39,12 +39,12 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": 0,
-        "reh": 34,
+        "temp": 0.2,
+        "reh": 32,
         "rain": 0,
-        "wind": 2.3,
-        "feelsLike": -2.8,
-        "sky": 1,
+        "wind": 1.9,
+        "feelsLike": -2.1,
+        "sky": 3,
         "pty": 0
       },
       "air": {
@@ -52,7 +52,7 @@
         "pm25": 10
       },
       "living": {
-        "uv": 2,
+        "uv": 1,
         "food": 2
       },
       "warnings": [],
@@ -72,11 +72,11 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 9.7,
-        "reh": 25,
+        "temp": 10.3,
+        "reh": 26,
         "rain": 0,
-        "wind": 0.6,
-        "feelsLike": 8.7,
+        "wind": 2.4,
+        "feelsLike": 9.2,
         "sky": 1,
         "pty": 0
       },
@@ -85,8 +85,8 @@
         "pm25": 11
       },
       "living": {
-        "uv": 2,
-        "food": 20
+        "uv": 1,
+        "food": 22
       },
       "warnings": [],
       "risk": {
@@ -105,11 +105,11 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 6.7,
-        "reh": 25,
+        "temp": 7.2,
+        "reh": 22,
         "rain": 0,
-        "wind": 2.2,
-        "feelsLike": 5.2,
+        "wind": 1.5,
+        "feelsLike": 6.4,
         "sky": 1,
         "pty": 0
       },
@@ -118,41 +118,8 @@
         "pm25": 9
       },
       "living": {
-        "uv": 2,
-        "food": 13
-      },
-      "warnings": [],
-      "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
-        "checklist": ""
-      },
-      "scenario": null,
-      "forecast": {
-        "cls": "fc-safe",
-        "text": "24h 예보: 데이터 준비 중"
-      }
-    },
-    {
-      "name": "광주지사",
-      "weather": {
-        "temp": 5,
-        "reh": 27,
-        "rain": 0,
-        "wind": 2.9,
-        "feelsLike": 2.6,
-        "sky": 1,
-        "pty": 0
-      },
-      "air": {
-        "pm10": 17,
-        "pm25": 10
-      },
-      "living": {
-        "uv": 2,
-        "food": 10
+        "uv": 1,
+        "food": 14
       },
       "warnings": [],
       "risk": {
@@ -166,6 +133,39 @@
       "forecast": {
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 -6℃ ~ 3℃)"
+      }
+    },
+    {
+      "name": "광주지사",
+      "weather": {
+        "temp": 4.5,
+        "reh": 26,
+        "rain": 0,
+        "wind": 3.3,
+        "feelsLike": 1.7,
+        "sky": 1,
+        "pty": 0
+      },
+      "air": {
+        "pm10": 17,
+        "pm25": 10
+      },
+      "living": {
+        "uv": 1,
+        "food": 9
+      },
+      "warnings": [],
+      "risk": {
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
+      },
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "24h 예보: 데이터 준비 중"
       }
     }
   ]
