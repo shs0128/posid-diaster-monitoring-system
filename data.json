@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-20 05:58 (KST)",
+  "updatedAt": "2026-12-20 06:29 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": -3,
-        "reh": 41,
+        "temp": -3.3,
+        "reh": 42,
         "rain": 0,
-        "wind": 2.4,
-        "feelsLike": -6.5,
-        "sky": 4,
+        "wind": 2.2,
+        "feelsLike": -6.6,
+        "sky": 3,
         "pty": 0
       },
       "air": {
-        "pm10": 19,
-        "pm25": 11
+        "pm10": 18,
+        "pm25": 10
       },
       "living": {
         "uv": 0,
@@ -39,17 +39,17 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": -3,
-        "reh": 41,
+        "temp": -3.3,
+        "reh": 42,
         "rain": 0,
-        "wind": 2.4,
-        "feelsLike": -6.5,
-        "sky": 4,
+        "wind": 2.2,
+        "feelsLike": -6.6,
+        "sky": 3,
         "pty": 0
       },
       "air": {
-        "pm10": 19,
-        "pm25": 11
+        "pm10": 18,
+        "pm25": 10
       },
       "living": {
         "uv": 0,
@@ -72,21 +72,21 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 4.9,
-        "reh": 47,
+        "temp": 4.8,
+        "reh": 51,
         "rain": 0,
-        "wind": 3.6,
-        "feelsLike": 2,
+        "wind": 4.1,
+        "feelsLike": 1.5,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 13,
-        "pm25": 9
+        "pm10": 21,
+        "pm25": 8
       },
       "living": {
         "uv": 0,
-        "food": 17
+        "food": 18
       },
       "warnings": [],
       "risk": {
@@ -105,11 +105,11 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 1.2,
-        "reh": 39,
+        "temp": 0.9,
+        "reh": 40,
         "rain": 0,
-        "wind": 0.7,
-        "feelsLike": 1.6,
+        "wind": 0.8,
+        "feelsLike": 1.4,
         "sky": 4,
         "pty": 0
       },
@@ -138,17 +138,17 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 0,
-        "reh": 40,
+        "temp": -0.2,
+        "reh": 42,
         "rain": 0,
-        "wind": 2.4,
-        "feelsLike": -2.9,
+        "wind": 1.8,
+        "feelsLike": -2.4,
         "sky": 4,
         "pty": 0
       },
       "air": {
-        "pm10": 22,
-        "pm25": 12
+        "pm10": 18,
+        "pm25": 9
       },
       "living": {
         "uv": 0,
@@ -165,7 +165,7 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -6℃ ~ 3℃)"
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -7℃ ~ 3℃)"
       }
     }
   ]
