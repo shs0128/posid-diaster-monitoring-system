@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-20 01:29 (KST)",
+  "updatedAt": "2026-12-20 02:07 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
       "weather": {
-        "temp": -1.8,
-        "reh": 36,
+        "temp": -2,
+        "reh": 38,
         "rain": 0,
-        "wind": 3.3,
-        "feelsLike": -6,
-        "sky": 3,
+        "wind": 2.6,
+        "feelsLike": -5.5,
+        "sky": 4,
         "pty": 0
       },
       "air": {
@@ -39,12 +39,12 @@
     {
       "name": "영등포",
       "weather": {
-        "temp": -1.8,
-        "reh": 36,
+        "temp": -2,
+        "reh": 38,
         "rain": 0,
-        "wind": 3.3,
-        "feelsLike": -6,
-        "sky": 3,
+        "wind": 2.6,
+        "feelsLike": -5.5,
+        "sky": 4,
         "pty": 0
       },
       "air": {
@@ -72,11 +72,11 @@
     {
       "name": "부산지사",
       "weather": {
-        "temp": 4.3,
-        "reh": 36,
+        "temp": 4.6,
+        "reh": 39,
         "rain": 0,
-        "wind": 5,
-        "feelsLike": 0.4,
+        "wind": 0.1,
+        "feelsLike": 4.7,
         "sky": 4,
         "pty": 0
       },
@@ -86,7 +86,7 @@
       },
       "living": {
         "uv": 0,
-        "food": 12
+        "food": 14
       },
       "warnings": [],
       "risk": {
@@ -105,11 +105,11 @@
     {
       "name": "대구지사",
       "weather": {
-        "temp": 2.1,
-        "reh": 36,
+        "temp": 1.8,
+        "reh": 37,
         "rain": 0,
         "wind": 1.2,
-        "feelsLike": 2.3,
+        "feelsLike": 2.1,
         "sky": 4,
         "pty": 0
       },
@@ -138,11 +138,11 @@
     {
       "name": "광주지사",
       "weather": {
-        "temp": 0.6,
-        "reh": 35,
+        "temp": 0.4,
+        "reh": 40,
         "rain": 0,
-        "wind": 2.9,
-        "feelsLike": -2.7,
+        "wind": 1.8,
+        "feelsLike": -1.8,
         "sky": 4,
         "pty": 0
       },
@@ -152,7 +152,7 @@
       },
       "living": {
         "uv": 0,
-        "food": 4
+        "food": 5
       },
       "warnings": [],
       "risk": {
