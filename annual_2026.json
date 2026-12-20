@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-20 22:47 KST",
-  "totalCycles": 217,
+  "updatedAt": "2026-12-20 23:46 KST",
+  "totalCycles": 218,
   "monthlyAlerts": {
     "12": {
       "주의": 19,
@@ -224,8 +224,8 @@
           "at": "2026-12-13 15:39 KST"
         },
         "minTemp": {
-          "val": -1.9,
-          "at": "2026-12-20 22:47 KST"
+          "val": -2.1,
+          "at": "2026-12-20 23:46 KST"
         },
         "maxFeelsLike": {
           "val": 11,
