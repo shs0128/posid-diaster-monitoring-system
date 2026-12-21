@@ -345,6 +345,21 @@ async function fetchKmaForecast(nx, ny) {
       if ((slot.wsd || 0) > maxWind.val) maxWind = { val: slot.wsd, t: slot.hh };
     });
 
+    // 향후 24시간 시간별 예측 배열 생성 (그래프 연결용)
+    const series = Object.keys(byTime).sort().map(key => {
+      const slot = byTime[key];
+      const t = `${key.slice(4, 6)}/${key.slice(6, 8)} ${key.slice(8, 10)}:00`;
+      const temp = typeof slot.tmp === "number" ? slot.tmp : null;
+      const feels = temp !== null ? calcFeelsLike(temp, slot.reh ?? 50, slot.wsd ?? 0) : null;
+      return {
+        t,
+        temp,
+        feels: typeof feels === "number" ? feels : null,
+        rain: slot.rain || 0,
+        wind: typeof slot.wsd === "number" ? slot.wsd : 0
+      };
+    });
+
     const alerts = [];
     let isDanger = false;
     if (maxRain.val >= 10)  { alerts.push(`${maxRain.t} 호우(${maxRain.val}mm)`); if (maxRain.val >= 30) isDanger = true; }
@@ -356,13 +371,15 @@ async function fetchKmaForecast(nx, ny) {
     if (alerts.length > 0) {
       return {
         cls: isDanger ? "fc-danger" : "fc-warn",
-        text: `기상청 24h 예보: ${alerts.slice(0, 2).join(" · ")} 예고`
+        text: `기상청 24h 예보: ${alerts.slice(0, 2).join(" · ")} 예고`,
+        series
       };
     }
-    if (minFeels.val === 99) return { cls: "fc-safe", text: "기상청 24h 예보: 특이 기상 없음" };
+    if (minFeels.val === 99) return { cls: "fc-safe", text: "기상청 24h 예보: 특이 기상 없음", series };
     return {
       cls: "fc-safe",
-      text: `기상청 24h 예보: 특이 기상 없음 (체감 ${minFeels.val.toFixed(0)}℃ ~ ${maxFeels.val.toFixed(0)}℃)`
+      text: `기상청 24h 예보: 특이 기상 없음 (체감 ${minFeels.val.toFixed(0)}℃ ~ ${maxFeels.val.toFixed(0)}℃)`,
+      series
     };
   } catch (e) {
     console.error("기상청 단기예보 API 오류:", e.message);
