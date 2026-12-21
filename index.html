@@ -1203,6 +1203,57 @@
     .map-modal-body.leaflet-layout { grid-template-columns: 1fr; }
     #leafletMap { height: 340px; }
   }
+  /* 기상·대기질 추이 그래프 모달 */
+  .modal-box.trend-modal-box { max-width: 920px; }
+  .trend-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .trend-tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .trend-pill-btn {
+    background: var(--surface);
+    color: var(--text-sub);
+    border: 1px solid var(--border-strong);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .trend-pill-btn:hover { border-color: #2563eb; color: #2563eb; }
+  .trend-pill-btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+  .trend-pill-btn.sim-active { background: #7c3aed; color: #ffffff; border-color: #7c3aed; }
+  .trend-body { padding: 18px 22px 22px; overflow-y: auto; }
+  .trend-chart-wrap {
+    position: relative;
+    height: 340px;
+    width: 100%;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .trend-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  @media (max-width: 640px) {
+    .trend-chart-wrap { height: 260px; padding: 10px; }
+  }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1215,6 +1266,8 @@
   <!-- Leaflet.js 실시간 관제 지도 (무료 오픈소스) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Chart.js 기상·대기질 추이 그래프 (무료 오픈소스) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 <div class="container">
@@ -1239,6 +1292,7 @@
     <div class="controls">
       <button class="action-btn hide-in-kiosk" id="simBtn" onclick="openSimModal()">월별 모의시연</button>
       <button class="action-btn hide-in-kiosk" onclick="openMapModal()">전국 지도</button>
+      <button class="action-btn hide-in-kiosk" onclick="openTrendModal()">기상 추이 그래프</button>
       <button class="action-btn hide-in-kiosk" onclick="openAnnualReportModal()">AI 연간 사후분석</button>
       <button class="action-btn ai-btn hide-in-kiosk" onclick="openLiveDemoModal()">AI 시나리오</button>
       <button class="action-btn poster-btn hide-in-kiosk" onclick="openPosterModal()">행동요령 포스터</button>
@@ -1699,6 +1753,7 @@
   let cachedDisasterMsgs = {};
   let cachedEarthquake = null;
   let cachedTyphoon = null;
+  let cachedHistory = {};
   let metricDeltas = {};
   let selectedLevel = null;
   let selectedLogSite = "전체";
@@ -2213,7 +2268,7 @@
       return `
         <div class="card ${glowClass}" data-site="${r.name}" style="border-top: 5px solid ${displayColor};">
           <div class="card-header">
-        <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button></h2>
+        <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button><button type="button" onclick="openTrendModal('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:#2563eb; cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">추이</button></h2>
             <span class="badge ${displayBadge}">${normLevel}</span>
           </div>
           <div class="wrn-box">${wrnHtml}</div>
@@ -2690,6 +2745,7 @@
       closePosterModal();
       closeScenarioModal();
       closeAnnualReportModal();
+      closeTrendModal();
       if (document.body.classList.contains("kiosk-mode")) toggleKioskMode();
     }
   });
@@ -2762,7 +2818,8 @@
       document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt}`;
       cachedResults = sortSites(data.results || []);
       cachedEarthquake = data.earthquake || null;
-      cachedTyphoon = data.typhoon || null; 
+      cachedTyphoon = data.typhoon || null;
+      cachedHistory = data.history || {}; 
       metricDeltas = computeMetricDeltas(data.updatedAt, cachedResults);
 
       const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0 };
@@ -3530,6 +3587,238 @@ ${POSID_MANUAL}
     document.getElementById("siteInfoModal").style.display = "flex";
   }
 
+  // ===== 사업장별 기상·대기질 추이 그래프 (Chart.js) =====
+  let trendChartInstance = null;
+  let currentTrendSite = "당산(본사)";
+  let currentTrendMetric = "temp";
+  let trendSimMode = false;
+
+  function openTrendModal(siteName) {
+    if (siteName) currentTrendSite = siteName;
+    const realArr = cachedHistory[currentTrendSite] || [];
+    // 실제 누적 데이터가 2건 미만이면 사용자가 바로 볼 수 있게 안내 (버튼으로 모의 추이 전환 가능)
+    trendSimMode = false;
+    updateTrendSimBtn();
+    renderTrendSiteTabs();
+    updateTrendMetricTabs();
+    document.getElementById("trendModal").classList.add("open");
+    setTimeout(() => renderTrendChart(), 60);
+  }
+
+  function closeTrendModal(e) {
+    if (e && e.target !== document.getElementById("trendModal")) return;
+    document.getElementById("trendModal").classList.remove("open");
+  }
+
+  function renderTrendSiteTabs() {
+    const el = document.getElementById("trendSiteTabs");
+    if (!el) return;
+    el.innerHTML = SITE_ORDER.map(s =>
+      `<button class="trend-pill-btn ${s === currentTrendSite ? "active" : ""}" onclick="selectTrendSite('${s}')">${s}</button>`
+    ).join("");
+  }
+
+  function selectTrendSite(siteName) {
+    currentTrendSite = siteName;
+    renderTrendSiteTabs();
+    renderTrendChart();
+  }
+
+  function selectTrendMetric(metric) {
+    currentTrendMetric = metric;
+    updateTrendMetricTabs();
+    renderTrendChart();
+  }
+
+  function updateTrendMetricTabs() {
+    document.querySelectorAll("#trendMetricTabs .trend-pill-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-metric") === currentTrendMetric);
+    });
+  }
+
+  function toggleTrendSimMode() {
+    trendSimMode = !trendSimMode;
+    updateTrendSimBtn();
+    renderTrendChart();
+  }
+
+  function updateTrendSimBtn() {
+    const btn = document.getElementById("trendSimToggleBtn");
+    if (!btn) return;
+    btn.classList.toggle("sim-active", trendSimMode);
+    btn.textContent = trendSimMode ? "실제 누적 데이터 보기" : "24h 모의 추이 보기";
+  }
+
+  function generateSimHistory(siteName) {
+    const siteObj = (cachedResults || []).find(r => r.name === siteName);
+    const baseTemp = typeof siteObj?.weather?.temp === "number" ? siteObj.weather.temp : 8;
+    const basePm10 = typeof siteObj?.air?.pm10 === "number" ? siteObj.air.pm10 : 42;
+    const now = new Date();
+    const list = [];
+    for (let i = 23; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 60 * 60 * 1000);
+      const label = `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:00`;
+      const wave = Math.sin((24 - i) / 3.8);
+      const temp = Number((baseTemp + wave * 3.8).toFixed(1));
+      const feels = Number((temp - 1.8 + Math.cos(i / 4) * 0.6).toFixed(1));
+      const rain = (i >= 6 && i <= 10) ? Number((Math.max(0, Math.sin((10 - i) / 1.5) * 14)).toFixed(1)) : 0;
+      const wind = Number((2.5 + Math.abs(Math.sin(i / 3)) * 5.2).toFixed(1));
+      const pm10 = Math.max(12, Math.round(basePm10 + Math.cos(i / 4) * 18));
+      const pm25 = Math.max(6, Math.round(pm10 * 0.52));
+      list.push({ t: label, temp, feels, rain, wind, pm10, pm25 });
+    }
+    return list;
+  }
+
+  function renderTrendChart() {
+    if (typeof Chart === "undefined") return;
+    const canvas = document.getElementById("trendChartCanvas");
+    const metaEl = document.getElementById("trendMetaInfo");
+    const minMaxEl = document.getElementById("trendMinMaxInfo");
+    if (!canvas) return;
+
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const textColor = isDark ? "#cbd5e1" : "#475569";
+    const gridColor = isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(148, 163, 184, 0.25)";
+
+    let series = trendSimMode ? generateSimHistory(currentTrendSite) : (cachedHistory[currentTrendSite] || []);
+
+    // 실제 누적 데이터가 아직 없으면 현재 수집값 1건이라도 표시
+    if (!trendSimMode && series.length === 0) {
+      const curr = (cachedResults || []).find(r => r.name === currentTrendSite);
+      if (curr) {
+        series = [{
+          t: "현재",
+          temp: typeof curr.weather.temp === "number" ? curr.weather.temp : null,
+          feels: typeof curr.weather.feelsLike === "number" ? curr.weather.feelsLike : null,
+          rain: typeof curr.weather.rain === "number" ? curr.weather.rain : 0,
+          wind: typeof curr.weather.wind === "number" ? curr.weather.wind : 0,
+          pm10: typeof curr.air.pm10 === "number" ? curr.air.pm10 : null,
+          pm25: typeof curr.air.pm25 === "number" ? curr.air.pm25 : null
+        }];
+      }
+    }
+
+    const labels = series.map(p => p.t);
+    let datasets = [];
+    let chartType = "line";
+    let unit = "";
+    let valuesForStat = [];
+
+    if (currentTrendMetric === "temp") {
+      unit = "℃";
+      valuesForStat = series.map(p => p.temp).filter(v => typeof v === "number");
+      datasets = [
+        {
+          label: "기온 (℃)",
+          data: series.map(p => p.temp),
+          borderColor: "#ef4444",
+          backgroundColor: "rgba(239, 68, 68, 0.12)",
+          borderWidth: 2.5,
+          tension: 0.3,
+          fill: true,
+          pointRadius: series.length <= 2 ? 5 : 2.5
+        },
+        {
+          label: "체감온도 (℃)",
+          data: series.map(p => p.feels),
+          borderColor: "#3b82f6",
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          borderDash: [5, 4],
+          tension: 0.3,
+          pointRadius: series.length <= 2 ? 5 : 2
+        }
+      ];
+    } else if (currentTrendMetric === "rain") {
+      chartType = "bar";
+      unit = "mm";
+      valuesForStat = series.map(p => p.rain).filter(v => typeof v === "number");
+      datasets = [{
+        label: "강수량 (mm/h)",
+        data: series.map(p => p.rain),
+        backgroundColor: "rgba(14, 165, 233, 0.65)",
+        borderColor: "#0284c7",
+        borderWidth: 1.5,
+        borderRadius: 5
+      }];
+    } else if (currentTrendMetric === "wind") {
+      unit = "m/s";
+      valuesForStat = series.map(p => p.wind).filter(v => typeof v === "number");
+      datasets = [{
+        label: "풍속 (m/s)",
+        data: series.map(p => p.wind),
+        borderColor: "#10b981",
+        backgroundColor: "rgba(16, 185, 129, 0.14)",
+        borderWidth: 2.5,
+        tension: 0.3,
+        fill: true,
+        pointRadius: series.length <= 2 ? 5 : 2.5
+      }];
+    } else {
+      unit = "㎍/㎥";
+      valuesForStat = series.map(p => p.pm10).filter(v => typeof v === "number");
+      datasets = [
+        {
+          label: "미세먼지 PM10",
+          data: series.map(p => p.pm10),
+          borderColor: "#f59e0b",
+          backgroundColor: "rgba(245, 158, 11, 0.12)",
+          borderWidth: 2.5,
+          tension: 0.3,
+          fill: true,
+          pointRadius: series.length <= 2 ? 5 : 2.5
+        },
+        {
+          label: "초미세먼지 PM2.5",
+          data: series.map(p => p.pm25),
+          borderColor: "#8b5cf6",
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          tension: 0.3,
+          pointRadius: series.length <= 2 ? 5 : 2
+        }
+      ];
+    }
+
+    if (trendChartInstance) {
+      trendChartInstance.destroy();
+    }
+
+    trendChartInstance = new Chart(canvas.getContext("2d"), {
+      type: chartType,
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { labels: { color: textColor, font: { weight: "bold", size: 12 } } }
+        },
+        scales: {
+          x: { ticks: { color: textColor, maxTicksLimit: 8, font: { size: 11 } }, grid: { color: gridColor } },
+          y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, beginAtZero: currentTrendMetric === "rain" || currentTrendMetric === "wind" }
+        }
+      }
+    });
+
+    if (trendSimMode) {
+      metaEl.textContent = `※ [${currentTrendSite}] 24시간 모의 추이 시연 중입니다.`;
+    } else if ((cachedHistory[currentTrendSite] || []).length < 2) {
+      metaEl.textContent = `[${currentTrendSite}] 누적 데이터 수집 중 (${series.length}건) · 우측 상단 [24h 모의 추이 보기]로 미리 확인할 수 있습니다.`;
+    } else {
+      metaEl.textContent = `[${currentTrendSite}] 최근 ${series.length}개 구간(30분 단위) 실제 관제 추이`;
+    }
+
+    if (valuesForStat.length > 0) {
+      const minV = Math.min(...valuesForStat);
+      const maxV = Math.max(...valuesForStat);
+      minMaxEl.textContent = `최저 ${minV}${unit} · 최고 ${maxV}${unit}`;
+    } else {
+      minMaxEl.textContent = "";
+    }
+  }
+
   // ===== 백그라운드 웹 푸시 알림 구독 (Cloudflare Worker + VAPID) =====
   const PUSH_SERVER_URL = "https://posid-push.shs87567850.workers.dev";
   const VAPID_PUBLIC_KEY = "BEou0wtnQoZbkE2zTXnmSdUlThzQc8s7qLK8Jex5VhX2bEbzCFJiASJ8bkJaB48WWEKEzf70PnpZD3u7V6zUwV4";
@@ -3682,6 +3971,36 @@ ${POSID_MANUAL}
       <button onclick="document.getElementById('siteInfoModal').style.display='none'" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
     </div>
     <div id="siteInfoBody" style="padding:18px; font-size:13.5px; line-height:1.65;"></div>
+  </div>
+</div>
+<!-- 사업장별 기상·대기질 추이 그래프 모달 -->
+<div class="modal-overlay" id="trendModal" onclick="closeTrendModal(event)">
+  <div class="modal-box trend-modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="trendModalTitle">사업장별 기상·대기질 추이 그래프 (최근 48시간)</h2>
+      <button class="modal-close" onclick="closeTrendModal()" title="닫기">&times;</button>
+    </div>
+    <div class="trend-toolbar">
+      <div class="trend-tab-group" id="trendSiteTabs"></div>
+      <button class="trend-pill-btn" id="trendSimToggleBtn" onclick="toggleTrendSimMode()">24h 모의 추이 보기</button>
+    </div>
+    <div class="trend-toolbar" style="background:var(--surface); padding-top:9px; padding-bottom:9px;">
+      <div class="trend-tab-group" id="trendMetricTabs">
+        <button class="trend-pill-btn active" data-metric="temp" onclick="selectTrendMetric('temp')">기온 · 체감온도 (℃)</button>
+        <button class="trend-pill-btn" data-metric="rain" onclick="selectTrendMetric('rain')">강수량 (mm/h)</button>
+        <button class="trend-pill-btn" data-metric="wind" onclick="selectTrendMetric('wind')">풍속 (m/s)</button>
+        <button class="trend-pill-btn" data-metric="air" onclick="selectTrendMetric('air')">미세먼지 · 초미세</button>
+      </div>
+    </div>
+    <div class="trend-body">
+      <div class="trend-chart-wrap">
+        <canvas id="trendChartCanvas"></canvas>
+      </div>
+      <div class="trend-summary-row">
+        <span id="trendMetaInfo">30분 주기 수집 데이터가 자동으로 누적됩니다.</span>
+        <span id="trendMinMaxInfo"></span>
+      </div>
+    </div>
   </div>
 </div>
 </body>
