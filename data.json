@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 01:31 (KST)",
+  "updatedAt": "2026-12-22 02:01 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -359,6 +359,15 @@
         "wind": 0,
         "pm10": null,
         "pm25": null
+      },
+      {
+        "t": "12/22 02:01",
+        "temp": null,
+        "feels": null,
+        "rain": 0,
+        "wind": 0,
+        "pm10": null,
+        "pm25": null
       }
     ],
     "영등포": [
@@ -544,6 +553,15 @@
       },
       {
         "t": "12/22 01:31",
+        "temp": null,
+        "feels": null,
+        "rain": 0,
+        "wind": 0,
+        "pm10": null,
+        "pm25": null
+      },
+      {
+        "t": "12/22 02:01",
         "temp": null,
         "feels": null,
         "rain": 0,
@@ -741,6 +759,15 @@
         "wind": 0,
         "pm10": null,
         "pm25": null
+      },
+      {
+        "t": "12/22 02:01",
+        "temp": null,
+        "feels": null,
+        "rain": 0,
+        "wind": 0,
+        "pm10": null,
+        "pm25": null
       }
     ],
     "대구지사": [
@@ -932,6 +959,15 @@
         "wind": 0,
         "pm10": null,
         "pm25": null
+      },
+      {
+        "t": "12/22 02:01",
+        "temp": null,
+        "feels": null,
+        "rain": 0,
+        "wind": 0,
+        "pm10": null,
+        "pm25": null
       }
     ],
     "광주지사": [
@@ -1117,6 +1153,15 @@
       },
       {
         "t": "12/22 01:31",
+        "temp": null,
+        "feels": null,
+        "rain": 0,
+        "wind": 0,
+        "pm10": null,
+        "pm25": null
+      },
+      {
+        "t": "12/22 02:01",
         "temp": null,
         "feels": null,
         "rain": 0,
