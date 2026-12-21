@@ -909,7 +909,30 @@ async function main() {
   await sendAlertEmails(results, prevData.results || []);
   await sendWebPushAlerts(results, prevData.results || []);
 
-  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results }, null, 2), "utf8");
+  // 최근 48시간(30분 주기 최대 96개) 사업장별 기상·대기질 추이 누적
+  const history = (prevData && prevData.history && typeof prevData.history === "object") ? prevData.history : {};
+  const timeShort = `${String(kst.getUTCMonth() + 1).padStart(2, "0")}/${String(kst.getUTCDate()).padStart(2, "0")} ${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")}`;
+
+  results.forEach(r => {
+    if (!Array.isArray(history[r.name])) history[r.name] = [];
+    const last = history[r.name][history[r.name].length - 1];
+    if (!last || last.t !== timeShort) {
+      history[r.name].push({
+        t: timeShort,
+        temp: typeof r.weather.temp === "number" ? r.weather.temp : null,
+        feels: typeof r.weather.feelsLike === "number" ? r.weather.feelsLike : null,
+        rain: typeof r.weather.rain === "number" ? r.weather.rain : 0,
+        wind: typeof r.weather.wind === "number" ? r.weather.wind : 0,
+        pm10: typeof r.air.pm10 === "number" ? r.air.pm10 : null,
+        pm25: typeof r.air.pm25 === "number" ? r.air.pm25 : null
+      });
+      if (history[r.name].length > 96) {
+        history[r.name] = history[r.name].slice(-96);
+      }
+    }
+  });
+
+  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history }, null, 2), "utf8");
   updateAnnualStats(results);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
   console.log(`수집 완료: ${updatedAt}`);
