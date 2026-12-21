@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 22:01 (KST)",
+  "updatedAt": "2026-12-21 22:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -16,7 +16,7 @@
       },
       "air": {
         "pm10": 51,
-        "pm25": 39
+        "pm25": 32
       },
       "living": {
         "uv": 0,
@@ -24,11 +24,11 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
@@ -226,7 +226,7 @@
       },
       "air": {
         "pm10": 51,
-        "pm25": 39
+        "pm25": 32
       },
       "living": {
         "uv": 0,
@@ -234,11 +234,11 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
@@ -435,8 +435,8 @@
         "pty": 0
       },
       "air": {
-        "pm10": 27,
-        "pm25": 18
+        "pm10": 18,
+        "pm25": 14
       },
       "living": {
         "uv": 0,
@@ -645,8 +645,8 @@
         "pty": 0
       },
       "air": {
-        "pm10": 17,
-        "pm25": 11
+        "pm10": "-",
+        "pm25": "-"
       },
       "living": {
         "uv": 0,
@@ -851,12 +851,12 @@
         "rain": 0,
         "wind": 0.7,
         "feelsLike": 3.5,
-        "sky": 3,
+        "sky": 1,
         "pty": 0
       },
       "air": {
-        "pm10": 21,
-        "pm25": 17
+        "pm10": 27,
+        "pm25": 18
       },
       "living": {
         "uv": 0,
@@ -1181,6 +1181,15 @@
         "wind": 0.5,
         "pm10": 51,
         "pm25": 39
+      },
+      {
+        "t": "12/21 22:31",
+        "temp": 2.3,
+        "feels": 3.8,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 51,
+        "pm25": 32
       }
     ],
     "영등포": [
@@ -1309,6 +1318,15 @@
         "wind": 0.5,
         "pm10": 51,
         "pm25": 39
+      },
+      {
+        "t": "12/21 22:31",
+        "temp": 2.3,
+        "feels": 3.8,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 51,
+        "pm25": 32
       }
     ],
     "부산지사": [
@@ -1437,6 +1455,15 @@
         "wind": 0.7,
         "pm10": 27,
         "pm25": 18
+      },
+      {
+        "t": "12/21 22:31",
+        "temp": 3.8,
+        "feels": 4.2,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 18,
+        "pm25": 14
       }
     ],
     "대구지사": [
@@ -1565,6 +1592,15 @@
         "wind": 0.5,
         "pm10": 17,
         "pm25": 11
+      },
+      {
+        "t": "12/21 22:31",
+        "temp": 3.1,
+        "feels": 3.8,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": null,
+        "pm25": null
       }
     ],
     "광주지사": [
@@ -1693,6 +1729,15 @@
         "wind": 0.7,
         "pm10": 21,
         "pm25": 17
+      },
+      {
+        "t": "12/21 22:31",
+        "temp": 2.2,
+        "feels": 3.5,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 27,
+        "pm25": 18
       }
     ]
   }
