@@ -2268,7 +2268,7 @@
       return `
         <div class="card ${glowClass}" data-site="${r.name}" style="border-top: 5px solid ${displayColor};">
           <div class="card-header">
-        <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button><button type="button" onclick="openTrendModal('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:#2563eb; cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">추이</button></h2>
+        <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button></h2>
             <span class="badge ${displayBadge}">${normLevel}</span>
           </div>
           <div class="wrn-box">${wrnHtml}</div>
@@ -3587,18 +3587,13 @@ ${POSID_MANUAL}
     document.getElementById("siteInfoModal").style.display = "flex";
   }
 
-  // ===== 사업장별 기상·대기질 추이 그래프 (Chart.js) =====
+  // ===== 사업장별 기상·대기질 추이 + 기상청 24h 예측 연결 그래프 (Chart.js) =====
   let trendChartInstance = null;
   let currentTrendSite = "당산(본사)";
   let currentTrendMetric = "temp";
-  let trendSimMode = false;
 
   function openTrendModal(siteName) {
     if (siteName) currentTrendSite = siteName;
-    const realArr = cachedHistory[currentTrendSite] || [];
-    // 실제 누적 데이터가 2건 미만이면 사용자가 바로 볼 수 있게 안내 (버튼으로 모의 추이 전환 가능)
-    trendSimMode = false;
-    updateTrendSimBtn();
     renderTrendSiteTabs();
     updateTrendMetricTabs();
     document.getElementById("trendModal").classList.add("open");
@@ -3636,40 +3631,6 @@ ${POSID_MANUAL}
     });
   }
 
-  function toggleTrendSimMode() {
-    trendSimMode = !trendSimMode;
-    updateTrendSimBtn();
-    renderTrendChart();
-  }
-
-  function updateTrendSimBtn() {
-    const btn = document.getElementById("trendSimToggleBtn");
-    if (!btn) return;
-    btn.classList.toggle("sim-active", trendSimMode);
-    btn.textContent = trendSimMode ? "실제 누적 데이터 보기" : "24h 모의 추이 보기";
-  }
-
-  function generateSimHistory(siteName) {
-    const siteObj = (cachedResults || []).find(r => r.name === siteName);
-    const baseTemp = typeof siteObj?.weather?.temp === "number" ? siteObj.weather.temp : 8;
-    const basePm10 = typeof siteObj?.air?.pm10 === "number" ? siteObj.air.pm10 : 42;
-    const now = new Date();
-    const list = [];
-    for (let i = 23; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 60 * 60 * 1000);
-      const label = `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:00`;
-      const wave = Math.sin((24 - i) / 3.8);
-      const temp = Number((baseTemp + wave * 3.8).toFixed(1));
-      const feels = Number((temp - 1.8 + Math.cos(i / 4) * 0.6).toFixed(1));
-      const rain = (i >= 6 && i <= 10) ? Number((Math.max(0, Math.sin((10 - i) / 1.5) * 14)).toFixed(1)) : 0;
-      const wind = Number((2.5 + Math.abs(Math.sin(i / 3)) * 5.2).toFixed(1));
-      const pm10 = Math.max(12, Math.round(basePm10 + Math.cos(i / 4) * 18));
-      const pm25 = Math.max(6, Math.round(pm10 * 0.52));
-      list.push({ t: label, temp, feels, rain, wind, pm10, pm25 });
-    }
-    return list;
-  }
-
   function renderTrendChart() {
     if (typeof Chart === "undefined") return;
     const canvas = document.getElementById("trendChartCanvas");
@@ -3681,25 +3642,48 @@ ${POSID_MANUAL}
     const textColor = isDark ? "#cbd5e1" : "#475569";
     const gridColor = isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(148, 163, 184, 0.25)";
 
-    let series = trendSimMode ? generateSimHistory(currentTrendSite) : (cachedHistory[currentTrendSite] || []);
+    const siteObj = (cachedResults || []).find(r => r.name === currentTrendSite);
+    let pastSeries = Array.isArray(cachedHistory[currentTrendSite]) ? [...cachedHistory[currentTrendSite]] : [];
+    const fcstSeries = Array.isArray(siteObj?.forecast?.series) ? siteObj.forecast.series : [];
 
     // 실제 누적 데이터가 아직 없으면 현재 수집값 1건이라도 표시
-    if (!trendSimMode && series.length === 0) {
-      const curr = (cachedResults || []).find(r => r.name === currentTrendSite);
-      if (curr) {
-        series = [{
-          t: "현재",
-          temp: typeof curr.weather.temp === "number" ? curr.weather.temp : null,
-          feels: typeof curr.weather.feelsLike === "number" ? curr.weather.feelsLike : null,
-          rain: typeof curr.weather.rain === "number" ? curr.weather.rain : 0,
-          wind: typeof curr.weather.wind === "number" ? curr.weather.wind : 0,
-          pm10: typeof curr.air.pm10 === "number" ? curr.air.pm10 : null,
-          pm25: typeof curr.air.pm25 === "number" ? curr.air.pm25 : null
-        }];
-      }
+    if (pastSeries.length === 0 && siteObj) {
+      pastSeries = [{
+        t: "현재",
+        temp: typeof siteObj.weather.temp === "number" ? siteObj.weather.temp : null,
+        feels: typeof siteObj.weather.feelsLike === "number" ? siteObj.weather.feelsLike : null,
+        rain: typeof siteObj.weather.rain === "number" ? siteObj.weather.rain : 0,
+        wind: typeof siteObj.weather.wind === "number" ? siteObj.weather.wind : 0,
+        pm10: typeof siteObj.air.pm10 === "number" ? siteObj.air.pm10 : null,
+        pm25: typeof siteObj.air.pm25 === "number" ? siteObj.air.pm25 : null
+      }];
     }
 
-    const labels = series.map(p => p.t);
+    const pastLen = pastSeries.length;
+    const useForecast = currentTrendMetric !== "air" && fcstSeries.length > 0;
+    const fcstLen = useForecast ? fcstSeries.length : 0;
+
+    const labels = [
+      ...pastSeries.map(p => p.t),
+      ...(useForecast ? fcstSeries.map(f => f.t) : [])
+    ];
+
+    // 실측 배열(뒤는 null) & 예측 배열(마지막 실측점과 자연스럽게 연결)
+    const buildActualArr = (fn) => [
+      ...pastSeries.map(fn),
+      ...Array(fcstLen).fill(null)
+    ];
+    const buildForecastLineArr = (fn) => {
+      if (!useForecast) return [];
+      const arr = Array(pastLen).fill(null);
+      if (pastLen > 0) arr[pastLen - 1] = fn(pastSeries[pastLen - 1]);
+      return [...arr, ...fcstSeries.map(fn)];
+    };
+    const buildForecastBarArr = (fn) => {
+      if (!useForecast) return [];
+      return [...Array(pastLen).fill(null), ...fcstSeries.map(fn)];
+    };
+
     let datasets = [];
     let chartType = "line";
     let unit = "";
@@ -3707,76 +3691,139 @@ ${POSID_MANUAL}
 
     if (currentTrendMetric === "temp") {
       unit = "℃";
-      valuesForStat = series.map(p => p.temp).filter(v => typeof v === "number");
+      valuesForStat = [
+        ...pastSeries.map(p => p.temp),
+        ...(useForecast ? fcstSeries.map(f => f.temp) : [])
+      ].filter(v => typeof v === "number");
+
       datasets = [
         {
-          label: "기온 (℃)",
-          data: series.map(p => p.temp),
+          label: "기온 실측 (℃)",
+          data: buildActualArr(p => p.temp),
           borderColor: "#ef4444",
           backgroundColor: "rgba(239, 68, 68, 0.12)",
           borderWidth: 2.5,
           tension: 0.3,
           fill: true,
-          pointRadius: series.length <= 2 ? 5 : 2.5
+          pointRadius: pastLen <= 2 ? 4.5 : 2
         },
         {
-          label: "체감온도 (℃)",
-          data: series.map(p => p.feels),
+          label: "체감온도 실측 (℃)",
+          data: buildActualArr(p => p.feels),
           borderColor: "#3b82f6",
           backgroundColor: "transparent",
           borderWidth: 2,
-          borderDash: [5, 4],
           tension: 0.3,
-          pointRadius: series.length <= 2 ? 5 : 2
+          pointRadius: pastLen <= 2 ? 4 : 1.8
         }
       ];
+      if (useForecast) {
+        datasets.push(
+          {
+            label: "기온 예측 (24h)",
+            data: buildForecastLineArr(p => p.temp),
+            borderColor: "#f97316",
+            backgroundColor: "rgba(249, 115, 22, 0.08)",
+            borderWidth: 2.5,
+            borderDash: [6, 4],
+            tension: 0.3,
+            fill: true,
+            pointRadius: 2
+          },
+          {
+            label: "체감온도 예측 (24h)",
+            data: buildForecastLineArr(p => p.feels),
+            borderColor: "#60a5fa",
+            backgroundColor: "transparent",
+            borderWidth: 2,
+            borderDash: [4, 4],
+            tension: 0.3,
+            pointRadius: 1.8
+          }
+        );
+      }
     } else if (currentTrendMetric === "rain") {
       chartType = "bar";
       unit = "mm";
-      valuesForStat = series.map(p => p.rain).filter(v => typeof v === "number");
-      datasets = [{
-        label: "강수량 (mm/h)",
-        data: series.map(p => p.rain),
-        backgroundColor: "rgba(14, 165, 233, 0.65)",
-        borderColor: "#0284c7",
-        borderWidth: 1.5,
-        borderRadius: 5
-      }];
-    } else if (currentTrendMetric === "wind") {
-      unit = "m/s";
-      valuesForStat = series.map(p => p.wind).filter(v => typeof v === "number");
-      datasets = [{
-        label: "풍속 (m/s)",
-        data: series.map(p => p.wind),
-        borderColor: "#10b981",
-        backgroundColor: "rgba(16, 185, 129, 0.14)",
-        borderWidth: 2.5,
-        tension: 0.3,
-        fill: true,
-        pointRadius: series.length <= 2 ? 5 : 2.5
-      }];
-    } else {
-      unit = "㎍/㎥";
-      valuesForStat = series.map(p => p.pm10).filter(v => typeof v === "number");
+      valuesForStat = [
+        ...pastSeries.map(p => p.rain),
+        ...(useForecast ? fcstSeries.map(f => f.rain) : [])
+      ].filter(v => typeof v === "number");
+
       datasets = [
         {
-          label: "미세먼지 PM10",
-          data: series.map(p => p.pm10),
+          label: "강수량 실측 (mm/h)",
+          data: buildActualArr(p => p.rain),
+          backgroundColor: "rgba(2, 132, 199, 0.75)",
+          borderColor: "#0284c7",
+          borderWidth: 1.5,
+          borderRadius: 4
+        }
+      ];
+      if (useForecast) {
+        datasets.push({
+          label: "강수량 예측 (24h)",
+          data: buildForecastBarArr(p => p.rain),
+          backgroundColor: "rgba(56, 189, 248, 0.35)",
+          borderColor: "#38bdf8",
+          borderWidth: 1.5,
+          borderRadius: 4
+        });
+      }
+    } else if (currentTrendMetric === "wind") {
+      unit = "m/s";
+      valuesForStat = [
+        ...pastSeries.map(p => p.wind),
+        ...(useForecast ? fcstSeries.map(f => f.wind) : [])
+      ].filter(v => typeof v === "number");
+
+      datasets = [
+        {
+          label: "풍속 실측 (m/s)",
+          data: buildActualArr(p => p.wind),
+          borderColor: "#10b981",
+          backgroundColor: "rgba(16, 185, 129, 0.14)",
+          borderWidth: 2.5,
+          tension: 0.3,
+          fill: true,
+          pointRadius: pastLen <= 2 ? 4.5 : 2
+        }
+      ];
+      if (useForecast) {
+        datasets.push({
+          label: "풍속 예측 (24h)",
+          data: buildForecastLineArr(p => p.wind),
+          borderColor: "#34d399",
+          backgroundColor: "rgba(52, 211, 153, 0.08)",
+          borderWidth: 2.5,
+          borderDash: [6, 4],
+          tension: 0.3,
+          fill: true,
+          pointRadius: 2
+        });
+      }
+    } else {
+      unit = "㎍/㎥";
+      valuesForStat = pastSeries.map(p => p.pm10).filter(v => typeof v === "number");
+      datasets = [
+        {
+          label: "미세먼지 PM10 (실측)",
+          data: pastSeries.map(p => p.pm10),
           borderColor: "#f59e0b",
           backgroundColor: "rgba(245, 158, 11, 0.12)",
           borderWidth: 2.5,
           tension: 0.3,
           fill: true,
-          pointRadius: series.length <= 2 ? 5 : 2.5
+          pointRadius: pastLen <= 2 ? 4.5 : 2
         },
         {
-          label: "초미세먼지 PM2.5",
-          data: series.map(p => p.pm25),
+          label: "초미세먼지 PM2.5 (실측)",
+          data: pastSeries.map(p => p.pm25),
           borderColor: "#8b5cf6",
           backgroundColor: "transparent",
           borderWidth: 2,
           tension: 0.3,
-          pointRadius: series.length <= 2 ? 5 : 2
+          pointRadius: pastLen <= 2 ? 4 : 1.8
         }
       ];
     }
@@ -3796,24 +3843,24 @@ ${POSID_MANUAL}
           legend: { labels: { color: textColor, font: { weight: "bold", size: 12 } } }
         },
         scales: {
-          x: { ticks: { color: textColor, maxTicksLimit: 8, font: { size: 11 } }, grid: { color: gridColor } },
+          x: { ticks: { color: textColor, maxTicksLimit: 9, font: { size: 11 } }, grid: { color: gridColor } },
           y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, beginAtZero: currentTrendMetric === "rain" || currentTrendMetric === "wind" }
         }
       }
     });
 
-    if (trendSimMode) {
-      metaEl.textContent = `※ [${currentTrendSite}] 24시간 모의 추이 시연 중입니다.`;
-    } else if ((cachedHistory[currentTrendSite] || []).length < 2) {
-      metaEl.textContent = `[${currentTrendSite}] 누적 데이터 수집 중 (${series.length}건) · 우측 상단 [24h 모의 추이 보기]로 미리 확인할 수 있습니다.`;
+    if (currentTrendMetric === "air") {
+      metaEl.textContent = `[${currentTrendSite}] 미세먼지 실측 누적 추이 (${pastLen}건 · 기상청 단기예보 미제공 항목)`;
+    } else if (useForecast) {
+      metaEl.textContent = `[${currentTrendSite}] 과거 실측 ${pastLen}건(실선) + 기상청 향후 24h 예측 ${fcstLen}건(점선) 연결 표시`;
     } else {
-      metaEl.textContent = `[${currentTrendSite}] 최근 ${series.length}개 구간(30분 단위) 실제 관제 추이`;
+      metaEl.textContent = `[${currentTrendSite}] 실측 ${pastLen}건 표시 중 · 다음 자동 수집(collect.js) 완료 시 기상청 24h 예측이 연결됩니다.`;
     }
 
     if (valuesForStat.length > 0) {
       const minV = Math.min(...valuesForStat);
       const maxV = Math.max(...valuesForStat);
-      minMaxEl.textContent = `최저 ${minV}${unit} · 최고 ${maxV}${unit}`;
+      minMaxEl.textContent = `구간 최저 ${minV}${unit} · 최고 ${maxV}${unit}`;
     } else {
       minMaxEl.textContent = "";
     }
@@ -3977,12 +4024,12 @@ ${POSID_MANUAL}
 <div class="modal-overlay" id="trendModal" onclick="closeTrendModal(event)">
   <div class="modal-box trend-modal-box" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h2 id="trendModalTitle">사업장별 기상·대기질 추이 그래프 (최근 48시간)</h2>
+      <h2 id="trendModalTitle">사업장별 기상·대기질 추이 및 24h 예측 그래프</h2>
       <button class="modal-close" onclick="closeTrendModal()" title="닫기">&times;</button>
     </div>
     <div class="trend-toolbar">
       <div class="trend-tab-group" id="trendSiteTabs"></div>
-      <button class="trend-pill-btn" id="trendSimToggleBtn" onclick="toggleTrendSimMode()">24h 모의 추이 보기</button>
+      <span style="font-size:12px; font-weight:700; color:var(--text-muted);">실선: 과거 실측 · 점선: 기상청 24h 예측</span>
     </div>
     <div class="trend-toolbar" style="background:var(--surface); padding-top:9px; padding-bottom:9px;">
       <div class="trend-tab-group" id="trendMetricTabs">
