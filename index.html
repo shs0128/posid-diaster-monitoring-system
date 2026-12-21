@@ -207,6 +207,20 @@
     background: #10b981;
     animation: pulse 2s infinite;
   }
+  .live-pill.is-stale {
+    background: rgba(100, 116, 139, 0.16);
+    color: #475569;
+    border-color: rgba(100, 116, 139, 0.38);
+  }
+  [data-theme="dark"] .live-pill.is-stale {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.38);
+  }
+  .live-pill.is-stale .live-dot {
+    background: #64748b;
+    animation: none;
+  }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
   /* 실시간 시계 + 카운트다운 바 */
@@ -287,6 +301,8 @@
   [data-theme="dark"] .status-banner.status-yellow { background: rgba(234, 179, 8, 0.15); border-color: rgba(234, 179, 8, 0.4); color: #fde047; }
   [data-theme="dark"] .status-banner.status-orange { background: rgba(249, 115, 22, 0.18); border-color: rgba(249, 115, 22, 0.45); color: #fdba74; }
   [data-theme="dark"] .status-banner.status-red { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  .status-banner.status-stale { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+  [data-theme="dark"] .status-banner.status-stale { background: rgba(100, 116, 139, 0.22); border-color: rgba(148, 163, 184, 0.4); color: #cbd5e1; }
 
   .banner-reset {
     font-size: 12px;
@@ -1279,7 +1295,7 @@
           <img src="기관 로고.jpg" alt="PoSiD" class="agency-logo" onerror="loadGitHubLogo(this)">
         </span>
         <h1><span class="title-accent">자연재난</span> 실시간 관제 시스템</h1>
-        <span class="live-pill"><span class="live-dot"></span>실시간 관제</span>
+        <span class="live-pill" id="livePill"><span class="live-dot"></span><span id="livePillText">실시간 관제</span></span>
       </div>
       <div class="clock-bar">
         <span class="clock-now" id="liveClock">0000.00.00 (-) 00:00:00</span>
@@ -1747,6 +1763,11 @@
   }
   updateClockAndTimer();
   setInterval(updateClockAndTimer, 1000);
+  setInterval(() => {
+    if (lastUpdatedAtStr && (typeof activeSimMonth === "undefined" || activeSimMonth === null)) {
+      updateStatusBanner(cachedResults);
+    }
+  }, 60000);
 
   let cachedResults = [];
   let cachedLogs = [];
@@ -1754,6 +1775,8 @@
   let cachedEarthquake = null;
   let cachedTyphoon = null;
   let cachedHistory = {};
+  let lastUpdatedAtStr = "";
+  const STALE_THRESHOLD_MIN = 45;
   let metricDeltas = {};
   let selectedLevel = null;
   let selectedLogSite = "전체";
@@ -2196,6 +2219,38 @@
     document.getElementById("filterResetBtn").classList.toggle("show", selectedLevel !== null);
   }
 
+  function parseKstUpdatedAt(str) {
+    if (!str) return null;
+    const m = String(str).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+    if (!m) return null;
+    const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function getStaleMinutes() {
+    if (typeof activeSimMonth !== "undefined" && activeSimMonth !== null) return 0;
+    const d = parseKstUpdatedAt(lastUpdatedAtStr);
+    if (!d) return 0;
+    return Math.floor((Date.now() - d.getTime()) / 60000);
+  }
+
+  function updateFreshnessIndicator() {
+    const pill = document.getElementById("livePill");
+    const pillText = document.getElementById("livePillText");
+    if (!pill || !pillText) return false;
+
+    const diffMin = getStaleMinutes();
+    if (diffMin >= STALE_THRESHOLD_MIN) {
+      pill.classList.add("is-stale");
+      pillText.textContent = `데이터 지연 (${diffMin}분 경과)`;
+      return true;
+    } else {
+      pill.classList.remove("is-stale");
+      pillText.textContent = "실시간 관제";
+      return false;
+    }
+  }
+
   function updateStatusBanner(results) {
     const banner = document.getElementById("statusBanner");
     const textEl = document.getElementById("statusBannerText");
@@ -2206,7 +2261,14 @@
       .filter(r => priority[r.normLevel] >= 2)
       .sort((a, b) => priority[b.normLevel] - priority[a.normLevel]);
 
-    banner.classList.remove("status-normal", "status-yellow", "status-orange", "status-red");
+    banner.classList.remove("status-normal", "status-yellow", "status-orange", "status-red", "status-stale");
+
+    if (updateFreshnessIndicator()) {
+      const diffMin = getStaleMinutes();
+      banner.classList.add("status-stale");
+      textEl.textContent = `⚠️ 데이터 수집이 지연되고 있습니다 (마지막 수집: ${lastUpdatedAtStr} · ${diffMin}분 경과)`;
+      return;
+    }
 
     if (alerted.length === 0) {
       banner.classList.add("status-normal");
@@ -2815,6 +2877,7 @@
       ]);
       cachedLogs = logs;
       cachedDisasterMsgs = disasterData.bySite || {};
+      lastUpdatedAtStr = data.updatedAt || "";
       document.getElementById("updatedTime").textContent = `최근 수집: ${data.updatedAt}`;
       cachedResults = sortSites(data.results || []);
       cachedEarthquake = data.earthquake || null;
