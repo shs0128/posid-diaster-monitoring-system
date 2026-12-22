@@ -6,9 +6,16 @@ on:
 permissions:
   contents: write
 
+# [보강 1] 실행이 겹치지 않게: 앞 실행이 끝날 때까지 다음 실행은 대기 (data.json 충돌·중복 경보 방지)
+concurrency:
+  group: disaster-collect
+  cancel-in-progress: false
+
 jobs:
   collect-and-save:
     runs-on: ubuntu-latest
+    # [보강 2] API 응답 지연으로 실행이 멈춰 다음 회차까지 막는 일 방지
+    timeout-minutes: 10
     steps:
       - name: 저장소 코드 가져오기
         uses: actions/checkout@v4
@@ -42,6 +49,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json logs.json annual_*.json
-          git diff --staged --quiet || git commit -m "자동 갱신: $(TZ='Asia/Seoul' date +'%Y-%m-%d %H:%M')"
-          git pull --rebase origin main
-          git push
+          git diff --staged --quiet && { echo "변경 없음"; exit 0; }
+          git commit -m "자동 갱신: $(TZ='Asia/Seoul' date +'%Y-%m-%d %H:%M')"
+          # [보강 3] push 충돌 시 최대 3회 재시도 (충돌 시 방금 수집한 최신 데이터를 우선)
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push; then
+              echo "저장 완료 (${i}회차)"; exit 0
+            fi
+            echo "push 실패, 재시도 ${i}/3"; git rebase --abort 2>/dev/null || true; sleep $((i * 5))
+          done
+          echo "::error::데이터 저장(push) 3회 실패 - 이번 회차 데이터 누락"; exit 1
