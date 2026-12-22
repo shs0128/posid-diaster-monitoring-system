@@ -1527,7 +1527,7 @@
             <tr><td><strong>미세먼지 (PM10 · 보건)</strong></td><td>81 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>초미세 (PM2.5 · 보건)</strong></td><td>36 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>자외선 지수 (보건)</strong></td><td>8 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
-            <tr><td><strong>식중독 지수 (자체 추정 · 보건)</strong></td><td>71 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
+            <tr><td><strong>오존 (O₃ · 보건)</strong></td><td>0.091ppm↑(휴식 권고) · 0.12ppm↑(작업 단축)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>지진 (계기진도)</strong></td><td>진도 Ⅲ</td><td>진도 Ⅳ</td><td>진도 Ⅴ 이상</td></tr>
           </tbody>
         </table>
@@ -2473,10 +2473,10 @@
               <strong class="${getLevelClass(r.air.pm25, 36, 76)}">${r.air.pm25}</strong>
               <div class="metric-bar ${getBarClass(r.air.pm25, 16, 36, 76)}"></div>
             </div>
-            <div class="metric-cell" data-tooltip="자체 추정치(기온·습도) · 주의 55~70 · 경고 71~85 · 위험 86+">
-              <span class="m-label">식중독(추정)</span>
-              <strong class="${getLevelClass(r.living.food, 55, 71)}">${r.living.food}</strong>
-              <div class="metric-bar ${getBarClass(r.living.food, 55, 71, 86)}"></div>
+            <div class="metric-cell" data-tooltip="에어코리아 공식 · 나쁨 0.091+(휴식) · 주의보 0.12+(작업 단축)">
+              <span class="m-label">오존</span>
+              <strong class="${getLevelClass(r.air.o3, 0.091, 0.12)}">${r.air.o3 ?? "-"}</strong>${typeof r.air.o3 === "number" ? `<span class="unit">ppm</span>` : ""}
+              <div class="metric-bar ${getBarClass(r.air.o3, 0.031, 0.091, 0.12)}"></div>
             </div>
           </div>
           <div class="action-box">${r.risk.action}</div>
