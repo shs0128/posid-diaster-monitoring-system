@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 21:01 (KST)",
+  "updatedAt": "2026-12-22 21:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -20,12 +20,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 21:01 (KST)"
+        "observedAt": "2026-12-22 21:31 (KST)"
       },
       "air": {
         "pm10": 44,
-        "pm25": 33,
-        "o3": 0.026,
+        "pm25": 31,
+        "o3": 0.022,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -251,12 +251,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 21:01 (KST)"
+        "observedAt": "2026-12-22 21:31 (KST)"
       },
       "air": {
         "pm10": 44,
-        "pm25": 33,
-        "o3": 0.026,
+        "pm25": 31,
+        "o3": 0.022,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -469,7 +469,7 @@
       "name": "부산지사",
       "dataOk": true,
       "kmaFailStreak": 0,
-      "airFailStreak": 0,
+      "airFailStreak": 1,
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
@@ -482,14 +482,15 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 21:01 (KST)"
+        "observedAt": "2026-12-22 21:31 (KST)"
       },
       "air": {
         "pm10": 45,
         "pm25": 35,
         "o3": 0.016,
+        "fallbackStation": null,
         "stationName": "광복동",
-        "fallbackStation": null
+        "heldFrom": "2026-12-22 21:01 (KST)"
       },
       "living": {
         "uv": 0
@@ -713,11 +714,11 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 21:01 (KST)"
+        "observedAt": "2026-12-22 21:31 (KST)"
       },
       "air": {
         "pm10": 46,
-        "pm25": 26,
+        "pm25": 31,
         "o3": 0.003,
         "stationName": "대명동",
         "fallbackStation": null
@@ -944,12 +945,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 21:01 (KST)"
+        "observedAt": "2026-12-22 21:31 (KST)"
       },
       "air": {
         "pm10": 47,
-        "pm25": 30,
-        "o3": 0.005,
+        "pm25": 32,
+        "o3": 0.011,
         "stationName": "농성동",
         "fallbackStation": null
       },
@@ -1848,6 +1849,17 @@
         "pm10": 44,
         "pm25": 33,
         "o3": 0.026
+      },
+      {
+        "t": "12/22 21:31",
+        "src": "ncst",
+        "temp": 6.2,
+        "feels": 6.7,
+        "rain": 0,
+        "wind": 1,
+        "pm10": 44,
+        "pm25": 31,
+        "o3": 0.022
       }
     ],
     "영등포": [
@@ -2538,6 +2550,17 @@
         "pm10": 44,
         "pm25": 33,
         "o3": 0.026
+      },
+      {
+        "t": "12/22 21:31",
+        "src": "ncst",
+        "temp": 6.2,
+        "feels": 6.7,
+        "rain": 0,
+        "wind": 1,
+        "pm10": 44,
+        "pm25": 31,
+        "o3": 0.022
       }
     ],
     "부산지사": [
@@ -3228,6 +3251,17 @@
         "pm10": 45,
         "pm25": 35,
         "o3": 0.016
+      },
+      {
+        "t": "12/22 21:31",
+        "src": "ncst",
+        "temp": 4.6,
+        "feels": 5.2,
+        "rain": 0,
+        "wind": 0.1,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "대구지사": [
@@ -3917,6 +3951,17 @@
         "wind": 0.5,
         "pm10": 46,
         "pm25": 26,
+        "o3": 0.003
+      },
+      {
+        "t": "12/22 21:31",
+        "src": "ncst",
+        "temp": 3.9,
+        "feels": 5,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 46,
+        "pm25": 31,
         "o3": 0.003
       }
     ],
@@ -4608,6 +4653,17 @@
         "pm10": 47,
         "pm25": 30,
         "o3": 0.005
+      },
+      {
+        "t": "12/22 21:31",
+        "src": "ncst",
+        "temp": 3,
+        "feels": 4.5,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 47,
+        "pm25": 32,
+        "o3": 0.011
       }
     ]
   },
