@@ -86,6 +86,44 @@ function getKstDate(offsetMs = 0) {
   return new Date(Date.now() + 9 * 60 * 60 * 1000 + offsetMs);
 }
 
+// 공공데이터포털 인증키 처리: 이미 인코딩된 'Encoding 키'(% 포함)는 그대로, 'Decoding 키'만 인코딩 (이중 인코딩 방지)
+function svcKey(key) {
+  return /%[0-9A-Fa-f]{2}/.test(key) ? key : encodeURIComponent(key);
+}
+
+// 기상청 API 공통 조회: 오류 원인(오류코드·XML 오류응답·통신실패)을 로그에 남기고 실패 시 null 반환
+async function fetchKmaJson(url, label) {
+  try {
+    const res = await fetchWithRetry(url);
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      const reason = (text.match(/<returnAuthMsg>([^<]+)<\/returnAuthMsg>/) || text.match(/<resultMsg>([^<]+)<\/resultMsg>/) || [])[1];
+      console.error(`[${label}] JSON 아님(오류 응답)${reason ? ` - ${reason}` : ""}:`, text.slice(0, 200).replace(/\s+/g, " "));
+      return null;
+    }
+    const code = json?.response?.header?.resultCode;
+    if (code && code !== "00") {
+      console.error(`[${label}] 기상청 오류코드 ${code}: ${json?.response?.header?.resultMsg || ""}`);
+      return null;
+    }
+    return json;
+  } catch (e) {
+    console.error(`[${label}] 통신 실패:`, e.message);
+    return null;
+  }
+}
+
+// 같은 격자(nx,ny)를 쓰는 사업장(당산·영등포)은 한 번만 호출 (호출량·실패 확률 절감)
+const kmaCallCache = new Map();
+function cachedCall(key, fn) {
+  if (!kmaCallCache.has(key)) kmaCallCache.set(key, fn());
+  return kmaCallCache.get(key);
+}
+
+const KMA_FAIL_THRESHOLD = 2; // 기상청 수집 연속 실패 허용 횟수 (이 횟수에 도달해야 '수집실패' 표시)
 const EQ_EXPIRE_HOURS = 6; // 지진 경보 유효시간 (6시간)
 
 const ROMAN_TO_MMI = {
@@ -172,7 +210,7 @@ async function fetchLatestEarthquake() {
     const fromStr = prev.toISOString().slice(0, 10).replace(/-/g, "");
 
     const url = `https://apis.data.go.kr/1360000/EqkInfoService/getEqkMsg`
-      + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+      + `?serviceKey=${svcKey(KMA_API_KEY)}`
       + `&numOfRows=5&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
 
     const res = await fetchWithRetry(url);
@@ -221,7 +259,7 @@ async function fetchActiveTyphoon() {
     const fromStr = prev.toISOString().slice(0, 10).replace(/-/g, "");
 
     const infoUrl = `https://apis.data.go.kr/1360000/TyphoonInfoService/getTyphoonInfo`
-      + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+      + `?serviceKey=${svcKey(KMA_API_KEY)}`
       + `&numOfRows=5&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
 
     const res = await fetchWithRetry(infoUrl);
@@ -243,7 +281,7 @@ async function fetchActiveTyphoon() {
     // 예상 경로 조회 (getTyphoonFcst)
     if (latest.tmFc && latest.typSeq) {
       const fcstUrl = `https://apis.data.go.kr/1360000/TyphoonInfoService/getTyphoonFcst`
-        + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+        + `?serviceKey=${svcKey(KMA_API_KEY)}`
         + `&numOfRows=10&pageNo=1&dataType=JSON&tmFc=${latest.tmFc}&typSeq=${latest.typSeq}`;
 
       const fRes = await fetchWithRetry(fcstUrl);
@@ -299,7 +337,12 @@ function calcFeelsLike(temp, reh, windMs) {
 }
 
 async function fetchKmaWeather(nx, ny) {
-  if (!KMA_API_KEY) return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0, dataOk: false };
+  return cachedCall(`wx_${nx}_${ny}`, () => fetchKmaWeatherRaw(nx, ny));
+}
+
+async function fetchKmaWeatherRaw(nx, ny) {
+  const failed = { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0, dataOk: false, source: "none" };
+  if (!KMA_API_KEY) return failed;
   const target = getKstDate(-60 * 60 * 1000);
   const yyyy = target.getUTCFullYear();
   const mm = String(target.getUTCMonth() + 1).padStart(2, "0");
@@ -307,21 +350,22 @@ async function fetchKmaWeather(nx, ny) {
   const hh = String(target.getUTCHours()).padStart(2, "0");
 
   const ncstUrl = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst`
-    + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+    + `?serviceKey=${svcKey(KMA_API_KEY)}`
     + `&numOfRows=10&pageNo=1&dataType=JSON`
     + `&base_date=${yyyy}${mm}${dd}&base_time=${hh}00&nx=${nx}&ny=${ny}`;
 
   const fcstUrl = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtFcst`
-    + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+    + `?serviceKey=${svcKey(KMA_API_KEY)}`
     + `&numOfRows=60&pageNo=1&dataType=JSON`
     + `&base_date=${yyyy}${mm}${dd}&base_time=${hh}30&nx=${nx}&ny=${ny}`;
 
   let temp = "-", reh = "-", rain = 0, wind = 0, pty = 0, sky = 1;
+  let source = "ncst";
 
   try {
     const [ncstRes, fcstRes] = await Promise.all([
-      fetchWithRetry(ncstUrl).then(r => r.json()).catch(() => null),
-      fetchWithRetry(fcstUrl).then(r => r.json()).catch(() => null)
+      fetchKmaJson(ncstUrl, `초단기실황 ${nx},${ny}`),
+      fetchKmaJson(fcstUrl, `초단기예보 ${nx},${ny}`)
     ]);
 
     const ncstItems = ncstRes?.response?.body?.items?.item || [];
@@ -334,30 +378,53 @@ async function fetchKmaWeather(nx, ny) {
     });
 
     const fcstItems = fcstRes?.response?.body?.items?.item || [];
-    const skyItem = fcstItems.find(item => item.category === "SKY");
-    if (skyItem) sky = parseInt(skyItem.fcstValue, 10) || 1;
-    if (pty === 0) {
-      const ptyItem = fcstItems.find(item => item.category === "PTY");
-      if (ptyItem) pty = parseInt(ptyItem.fcstValue, 10) || 0;
+    // 초단기예보는 6시간치가 섞여 있으므로 가장 가까운 예보시각 값만 사용
+    const firstTime = fcstItems.map(it => `${it.fcstDate}${it.fcstTime}`).sort()[0];
+    const nearest = fcstItems.filter(it => `${it.fcstDate}${it.fcstTime}` === firstTime);
+    const pick = (cat) => nearest.find(it => it.category === cat)?.fcstValue;
+
+    if (pick("SKY")) sky = parseInt(pick("SKY"), 10) || 1;
+    if (pty === 0 && pick("PTY")) pty = parseInt(pick("PTY"), 10) || 0;
+
+    // [대체 1단계] 실황 실패 시 초단기예보(가장 가까운 시각) 값으로 대체
+    if (typeof temp !== "number" || isNaN(temp)) {
+      const t1h = parseFloat(pick("T1H"));
+      if (!isNaN(t1h)) {
+        temp = t1h;
+        const fReh = parseFloat(pick("REH"));
+        const fWsd = parseFloat(pick("WSD"));
+        const fRn1 = parseKmaAmount(pick("RN1"));
+        if (!isNaN(fReh)) reh = fReh;
+        if (!isNaN(fWsd)) wind = fWsd;
+        rain = fRn1;
+        source = "fcst";
+        console.log(`[${nx},${ny}] 실황 수집 실패 → 초단기예보 값으로 대체`);
+      }
     }
 
     const dataOk = (typeof temp === "number" && !isNaN(temp));
-    return { temp, reh, rain, wind, feelsLike: calcFeelsLike(temp, reh, wind), sky, pty, dataOk };
+    if (!dataOk) return failed;
+    return { temp, reh, rain, wind, feelsLike: calcFeelsLike(temp, reh, wind), sky, pty, dataOk, source };
   } catch (e) {
     console.error("기상청 API 오류:", e.message);
-    return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0, dataOk: false };
+    return failed;
   }
 }
 
 // 기상청 공식 단기예보(getVilageFcst) 기반 향후 24시간 예측 분석
 function parseKmaAmount(val) {
-  if (!val || val.includes("없음")) return 0;
+  val = val === undefined || val === null ? "" : String(val);
+  if (!val || val.includes("없음") || val.includes("강수없음")) return 0;
   if (val.includes("미만")) return 0.5;
   const num = parseFloat(String(val).replace(/[^0-9.]/g, ""));
   return isNaN(num) ? 0 : num;
 }
 
 async function fetchKmaForecast(nx, ny) {
+  return cachedCall(`fc_${nx}_${ny}`, () => fetchKmaForecastRaw(nx, ny));
+}
+
+async function fetchKmaForecastRaw(nx, ny) {
   if (!KMA_API_KEY) return { cls: "fc-safe", text: "24h 예보: API 키 미설정" };
 
   // 단기예보 발표 시각: 02, 05, 08, 11, 14, 17, 20, 23시 (+10분 이후 제공)
@@ -376,13 +443,13 @@ async function fetchKmaForecast(nx, ny) {
   const baseTime = `${String(baseHour).padStart(2, "0")}00`;
 
   const url = `https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst`
-    + `?serviceKey=${encodeURIComponent(KMA_API_KEY)}`
+    + `?serviceKey=${svcKey(KMA_API_KEY)}`
     + `&numOfRows=350&pageNo=1&dataType=JSON`
     + `&base_date=${baseDate}&base_time=${baseTime}&nx=${nx}&ny=${ny}`;
 
   try {
-    const res = await fetchWithRetry(url);
-    const data = await res.json();
+    const data = await fetchKmaJson(url, `단기예보 ${nx},${ny}`);
+    if (!data) return { cls: "fc-safe", text: "기상청 24h 예보: 일시 조회 지연" };
     const items = data?.response?.body?.items?.item || [];
     if (items.length === 0) return { cls: "fc-safe", text: "24h 예보: 데이터 준비 중" };
 
@@ -467,7 +534,7 @@ async function fetchKmaForecast(nx, ny) {
 async function fetchWeatherWarnings() {
   if (!WRN_API_KEY) return "";
   const url = `https://apis.data.go.kr/1360000/WthrWrnInfoService/getPwnStatus`
-    + `?serviceKey=${encodeURIComponent(WRN_API_KEY)}&numOfRows=10&pageNo=1&dataType=JSON`;
+    + `?serviceKey=${svcKey(WRN_API_KEY)}&numOfRows=10&pageNo=1&dataType=JSON`;
   try {
     const res = await fetchWithRetry(url);
     const data = await res.json();
@@ -537,7 +604,7 @@ function parseSiteWarnings(wrnText, site) {
 async function fetchAirQuality(sido, station) {
   if (!AIR_API_KEY) return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
   const url = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty`
-    + `?serviceKey=${encodeURIComponent(AIR_API_KEY)}`
+    + `?serviceKey=${svcKey(AIR_API_KEY)}`
     + `&returnType=json&numOfRows=50&pageNo=1&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
 
   try {
@@ -584,7 +651,7 @@ async function fetchLivingIndex(areaNo) {
     const timeStr = `${yyyy}${mm}${dd}${hh}`;
 
     const uvUrl = `https://apis.data.go.kr/1360000/LivingWthrIdxServiceV5/getUVIdxV5`
-      + `?serviceKey=${encodeURIComponent(LIVING_API_KEY)}&areaNo=${areaNo}&time=${timeStr}&dataType=JSON&numOfRows=10&pageNo=1`;
+      + `?serviceKey=${svcKey(LIVING_API_KEY)}&areaNo=${areaNo}&time=${timeStr}&dataType=JSON&numOfRows=10&pageNo=1`;
 
     try {
       const res = await fetchWithRetry(uvUrl);
@@ -1000,12 +1067,33 @@ async function main() {
   const levelPriority = { "정상": 1, "관심": 1, "주의": 2, "경계": 3, "심각": 4 };
 
   for (const site of SITES) {
-    const [w, air, living, forecast] = await Promise.all([
+    const [rawW, air, living, forecast] = await Promise.all([
       fetchKmaWeather(site.nx, site.ny),
       fetchAirQuality(site.sido, site.station),
       fetchLivingIndex(site.areaNo),
       fetchKmaForecast(site.nx, site.ny)
     ]);
+
+    // [대체 2단계] 실황·초단기예보 모두 실패한 경우: 1회차는 직전 값 유지, 2회 연속 실패 시에만 '수집실패' 표시
+    const prevSiteForWx = (prevData.results || []).find(p => p.name === site.name);
+    let w = { ...rawW, observedAt: rawW.dataOk ? updatedAt : null };
+    let kmaFailStreak = 0;
+    if (!rawW.dataOk) {
+      kmaFailStreak = (prevSiteForWx?.kmaFailStreak || 0) + 1;
+      const prevW = prevSiteForWx?.weather;
+      const prevUsable = prevW && typeof prevW.temp === "number" && prevW.dataOk !== false;
+      if (kmaFailStreak < KMA_FAIL_THRESHOLD && prevUsable) {
+        w = {
+          ...prevW,
+          dataOk: true,
+          source: "prev",
+          observedAt: prevW.observedAt || prevData.updatedAt || null
+        };
+        console.log(`[${site.name}] 기상청 수집 실패 ${kmaFailStreak}회차 → 직전 값 유지 (${w.observedAt} 기준)`);
+      } else {
+        console.error(`[${site.name}] 기상청 수집 ${kmaFailStreak}회 연속 실패 → '수집실패' 표시`);
+      }
+    }
 
     const warnings = parseSiteWarnings(wrnText, site);
     let risk = evaluateRisk(w, air, living, warnings);
@@ -1061,6 +1149,7 @@ async function main() {
     results.push({
       name: site.name,
       dataOk: w.dataOk !== false,
+      kmaFailStreak,
       lastValidLevel,
       lastValidScenario,
       weather: w,
