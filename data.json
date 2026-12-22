@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 01:01 (KST)",
+  "updatedAt": "2026-12-23 01:31 (KST)",
   "earthquake": {
     "mag": 3.6,
     "loc": "충남 서천군 동쪽 9km 지역",
@@ -28,12 +28,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 01:01 (KST)"
+        "observedAt": "2026-12-23 01:31 (KST)"
       },
       "air": {
-        "pm10": 48,
-        "pm25": 39,
-        "o3": 0.013,
+        "pm10": 50,
+        "pm25": 37,
+        "o3": 0.01,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -265,12 +265,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 01:01 (KST)"
+        "observedAt": "2026-12-23 01:31 (KST)"
       },
       "air": {
-        "pm10": 48,
-        "pm25": 39,
-        "o3": 0.013,
+        "pm10": 50,
+        "pm25": 37,
+        "o3": 0.01,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -502,7 +502,7 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 01:01 (KST)"
+        "observedAt": "2026-12-23 01:31 (KST)"
       },
       "air": {
         "pm10": 34,
@@ -739,12 +739,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 01:01 (KST)"
+        "observedAt": "2026-12-23 01:31 (KST)"
       },
       "air": {
-        "pm10": 46,
-        "pm25": 33,
-        "o3": 0.003,
+        "pm10": 31,
+        "pm25": 20,
+        "o3": 0.008,
         "stationName": "대명동",
         "fallbackStation": null
       },
@@ -976,12 +976,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 01:01 (KST)"
+        "observedAt": "2026-12-23 01:31 (KST)"
       },
       "air": {
-        "pm10": 40,
-        "pm25": 30,
-        "o3": 0.007,
+        "pm10": 36,
+        "pm25": 26,
+        "o3": 0.002,
         "stationName": "농성동",
         "fallbackStation": null
       },
@@ -1974,6 +1974,17 @@
         "pm10": 48,
         "pm25": 39,
         "o3": 0.013
+      },
+      {
+        "t": "12/23 01:31",
+        "src": "ncst",
+        "temp": 5.5,
+        "feels": 4.4,
+        "rain": 0,
+        "wind": 1.6,
+        "pm10": 50,
+        "pm25": 37,
+        "o3": 0.01
       }
     ],
     "영등포": [
@@ -2752,6 +2763,17 @@
         "pm10": 48,
         "pm25": 39,
         "o3": 0.013
+      },
+      {
+        "t": "12/23 01:31",
+        "src": "ncst",
+        "temp": 5.5,
+        "feels": 4.4,
+        "rain": 0,
+        "wind": 1.6,
+        "pm10": 50,
+        "pm25": 37,
+        "o3": 0.01
       }
     ],
     "부산지사": [
@@ -3522,6 +3544,17 @@
       },
       {
         "t": "12/23 01:01",
+        "src": "ncst",
+        "temp": 4.7,
+        "feels": 5.3,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 34,
+        "pm25": 24,
+        "o3": 0.024
+      },
+      {
+        "t": "12/23 01:31",
         "src": "ncst",
         "temp": 4.7,
         "feels": 5.3,
@@ -4308,6 +4341,17 @@
         "pm10": 46,
         "pm25": 33,
         "o3": 0.003
+      },
+      {
+        "t": "12/23 01:31",
+        "src": "ncst",
+        "temp": 1,
+        "feels": 2.8,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": 31,
+        "pm25": 20,
+        "o3": 0.008
       }
     ],
     "광주지사": [
@@ -5086,6 +5130,17 @@
         "pm10": 40,
         "pm25": 30,
         "o3": 0.007
+      },
+      {
+        "t": "12/23 01:31",
+        "src": "ncst",
+        "temp": 0.6,
+        "feels": 2.7,
+        "rain": 0,
+        "wind": 0.1,
+        "pm10": 36,
+        "pm25": 26,
+        "o3": 0.002
       }
     ]
   },
