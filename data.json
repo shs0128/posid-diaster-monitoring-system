@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 17:14 (KST)",
+  "updatedAt": "2026-12-22 17:20 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -20,7 +20,7 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 17:14 (KST)"
+        "observedAt": "2026-12-22 17:20 (KST)"
       },
       "air": {
         "pm10": 38,
@@ -216,7 +216,15 @@
         ],
         "snow6h": 0
       },
-      "snowObs": null,
+      "snowObs": {
+        "depth": 0,
+        "today": null,
+        "stn": null,
+        "stnName": null,
+        "distKm": null,
+        "tm": "202612221700",
+        "noSnow": true
+      },
       "eqStatus": null
     },
     {
@@ -236,7 +244,7 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 17:14 (KST)"
+        "observedAt": "2026-12-22 17:20 (KST)"
       },
       "air": {
         "pm10": 38,
@@ -432,7 +440,15 @@
         ],
         "snow6h": 0
       },
-      "snowObs": null,
+      "snowObs": {
+        "depth": 0,
+        "today": null,
+        "stn": null,
+        "stnName": null,
+        "distKm": null,
+        "tm": "202612221700",
+        "noSnow": true
+      },
       "eqStatus": null
     },
     {
@@ -452,7 +468,7 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 17:14 (KST)"
+        "observedAt": "2026-12-22 17:20 (KST)"
       },
       "air": {
         "pm10": 30,
@@ -648,7 +664,15 @@
         ],
         "snow6h": 0
       },
-      "snowObs": null,
+      "snowObs": {
+        "depth": 0,
+        "today": null,
+        "stn": null,
+        "stnName": null,
+        "distKm": null,
+        "tm": "202612221700",
+        "noSnow": true
+      },
       "eqStatus": null
     },
     {
@@ -668,7 +692,7 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 17:14 (KST)"
+        "observedAt": "2026-12-22 17:20 (KST)"
       },
       "air": {
         "pm10": 39,
@@ -864,7 +888,15 @@
         ],
         "snow6h": 0
       },
-      "snowObs": null,
+      "snowObs": {
+        "depth": 0,
+        "today": null,
+        "stn": null,
+        "stnName": null,
+        "distKm": null,
+        "tm": "202612221700",
+        "noSnow": true
+      },
       "eqStatus": null
     },
     {
@@ -884,7 +916,7 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 17:14 (KST)"
+        "observedAt": "2026-12-22 17:20 (KST)"
       },
       "air": {
         "pm10": 34,
@@ -1080,7 +1112,15 @@
         ],
         "snow6h": 0
       },
-      "snowObs": null,
+      "snowObs": {
+        "depth": 0,
+        "today": null,
+        "stn": null,
+        "stnName": null,
+        "distKm": null,
+        "tm": "202612221700",
+        "noSnow": true
+      },
       "eqStatus": null
     }
   ],
@@ -1644,6 +1684,17 @@
       },
       {
         "t": "12/22 17:14",
+        "src": "ncst",
+        "temp": 7.4,
+        "feels": 7.4,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 38,
+        "pm25": 26,
+        "o3": 0.04
+      },
+      {
+        "t": "12/22 17:20",
         "src": "ncst",
         "temp": 7.4,
         "feels": 7.4,
@@ -2221,6 +2272,17 @@
         "pm10": 38,
         "pm25": 26,
         "o3": 0.04
+      },
+      {
+        "t": "12/22 17:20",
+        "src": "ncst",
+        "temp": 7.4,
+        "feels": 7.4,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 38,
+        "pm25": 26,
+        "o3": 0.04
       }
     ],
     "부산지사": [
@@ -2782,6 +2844,17 @@
       },
       {
         "t": "12/22 17:14",
+        "src": "ncst",
+        "temp": 7.4,
+        "feels": 5.6,
+        "rain": 0,
+        "wind": 2.7,
+        "pm10": 30,
+        "pm25": 20,
+        "o3": 0.039
+      },
+      {
+        "t": "12/22 17:20",
         "src": "ncst",
         "temp": 7.4,
         "feels": 5.6,
@@ -3359,6 +3432,17 @@
         "pm10": 39,
         "pm25": 22,
         "o3": 0.043
+      },
+      {
+        "t": "12/22 17:20",
+        "src": "ncst",
+        "temp": 6.6,
+        "feels": 6,
+        "rain": 0,
+        "wind": 1.3,
+        "pm10": 39,
+        "pm25": 22,
+        "o3": 0.043
       }
     ],
     "광주지사": [
@@ -3920,6 +4004,17 @@
       },
       {
         "t": "12/22 17:14",
+        "src": "ncst",
+        "temp": 8,
+        "feels": 8.3,
+        "rain": 0,
+        "wind": 1,
+        "pm10": 34,
+        "pm25": 21,
+        "o3": 0.041
+      },
+      {
+        "t": "12/22 17:20",
         "src": "ncst",
         "temp": 8,
         "feels": 8.3,
