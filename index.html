@@ -2974,10 +2974,12 @@
       });
       data = await res.json();
       const errMsg = data?.error?.message || "";
-      if (extractGeminiText(data).text || !/high demand|overloaded|UNAVAILABLE|503/i.test(errMsg)) break;
+      // 서버 혼잡(503)·분당 호출 한도(429) 초과는 잠시 기다렸다 재시도
+      const isRateLimit = res.status === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(errMsg);
+      if (extractGeminiText(data).text || !(isRateLimit || /high demand|overloaded|UNAVAILABLE|503/i.test(errMsg))) break;
       if (attempt < 3) {
         if (onRetry) onRetry(attempt);
-        await new Promise(r => setTimeout(r, 2000 * attempt));
+        await new Promise(r => setTimeout(r, (isRateLimit ? 8000 : 2000) * attempt));
       }
     }
     return data;
