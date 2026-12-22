@@ -3,6 +3,16 @@ const nodemailer = require("nodemailer");
 let webpush = null;
 try { webpush = require("web-push"); } catch {}
 
+// 공공데이터포털이 쉬는 연결을 먼저 끊어 'UND_ERR_SOCKET: other side closed'가 나는 문제 방지
+// → 연결 재사용(keep-alive)을 끄고 요청마다 새 연결 사용 (undici 미설치 시 기본 동작 유지)
+try {
+  const { Agent, setGlobalDispatcher } = require("undici");
+  setGlobalDispatcher(new Agent({ pipelining: 0, connect: { timeout: 10000 } }));
+  console.log("[네트워크] 연결 재사용 비활성화 적용");
+} catch {
+  console.log("[네트워크] undici 미설치 - 기본 연결 방식 사용");
+}
+
 const KMA_API_KEY    = process.env.KMA_API_KEY || "";
 const WRN_API_KEY    = process.env.WRN_API_KEY || "";
 const AIR_API_KEY    = process.env.AIR_API_KEY || "";
@@ -93,7 +103,8 @@ async function fetchWithRetry(url, options = {}, retries = 3, delayMs = 2000) {
       throw new Error(`HTTP ${res.status}`);
     } catch (e) {
       if (i === retries - 1) throw new Error(describeFetchError(e));
-      await new Promise(r => setTimeout(r, delayMs));
+      const sockErr = /SOCKET|ECONNRESET|other side closed/i.test(describeFetchError(e));
+      await new Promise(r => setTimeout(r, sockErr ? delayMs * (i + 2) : delayMs));
     }
   }
 }
@@ -1284,6 +1295,19 @@ async function main() {
       }
     }
 
+    // [대기질 대체] 에어코리아 조회 실패 시 1회차는 직전 값 유지, 2회 연속 실패면 '-' 표시
+    let airFailStreak = 0;
+    const airFailed = typeof air.pm10 !== "number" && typeof air.pm25 !== "number" && typeof air.o3 !== "number";
+    if (airFailed) {
+      airFailStreak = (prevSiteForWx?.airFailStreak || 0) + 1;
+      const prevAir = prevSiteForWx?.air;
+      const prevAirOk = prevAir && (typeof prevAir.pm10 === "number" || typeof prevAir.o3 === "number") && !prevAir.heldFrom;
+      if (airFailStreak < KMA_FAIL_THRESHOLD && prevAirOk) {
+        Object.assign(air, { pm10: prevAir.pm10, pm25: prevAir.pm25, o3: prevAir.o3, stationName: prevAir.stationName, heldFrom: prevData.updatedAt || null });
+        console.log(`[${site.name}] 에어코리아 수집 실패 ${airFailStreak}회차 → 직전 값 유지`);
+      }
+    }
+
     const warnings = parseSiteWarnings(wrnText, site);
     let risk = evaluateRisk(w, air, living, warnings);
 
@@ -1339,6 +1363,7 @@ async function main() {
       name: site.name,
       dataOk: w.dataOk !== false,
       kmaFailStreak,
+      airFailStreak,
       lastValidLevel,
       lastValidScenario,
       weather: w,
@@ -1454,9 +1479,9 @@ async function main() {
         feels: num(r.weather.feelsLike),
         rain: num(r.weather.rain),
         wind: num(r.weather.wind),
-        pm10: typeof r.air.pm10 === "number" ? r.air.pm10 : null,
-        pm25: typeof r.air.pm25 === "number" ? r.air.pm25 : null,
-        o3: typeof r.air.o3 === "number" ? r.air.o3 : null
+        pm10: (typeof r.air.pm10 === "number" && !r.air.heldFrom) ? r.air.pm10 : null,
+        pm25: (typeof r.air.pm25 === "number" && !r.air.heldFrom) ? r.air.pm25 : null,
+        o3: (typeof r.air.o3 === "number" && !r.air.heldFrom) ? r.air.o3 : null
       });
       if (history[r.name].length > 96) {
         history[r.name] = history[r.name].slice(-96);
