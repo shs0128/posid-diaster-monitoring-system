@@ -34,6 +34,7 @@ jobs:
           WRN_API_KEY: ${{ secrets.WRN_API_KEY }}
           AIR_API_KEY: ${{ secrets.AIR_API_KEY }}
           LIVING_API_KEY: ${{ secrets.LIVING_API_KEY }}
+          KMA_HUB_KEY: ${{ secrets.KMA_HUB_KEY }}
           MOIS_API_KEY: ${{ secrets.MOIS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
