@@ -2424,6 +2424,7 @@
     const tip = [
       depth === null ? "현재 적설: 관측 자료 없음(조회 실패)"
         : (obs.noSnow ? "현재 적설: 반경 30km 내 적설 관측 지점 없음(적설 없음)" : `현재 적설: ${obs.stnName} 관측소(${obs.distKm}km) 기준`),
+      obs?.heldFrom ? `관측 조회 지연으로 ${String(obs.heldFrom).slice(11, 16)} 관측값 유지 중` : "",
       todayNew !== null ? `오늘 신적설 +${todayNew}cm` : "",
       "예상: 기상청 단기예보 6시간 신적설",
       "기준 1cm↑ 제설 준비 · 5cm↑ 출입통제 검토"
