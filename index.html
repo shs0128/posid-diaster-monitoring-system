@@ -1528,7 +1528,7 @@
       <div class="map-mode-group">
         <button class="map-mode-btn active" id="mapModeLive" onclick="setMapMode('live')">실제 관제</button>
         <button class="map-mode-btn" id="mapModeTyphoon" onclick="setMapMode('sim_typhoon')">태풍 진로 모의시연</button>
-        <button class="map-mode-btn" id="mapModeEq" onclick="setMapMode('sim_eq')">지진 거리판정 모의시연</button>
+        <button class="map-mode-btn" id="mapModeEq" onclick="setMapMode('sim_eq')">지진 계기진도 모의시연</button>
       </div>
       <span style="font-size:12px; color:var(--text-muted); font-weight:600;">핀 클릭 시 상세 정보 · 사업장 목록 클릭 시 카드 이동</span>
     </div>
@@ -1890,7 +1890,7 @@
     }
   }
 
-  // ===== Leaflet 실시간 관제 지도 (5개 사업장 + 태풍 진로 + 지진 거리판정) =====
+  // ===== Leaflet 실시간 관제 지도 (5개 사업장 + 태풍 진로 + 지진 계기진도 판정) =====
   const SITE_LATLNG = {
     "당산(본사)": [37.5301, 126.8965],
     "영등포":     [37.5162, 126.9065],
@@ -1913,11 +1913,12 @@
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  function judgeEqRisk(mag, distKm) {
-    if (mag >= 5.0 && distKm <= 100) return { level: "심각", color: "#ef4444" };
-    if ((mag >= 4.0 && distKm <= 100) || (mag >= 3.0 && distKm <= 50)) return { level: "경계", color: "#f97316" };
-    if (mag >= 3.0 && distKm <= 150) return { level: "주의", color: "#eab308" };
-    return { level: "관심", color: "#3b82f6" };
+  function judgeEqRiskByMmi(mmi) {
+    const roman = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"][mmi] || String(mmi);
+    if (mmi >= 5) return { mmiLabel: `진도 ${roman}`, level: "심각", color: "#ef4444" };
+    if (mmi === 4) return { mmiLabel: `진도 ${roman}`, level: "경계", color: "#f97316" };
+    if (mmi === 3) return { mmiLabel: `진도 ${roman}`, level: "주의", color: "#eab308" };
+    return { mmiLabel: `진도 ${roman}`, level: "관심", color: "#3b82f6" };
   }
 
   function getSimTyphoonData() {
@@ -1938,7 +1939,14 @@
       loc: "경북 경주시 남남서쪽 12km 지역 (모의)",
       lat: 35.75,
       lon: 129.18,
-      time: new Date().toLocaleString("ko-KR")
+      time: new Date().toLocaleString("ko-KR"),
+      simMmiBySite: {
+        "대구지사": 5,
+        "부산지사": 4,
+        "광주지사": 3,
+        "당산(본사)": 2,
+        "영등포": 2
+      }
     };
   }
 
@@ -2026,10 +2034,11 @@
           normLevel = r.eqStatus.level;
           color = r.eqStatus.color;
         } else {
-          // 모의시연 모드 전용
+          // 모의시연 모드: 계기진도(MMI) 기준 판정
           const dist = haversineKm(activeEq.lat, activeEq.lon, coords[0], coords[1]);
-          const judged = judgeEqRisk(activeEq.mag, dist);
-          eqInfoBySite[r.name] = { dist, mmiLabel: "모의판정", level: judged.level, color: judged.color };
+          const simMmi = (activeEq.simMmiBySite && activeEq.simMmiBySite[r.name]) || 2;
+          const judged = judgeEqRiskByMmi(simMmi);
+          eqInfoBySite[r.name] = { dist, mmiLabel: judged.mmiLabel, level: judged.level, color: judged.color };
           normLevel = judged.level;
           color = judged.color;
         }
@@ -2111,14 +2120,14 @@
 
       leafletMap.setView([36.0, 128.2], 7);
       summaryEl.className = "map-event-box is-danger";
-      const eqBasisText = currentMapMode === "live" ? "기상청 계기진도(MMI) 기준 자동 경보 판정 적용 (발생 후 6시간 유지)" : "모의시연 기준 반경·규모 경보 판정이 적용되었습니다.";
+      const eqBasisText = currentMapMode === "live" ? "기상청 계기진도(MMI) 기준 자동 경보 판정 적용 (발생 후 6시간 유지)" : "모의시연: 기상청 계기진도(MMI) 기준 경보 판정이 적용되었습니다.";
       summaryEl.innerHTML = `<strong>🚨 지진 감지 (규모 ${activeEq.mag})</strong><br>위치: ${activeEq.loc}<br>${eqBasisText}`;
     }
     // 4. 평상시
     else {
       leafletMap.setView([36.2, 127.8], 7);
       summaryEl.className = "map-event-box";
-      summaryEl.innerHTML = `<strong>✓ 태풍·지진 특이사항 없음</strong><br>상단 버튼으로 태풍 예상 진로 또는 지진 거리 판정을 모의 시연할 수 있습니다.`;
+      summaryEl.innerHTML = `<strong>✓ 태풍·지진 특이사항 없음</strong><br>상단 버튼으로 태풍 예상 진로 또는 지진 계기진도(MMI) 판정을 모의 시연할 수 있습니다.`;
     }
 
     // 5. 우측 사업장 목록 갱신
