@@ -541,7 +541,7 @@ function parseSiteWarnings(wrnText, site) {
 }
 
 async function fetchAirQuality(sido, station) {
-  if (!AIR_API_KEY) return { pm10: "-", pm25: "-" };
+  if (!AIR_API_KEY) return { pm10: "-", pm25: "-", o3: "-" };
   const url = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty`
     + `?serviceKey=${encodeURIComponent(AIR_API_KEY)}`
     + `&returnType=json&numOfRows=50&pageNo=1&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
@@ -552,15 +552,16 @@ async function fetchAirQuality(sido, station) {
     const items = data.response?.body?.items || [];
     let target = items.find(i => i.stationName.includes(station) && i.pm10Value !== "-");
     if (!target) target = items.find(i => i.pm10Value && i.pm10Value !== "-");
-    if (!target) return { pm10: "-", pm25: "-" };
+    if (!target) return { pm10: "-", pm25: "-", o3: "-" };
 
     return {
       pm10: isNaN(Number(target.pm10Value)) ? "-" : Number(target.pm10Value),
-      pm25: isNaN(Number(target.pm25Value)) ? "-" : Number(target.pm25Value)
+      pm25: isNaN(Number(target.pm25Value)) ? "-" : Number(target.pm25Value),
+      o3: (target.o3Value === "-" || target.o3Value === undefined || isNaN(Number(target.o3Value))) ? "-" : Number(target.o3Value)
     };
   } catch (e) {
     console.error(`에어코리아 API 오류(${sido}):`, e.message);
-    return { pm10: "-", pm25: "-" };
+    return { pm10: "-", pm25: "-", o3: "-" };
   }
 }
 
@@ -644,12 +645,15 @@ function evaluateRisk(w, air, living, warnings) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `체감온도 ${w.feelsLike}℃(한파) - 동파 및 출입구 결빙 점검`, checklist: CHECKLIST_URLS.COLD };
   }
 
-  // [생활·보건 관제 안내: 미세먼지·식중독·자외선은 최대 '주의'까지만 반영하여 오경보 푸시 방지]
+  // [생활·보건 관제 안내: 미세먼지·오존·자외선은 최대 '주의'까지만 반영하여 오경보 푸시 방지]
   if ((typeof air.pm10 === "number" && air.pm10 >= 151) || (typeof air.pm25 === "number" && air.pm25 >= 76)) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 미세먼지 매우나쁨 - 옥외작업 단축 및 방진마스크 지급", checklist: CHECKLIST_URLS.DUST };
   }
-  if (typeof living.food === "number" && living.food >= 71) {
-    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 식중독(자체 추정치) 경고/위험 - 구내식당 식자재·조리도구 위생 점검", checklist: CHECKLIST_URLS.HYGIENE };
+  if (typeof air.o3 === "number" && air.o3 >= 0.12) {
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `[보건관제] 오존 주의보 수준(${air.o3}ppm) - 시설·미화 옥외작업 단축 및 실내 대피 권고`, checklist: CHECKLIST_URLS.DUST };
+  }
+  if (typeof air.o3 === "number" && air.o3 >= 0.091) {
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `[보건관제] 오존 나쁨(${air.o3}ppm) - 시설·미화 옥외작업자 휴식 권고`, checklist: CHECKLIST_URLS.DUST };
   }
   if (typeof living.uv === "number" && living.uv >= 8) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 자외선 매우높음 - 시설·미화 옥외작업자 차광·휴식 조치", checklist: CHECKLIST_URLS.UV };
@@ -694,7 +698,7 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
 - 위기경보 단계: ${risk.level} (${risk.action})
 - 발효 기상특보: ${wrnStr}
 - 기상 수치: 기온 ${w.temp}℃ (체감 ${w.feelsLike}℃), 습도 ${w.reh}%, 강수량 ${w.rain}mm/h, 풍속 ${w.wind}m/s
-- 대기/보건: 미세먼지(PM10) ${air.pm10}, 초미세먼지(PM2.5) ${air.pm25}, 자외선 ${living.uv}, 식중독지수 ${living.food}
+- 대기/보건: 미세먼지(PM10) ${air.pm10}, 초미세먼지(PM2.5) ${air.pm25}, 오존(O3) ${air.o3}ppm, 자외선 ${living.uv}
 
 [작성 형식 - 아래 두 파트를 반드시 순서대로 포함]
 
@@ -837,7 +841,7 @@ async function sendAlertEmails(newResults, prevResults = [], cooldowns = {}) {
           <table style="width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;">
             <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc; width:110px;"><strong>발효 특보</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">${wrnText}</td></tr>
             <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>기상 현황</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">기온 ${r.weather?.temp}℃ (체감 ${r.weather?.feelsLike}℃) · 강수 ${r.weather?.rain}mm/h · 풍속 ${r.weather?.wind}m/s</td></tr>
-            <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>대기·보건</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">미세먼지 ${r.air?.pm10} · 초미세 ${r.air?.pm25} · 자외선 ${r.living?.uv} · 식중독 ${r.living?.food}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>대기·보건</strong></td><td style="padding:8px; border:1px solid #e2e8f0;">미세먼지 ${r.air?.pm10} · 초미세 ${r.air?.pm25} · 오존 ${r.air?.o3 ?? "-"}ppm · 자외선 ${r.living?.uv}</td></tr>
             <tr><td style="padding:8px; border:1px solid #e2e8f0; background:#f8fafc;"><strong>조치 권고</strong></td><td style="padding:8px; border:1px solid #e2e8f0;"><strong>${r.risk?.action}</strong></td></tr>
           </table>
           <div style="margin-top:18px;">
@@ -1051,7 +1055,7 @@ async function main() {
     const prevLevel = prevSite?.risk?.level || "관심";
     const currLevel = r.risk.level;
     const wrnStr = r.warnings.length > 0 ? r.warnings.join(",") : "없음";
-    const metricsStr = `특보[${wrnStr}] / 기온 ${r.weather.temp}℃(체감 ${r.weather.feelsLike}℃) / 강수 ${r.weather.rain}mm / PM10 ${r.air.pm10} / 자외선 ${r.living.uv} / 식중독(추정) ${r.living.food}`;
+    const metricsStr = `특보[${wrnStr}] / 기온 ${r.weather.temp}℃(체감 ${r.weather.feelsLike}℃) / 강수 ${r.weather.rain}mm / PM10 ${r.air.pm10} / 오존 ${r.air.o3 ?? "-"}ppm / 자외선 ${r.living.uv}`;
 
     if (currLevel !== "관심" && currLevel !== "수집실패" && currLevel !== prevLevel) {
       logs.unshift({
@@ -1168,7 +1172,7 @@ function updateAnnualStats(results, prevResults = []) {
     if (/대설|폭설|눈/.test(text) || (r.weather?.pty === 3)) hazards.add("대설");
     if (/태풍|강풍/.test(text) || (r.weather?.wind >= 10)) hazards.add("강풍·태풍");
     if (/미세먼지/.test(text) || (r.air?.pm10 >= 81) || (r.air?.pm25 >= 36)) hazards.add("미세먼지");
-    if (/식중독/.test(text) || (r.living?.food >= 71)) hazards.add("식중독");
+    if (/오존/.test(text) || (typeof r.air?.o3 === "number" && r.air.o3 >= 0.091)) hazards.add("오존");
     if (hazards.size === 0 && r.risk?.level !== "관심" && r.risk?.level !== "정상") {
       hazards.add("기타기상");
     }
