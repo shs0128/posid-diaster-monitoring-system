@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 07:31 (KST)",
+  "updatedAt": "2026-12-23 08:01 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -7,27 +7,28 @@
       "name": "당산(본사)",
       "dataOk": true,
       "kmaFailStreak": 0,
-      "airFailStreak": 0,
+      "airFailStreak": 1,
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": 4.6,
+        "temp": 4.9,
         "reh": 68,
         "rain": 0,
-        "wind": 0.7,
-        "feelsLike": 5.9,
+        "wind": 0.8,
+        "feelsLike": 6.1,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:31 (KST)"
+        "observedAt": "2026-12-23 08:01 (KST)"
       },
       "air": {
         "pm10": 51,
         "pm25": 38,
         "o3": 0.001,
+        "fallbackStation": null,
         "stationName": "영등포구",
-        "fallbackStation": null
+        "heldFrom": "2026-12-23 07:31 (KST)"
       },
       "living": {
         "uv": 0
@@ -45,13 +46,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 -0℃ ~ 9℃)",
         "series": [
-          {
-            "t": "12/23 07:00",
-            "temp": 2,
-            "feels": 0.1,
-            "rain": 0,
-            "wind": 1.8
-          },
           {
             "t": "12/23 08:00",
             "temp": 2,
@@ -219,17 +213,24 @@
             "feels": -0.1,
             "rain": 0,
             "wind": 2
+          },
+          {
+            "t": "12/24 08:00",
+            "temp": 2,
+            "feels": 0.4,
+            "rain": 0,
+            "wind": 1.6
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612230700",
+        "tm": "202612230800",
         "noSnow": true
       },
       "eqStatus": null
@@ -238,27 +239,28 @@
       "name": "영등포",
       "dataOk": true,
       "kmaFailStreak": 0,
-      "airFailStreak": 0,
+      "airFailStreak": 1,
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": 4.6,
+        "temp": 4.9,
         "reh": 68,
         "rain": 0,
-        "wind": 0.7,
-        "feelsLike": 5.9,
+        "wind": 0.8,
+        "feelsLike": 6.1,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:31 (KST)"
+        "observedAt": "2026-12-23 08:01 (KST)"
       },
       "air": {
         "pm10": 51,
         "pm25": 38,
         "o3": 0.001,
+        "fallbackStation": null,
         "stationName": "영등포구",
-        "fallbackStation": null
+        "heldFrom": "2026-12-23 07:31 (KST)"
       },
       "living": {
         "uv": 0
@@ -276,13 +278,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 -0℃ ~ 9℃)",
         "series": [
-          {
-            "t": "12/23 07:00",
-            "temp": 2,
-            "feels": 0.1,
-            "rain": 0,
-            "wind": 1.8
-          },
           {
             "t": "12/23 08:00",
             "temp": 2,
@@ -450,17 +445,24 @@
             "feels": -0.1,
             "rain": 0,
             "wind": 2
+          },
+          {
+            "t": "12/24 08:00",
+            "temp": 2,
+            "feels": 0.4,
+            "rain": 0,
+            "wind": 1.6
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612230700",
+        "tm": "202612230800",
         "noSnow": true
       },
       "eqStatus": null
@@ -473,16 +475,16 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 4.8,
-        "reh": 53,
+        "temp": 4.7,
+        "reh": 64,
         "rain": 0,
-        "wind": 2.2,
-        "feelsLike": 2.9,
+        "wind": 0.1,
+        "feelsLike": 5.8,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:31 (KST)"
+        "observedAt": "2026-12-23 08:01 (KST)"
       },
       "air": {
         "pm10": 36,
@@ -505,15 +507,8 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -0℃ ~ 9℃)",
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 0℃ ~ 9℃)",
         "series": [
-          {
-            "t": "12/23 07:00",
-            "temp": 2,
-            "feels": -0.1,
-            "rain": 0,
-            "wind": 2
-          },
           {
             "t": "12/23 08:00",
             "temp": 2,
@@ -681,17 +676,24 @@
             "feels": 2.4,
             "rain": 0,
             "wind": 1.8
+          },
+          {
+            "t": "12/24 08:00",
+            "temp": 4,
+            "feels": 2.7,
+            "rain": 0,
+            "wind": 1.6
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612230700",
+        "tm": "202612230800",
         "noSnow": true
       },
       "eqStatus": null
@@ -704,16 +706,16 @@
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": 1.2,
-        "reh": 80,
+        "temp": 0.7,
+        "reh": 83,
         "rain": 0,
-        "wind": 1,
-        "feelsLike": 3,
+        "wind": 0.5,
+        "feelsLike": 2.6,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:31 (KST)"
+        "observedAt": "2026-12-23 08:01 (KST)"
       },
       "air": {
         "pm10": 58,
@@ -738,13 +740,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 -1℃ ~ 9℃)",
         "series": [
-          {
-            "t": "12/23 07:00",
-            "temp": -1,
-            "feels": 1,
-            "rain": 0,
-            "wind": 0.5
-          },
           {
             "t": "12/23 08:00",
             "temp": -1,
@@ -912,17 +907,24 @@
             "feels": -0.6,
             "rain": 0,
             "wind": 1.5
+          },
+          {
+            "t": "12/24 08:00",
+            "temp": 1,
+            "feels": 3.5,
+            "rain": 0,
+            "wind": 0.6
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612230700",
+        "tm": "202612230800",
         "noSnow": true
       },
       "eqStatus": null
@@ -935,16 +937,16 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 0.7,
-        "reh": 89,
+        "temp": 0.5,
+        "reh": 88,
         "rain": 0,
-        "wind": 0.3,
-        "feelsLike": 2.9,
+        "wind": 0.1,
+        "feelsLike": 2.7,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:31 (KST)"
+        "observedAt": "2026-12-23 08:01 (KST)"
       },
       "air": {
         "pm10": 42,
@@ -969,13 +971,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 -2℃ ~ 10℃)",
         "series": [
-          {
-            "t": "12/23 07:00",
-            "temp": 0,
-            "feels": -1.8,
-            "rain": 0,
-            "wind": 1.5
-          },
           {
             "t": "12/23 08:00",
             "temp": 0,
@@ -1143,17 +1138,24 @@
             "feels": -0.8,
             "rain": 0,
             "wind": 1.6
+          },
+          {
+            "t": "12/24 08:00",
+            "temp": 2,
+            "feels": 4.2,
+            "rain": 0,
+            "wind": 1.1
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612230700",
+        "tm": "202612230800",
         "noSnow": true
       },
       "eqStatus": null
@@ -2079,6 +2081,17 @@
         "pm10": 51,
         "pm25": 38,
         "o3": 0.001
+      },
+      {
+        "t": "12/23 08:01",
+        "src": "ncst",
+        "temp": 4.9,
+        "feels": 6.1,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "영등포": [
@@ -3000,6 +3013,17 @@
         "pm10": 51,
         "pm25": 38,
         "o3": 0.001
+      },
+      {
+        "t": "12/23 08:01",
+        "src": "ncst",
+        "temp": 4.9,
+        "feels": 6.1,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "부산지사": [
@@ -3918,6 +3942,17 @@
         "feels": 2.9,
         "rain": 0,
         "wind": 2.2,
+        "pm10": 36,
+        "pm25": 31,
+        "o3": 0.035
+      },
+      {
+        "t": "12/23 08:01",
+        "src": "ncst",
+        "temp": 4.7,
+        "feels": 5.8,
+        "rain": 0,
+        "wind": 0.1,
         "pm10": 36,
         "pm25": 31,
         "o3": 0.035
@@ -4842,6 +4877,17 @@
         "pm10": 58,
         "pm25": 46,
         "o3": 0.003
+      },
+      {
+        "t": "12/23 08:01",
+        "src": "ncst",
+        "temp": 0.7,
+        "feels": 2.6,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 58,
+        "pm25": 46,
+        "o3": 0.003
       }
     ],
     "광주지사": [
@@ -5760,6 +5806,17 @@
         "feels": 2.9,
         "rain": 0,
         "wind": 0.3,
+        "pm10": 42,
+        "pm25": 34,
+        "o3": 0.003
+      },
+      {
+        "t": "12/23 08:01",
+        "src": "ncst",
+        "temp": 0.5,
+        "feels": 2.7,
+        "rain": 0,
+        "wind": 0.1,
         "pm10": 42,
         "pm25": 34,
         "o3": 0.003
