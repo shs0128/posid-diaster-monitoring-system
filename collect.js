@@ -68,18 +68,50 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
+// 공공데이터포털 전면 접속 장애 감지 (사전 점검 결과)
+let DATA_GO_DOWN = false;
+const DATA_GO_HOST = "apis.data.go.kr";
+
+// fetch failed의 실제 원인(타임아웃·연결 거부·DNS 등)을 꺼내 로그에 표시
+function describeFetchError(e) {
+  const c = e?.cause;
+  const code = c?.code || c?.errno || "";
+  return code ? `${e.message} (${code}${c?.message ? `: ${c.message}` : ""})` : e.message;
+}
+
 // 공공데이터포털 일시적 통신 장애(fetch failed) 대비 최대 3회 자동 재시도
 async function fetchWithRetry(url, options = {}, retries = 3, delayMs = 2000) {
+  // 사전 점검에서 공공데이터포털 접속 불가로 판정되면 즉시 실패 처리 (9분씩 낭비하지 않도록)
+  if (DATA_GO_DOWN && String(url).includes(DATA_GO_HOST)) {
+    throw new Error("공공데이터포털 접속 불가(사전 점검) - 호출 생략");
+  }
   for (let i = 0; i < retries; i++) {
     try {
       const res = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
       if (res.ok) return res;
       throw new Error(`HTTP ${res.status}`);
     } catch (e) {
-      if (i === retries - 1) throw e;
+      if (i === retries - 1) throw new Error(describeFetchError(e));
       await new Promise(r => setTimeout(r, delayMs));
     }
   }
+}
+
+// 수집 시작 전 공공데이터포털 접속 사전 점검: 실패 시 대기 후 재점검(최대 3회)
+// 응답 코드와 관계없이 서버가 '응답'만 하면 접속 가능으로 판단
+async function probeDataGo() {
+  const waitMs = Number(process.env.PROBE_WAIT_MS || 60000);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await fetch(`https://${DATA_GO_HOST}/`, { method: "GET", signal: AbortSignal.timeout(10000) });
+      if (attempt > 1) console.log(`[사전 점검] 공공데이터포털 접속 복구 (${attempt}회차)`);
+      return true;
+    } catch (e) {
+      console.error(`[사전 점검] 공공데이터포털 접속 실패 ${attempt}/3: ${describeFetchError(e)}`);
+      if (attempt < 3) await new Promise(r => setTimeout(r, waitMs));
+    }
+  }
+  return false;
 }
 
 function getKstDate(offsetMs = 0) {
@@ -1054,6 +1086,13 @@ async function main() {
   let logs = [];
   if (fs.existsSync("logs.json")) {
     try { logs = JSON.parse(fs.readFileSync("logs.json", "utf8")); } catch {}
+  }
+
+  // 공공데이터포털 사전 점검 (전면 장애 시 직전 값 유지·수집실패 로직으로 빠르게 넘어감)
+  const dataGoOk = await probeDataGo();
+  if (!dataGoOk) {
+    DATA_GO_DOWN = true;
+    console.error("[사전 점검] 공공데이터포털 전면 접속 장애 → 이번 회차는 공공 API 호출을 생략하고 직전 값 유지 로직 적용");
   }
 
   // 기상특보 + 지진정보 + 태풍정보 병렬 조회
