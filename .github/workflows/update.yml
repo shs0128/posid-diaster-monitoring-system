@@ -26,7 +26,7 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install nodemailer web-push
+        run: npm install nodemailer web-push undici@6
 
       - name: 공공 API 데이터 수집 실행
         env:
