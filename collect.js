@@ -298,12 +298,6 @@ function calcFeelsLike(temp, reh, windMs) {
   return temp;
 }
 
-function calcFoodIndex(temp, reh) {
-  if (typeof temp !== "number" || typeof reh !== "number") return "-";
-  const score = Math.round((temp * 2.2) + (reh * 0.35) - 10);
-  return Math.min(100, Math.max(0, score));
-}
-
 async function fetchKmaWeather(nx, ny) {
   if (!KMA_API_KEY) return { temp: "-", reh: "-", rain: 0, wind: 0, feelsLike: "-", sky: 1, pty: 0, dataOk: false };
   const target = getKstDate(-60 * 60 * 1000);
@@ -541,7 +535,7 @@ function parseSiteWarnings(wrnText, site) {
 }
 
 async function fetchAirQuality(sido, station) {
-  if (!AIR_API_KEY) return { pm10: "-", pm25: "-", o3: "-" };
+  if (!AIR_API_KEY) return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
   const url = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty`
     + `?serviceKey=${encodeURIComponent(AIR_API_KEY)}`
     + `&returnType=json&numOfRows=50&pageNo=1&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
@@ -551,22 +545,31 @@ async function fetchAirQuality(sido, station) {
     const data = await res.json();
     const items = data.response?.body?.items || [];
     let target = items.find(i => i.stationName.includes(station) && i.pm10Value !== "-");
-    if (!target) target = items.find(i => i.pm10Value && i.pm10Value !== "-");
-    if (!target) return { pm10: "-", pm25: "-", o3: "-" };
+    let fallbackStation = null;
+    if (!target) {
+      target = items.find(i => i.pm10Value && i.pm10Value !== "-");
+      if (target) {
+        fallbackStation = target.stationName;
+        console.log(`측정소 대체(${sido}): ${station} -> ${fallbackStation}`);
+      }
+    }
+    if (!target) return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
 
     return {
       pm10: isNaN(Number(target.pm10Value)) ? "-" : Number(target.pm10Value),
       pm25: isNaN(Number(target.pm25Value)) ? "-" : Number(target.pm25Value),
-      o3: (target.o3Value === "-" || target.o3Value === undefined || isNaN(Number(target.o3Value))) ? "-" : Number(target.o3Value)
+      o3: (target.o3Value === "-" || target.o3Value === undefined || isNaN(Number(target.o3Value))) ? "-" : Number(target.o3Value),
+      stationName: target.stationName || station,
+      fallbackStation
     };
   } catch (e) {
     console.error(`에어코리아 API 오류(${sido}):`, e.message);
-    return { pm10: "-", pm25: "-", o3: "-" };
+    return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
   }
 }
 
 async function fetchLivingIndex(areaNo) {
-  if (!LIVING_API_KEY) return { uv: "-", food: "-" };
+  if (!LIVING_API_KEY) return { uv: "-" };
   const tryDates = [
     getKstDate(),
     getKstDate(-3 * 60 * 60 * 1000),
@@ -590,7 +593,7 @@ async function fetchLivingIndex(areaNo) {
 
       if (item) {
         const val = [item.h0, item.h3, item.h6].find(v => v !== "" && v !== undefined && v !== null);
-        if (val !== undefined) return { uv: Number(val), food: "-" };
+        if (val !== undefined) return { uv: Number(val) };
       } else {
         console.log(`자외선 응답 없음(${areaNo}, ${timeStr}) [HTTP ${res.status}]:`, JSON.stringify(data).slice(0, 150));
       }
@@ -598,7 +601,7 @@ async function fetchLivingIndex(areaNo) {
       console.error(`자외선 API 오류(${areaNo}, ${timeStr}):`, e.message);
     }
   }
-  return { uv: "-", food: "-" };
+  return { uv: "-" };
 }
 
 // 4단계 공식 재난 위기경보 판정 (생활·보건 지수는 경계/심각·푸시 대상에서 완전 분리)
@@ -756,6 +759,14 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
 // 사업장별 경계·심각 격상 시 자동 메일 발송 (사업장 메일 공란 시 공통참조로 단독 발송)
 const ALERT_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 동일 사업장·동일 등급 이상 재발송 방지 쿨다운 (6시간)
 
+// 수집실패 시 직전 정상 판정 단계를 이어받아 중복 경보/통계 부풀림 방지
+function getEffectivePrevLevel(prevSite) {
+  if (!prevSite) return "관심";
+  if (prevSite.lastValidLevel && prevSite.lastValidLevel !== "수집실패") return prevSite.lastValidLevel;
+  const lvl = prevSite.risk?.level;
+  return (lvl && lvl !== "수집실패") ? lvl : "관심";
+}
+
 function isInCooldown(cooldowns, siteName, currRank, nowMs) {
   const rec = cooldowns?.[siteName];
   if (!rec || !rec.sentAt) return false;
@@ -791,7 +802,8 @@ async function sendAlertEmails(newResults, prevResults = [], cooldowns = {}) {
 
   const prevRankMap = {};
   (prevResults || []).forEach((item) => {
-    prevRankMap[item.name] = levelRank[item.risk?.level] || 1;
+    const effLvl = getEffectivePrevLevel(item);
+    prevRankMap[item.name] = levelRank[effLvl] || 1;
   });
 
   const nowMs = Date.now();
@@ -869,7 +881,7 @@ async function sendAlertEmails(newResults, prevResults = [], cooldowns = {}) {
 
 
 // 경계·심각 격상 시 백그라운드 웹 푸시 일괄 발송 (Cloudflare KV 구독자 대상)
-async function sendWebPushAlerts(newResults, prevResults = [], cooldowns = {}) {
+async function sendWebPushAlerts(newResults, prevResults = [], cooldowns = {}, releasedTargets = []) {
   if (!webpush || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !PUSH_ADMIN_KEY) {
     console.log("웹 푸시 설정 미등록(web-push/VAPID/PUSH_ADMIN_KEY) - 푸시 발송 생략");
     return;
@@ -878,7 +890,8 @@ async function sendWebPushAlerts(newResults, prevResults = [], cooldowns = {}) {
   const levelRank = { 정상: 1, 관심: 1, 주의: 2, 경계: 3, 심각: 4 };
   const prevRankMap = {};
   (prevResults || []).forEach((item) => {
-    prevRankMap[item.name] = levelRank[item.risk?.level] || 1;
+    const effLvl = getEffectivePrevLevel(item);
+    prevRankMap[item.name] = levelRank[effLvl] || 1;
   });
 
   const nowMs = Date.now();
@@ -891,14 +904,6 @@ async function sendWebPushAlerts(newResults, prevResults = [], cooldowns = {}) {
       return false;
     }
     return true;
-  });
-
-  // 경계·심각(3~4)에서 관심·주의(1~2)로 정상 해제된 사업장 (수집실패 제외)
-  const releasedTargets = newResults.filter((r) => {
-    if (r.risk?.level === "수집실패" || r.dataOk === false) return false;
-    const currRank = levelRank[r.risk?.level] || 1;
-    const prevRank = prevRankMap[r.name] || 1;
-    return prevRank >= 3 && currRank <= 2;
   });
 
   if (targets.length === 0 && releasedTargets.length === 0) return;
@@ -941,11 +946,12 @@ async function sendWebPushAlerts(newResults, prevResults = [], cooldowns = {}) {
       console.log(`[${r.name}] 웹 푸시 발송 완료 (대상 ${subs.length}대)`);
     }
 
-    // 경보 해제 푸시 발송
-    for (const r of releasedTargets) {
+    // 경보 해제 푸시 발송 ('관심' 2회 연속 유지 시에만 상황 종료 통보)
+    for (const item of releasedTargets) {
+      const r = item.site;
       const payload = JSON.stringify({
         title: `[PoSID 재난경보 해제] ${r.name} 상황 종료`,
-        body: `현재 '${r.risk.level}' 단계로 완화되었습니다. (${r.risk.action})`,
+        body: `2회 연속 '관심' 단계가 유지되어 직전 '${item.prevHighLevel}' 경보가 해제되었습니다. 정상 관제 중입니다.`,
         url: "https://shs0128.github.io/posid-diaster-monitoring-system/"
       });
 
@@ -1001,7 +1007,6 @@ async function main() {
       fetchKmaForecast(site.nx, site.ny)
     ]);
 
-    living.food = calcFoodIndex(w.temp, w.reh);
     const warnings = parseSiteWarnings(wrnText, site);
     let risk = evaluateRisk(w, air, living, warnings);
 
@@ -1037,33 +1042,55 @@ async function main() {
     }
 
     const prevSite = (prevData.results || []).find(p => p.name === site.name);
+    const prevValidLevel = getEffectivePrevLevel(prevSite);
+    const prevValidScenario = prevSite?.scenario?.content ? prevSite.scenario : (prevSite?.lastValidScenario || null);
     let scenario = null;
 
     if (risk.level === "경계" || risk.level === "심각") {
-      if (prevSite?.risk?.level === risk.level && prevSite?.scenario?.content) {
-        scenario = prevSite.scenario;
+      if (prevValidLevel === risk.level && prevValidScenario?.content) {
+        scenario = prevValidScenario;
       } else {
         scenario = await generateAiScenario(site.name, risk, w, air, living, warnings, updatedAt);
       }
     }
 
-    results.push({ name: site.name, dataOk: w.dataOk !== false, weather: w, air, living, warnings, risk, scenario, forecast, eqStatus });
+    // 수집실패 시 직전 정상 판정 단계와 시나리오를 유지해 복구 시 중복 판정·통계 부풀림 방지
+    const lastValidLevel = (risk.level === "수집실패") ? prevValidLevel : risk.level;
+    const lastValidScenario = (risk.level === "수집실패") ? prevValidScenario : scenario;
+
+    results.push({
+      name: site.name,
+      dataOk: w.dataOk !== false,
+      lastValidLevel,
+      lastValidScenario,
+      weather: w,
+      air,
+      living,
+      warnings,
+      risk,
+      scenario,
+      forecast,
+      eqStatus
+    });
   }
 
   results.forEach(r => {
     const prevSite = (prevData.results || []).find(p => p.name === r.name);
-    const prevLevel = prevSite?.risk?.level || "관심";
+    const prevLevel = getEffectivePrevLevel(prevSite);
     const currLevel = r.risk.level;
     const wrnStr = r.warnings.length > 0 ? r.warnings.join(",") : "없음";
     const metricsStr = `특보[${wrnStr}] / 기온 ${r.weather.temp}℃(체감 ${r.weather.feelsLike}℃) / 강수 ${r.weather.rain}mm / PM10 ${r.air.pm10} / 오존 ${r.air.o3 ?? "-"}ppm / 자외선 ${r.living.uv}`;
 
     if (currLevel !== "관심" && currLevel !== "수집실패" && currLevel !== prevLevel) {
+      const isMitigated = (prevLevel === "경계" || prevLevel === "심각") && currLevel === "주의";
       logs.unshift({
         time: updatedAt,
         site: r.name,
         level: currLevel,
         metrics: metricsStr,
-        action: r.risk.action
+        action: isMitigated
+          ? `[단계 완화] ${prevLevel} 해제 · 주의 단계로 완화 (${r.risk.action})`
+          : r.risk.action
       });
     } else if (currLevel === "관심" && ["주의", "경계", "심각"].includes(prevLevel)) {
       logs.unshift({
@@ -1078,18 +1105,42 @@ async function main() {
 
   if (logs.length > 500) logs.length = 500;
 
-  // 6시간 쿨다운 적용 후 경계·심각 격상 시 메일/웹푸시 및 해제 푸시 발송
+  // 6시간 쿨다운 + '관심' 2회 연속(1시간) 유지 시에만 경보 해제 푸시 발송 및 쿨다운 삭제
   const alertCooldowns = (prevData && prevData.alertCooldowns && typeof prevData.alertCooldowns === "object")
     ? { ...prevData.alertCooldowns }
     : {};
+  const alertReleaseTrack = (prevData && prevData.alertReleaseTrack && typeof prevData.alertReleaseTrack === "object")
+    ? JSON.parse(JSON.stringify(prevData.alertReleaseTrack))
+    : {};
+
+  const releasedTargets = [];
+  results.forEach(r => {
+    if (r.risk.level === "수집실패" || r.dataOk === false) return;
+    const currRank = levelPriority[r.risk.level] || 1;
+    if (currRank >= 3) {
+      alertReleaseTrack[r.name] = { highLevel: r.risk.level, normalStreak: 0 };
+    } else if (alertReleaseTrack[r.name]) {
+      if (r.risk.level === "관심") {
+        alertReleaseTrack[r.name].normalStreak = (alertReleaseTrack[r.name].normalStreak || 0) + 1;
+        if (alertReleaseTrack[r.name].normalStreak >= 2) {
+          releasedTargets.push({ site: r, prevHighLevel: alertReleaseTrack[r.name].highLevel });
+          delete alertReleaseTrack[r.name];
+          delete alertCooldowns[r.name]; // 정상 해제 시 쿨다운도 함께 초기화
+        }
+      } else {
+        // '주의' 단계는 상황 종료가 아니므로 연속 카운트 초기화
+        alertReleaseTrack[r.name].normalStreak = 0;
+      }
+    }
+  });
 
   await sendAlertEmails(results, prevData.results || [], alertCooldowns);
-  await sendWebPushAlerts(results, prevData.results || [], alertCooldowns);
+  await sendWebPushAlerts(results, prevData.results || [], alertCooldowns, releasedTargets);
 
   // 발송된 사업장 쿨다운 기록 갱신 (6시간 경과 항목 자동 정리)
   const nowMs = Date.now();
   const prevRankMap = {};
-  (prevData.results || []).forEach(p => { prevRankMap[p.name] = levelPriority[p.risk?.level] || 1; });
+  (prevData.results || []).forEach(p => { prevRankMap[p.name] = levelPriority[getEffectivePrevLevel(p)] || 1; });
   results.forEach(r => {
     const currRank = levelPriority[r.risk?.level] || 1;
     const prevRank = prevRankMap[r.name] || 1;
@@ -1101,7 +1152,7 @@ async function main() {
     if (nowMs - (alertCooldowns[k]?.sentAt || 0) >= ALERT_COOLDOWN_MS) delete alertCooldowns[k];
   });
 
-  // 최근 48시간(30분 주기 최대 96개) 사업장별 기상·대기질 추이 누적
+  // 최근 48시간(30분 주기 최대 96개) 사업장별 기상·대기질 추이 누적 (오존 포함)
   const history = (prevData && prevData.history && typeof prevData.history === "object") ? prevData.history : {};
   const timeShort = `${String(kst.getUTCMonth() + 1).padStart(2, "0")}/${String(kst.getUTCDate()).padStart(2, "0")} ${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")}`;
 
@@ -1116,7 +1167,8 @@ async function main() {
         rain: typeof r.weather.rain === "number" ? r.weather.rain : 0,
         wind: typeof r.weather.wind === "number" ? r.weather.wind : 0,
         pm10: typeof r.air.pm10 === "number" ? r.air.pm10 : null,
-        pm25: typeof r.air.pm25 === "number" ? r.air.pm25 : null
+        pm25: typeof r.air.pm25 === "number" ? r.air.pm25 : null,
+        o3: typeof r.air.o3 === "number" ? r.air.o3 : null
       });
       if (history[r.name].length > 96) {
         history[r.name] = history[r.name].slice(-96);
@@ -1124,14 +1176,28 @@ async function main() {
     }
   });
 
-  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history, alertCooldowns }, null, 2), "utf8");
-  updateAnnualStats(results, prevData.results || []);
+  // 실제 경과 시간(시간 단위) 계산 (GitHub Actions 지연·건너뜀 보정)
+  const elapsedHours = calcElapsedHours(prevData.updatedAt, nowMs);
+
+  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history, alertCooldowns, alertReleaseTrack }, null, 2), "utf8");
+  updateAnnualStats(results, prevData.results || [], elapsedHours);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
-  console.log(`수집 완료: ${updatedAt}`);
+  console.log(`수집 완료: ${updatedAt} (경과 ${elapsedHours}h)`);
+}
+
+function calcElapsedHours(prevUpdatedAtStr, nowMs) {
+  if (!prevUpdatedAtStr) return 0.5;
+  const m = String(prevUpdatedAtStr).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+  if (!m) return 0.5;
+  const prevMs = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`).getTime();
+  if (isNaN(prevMs)) return 0.5;
+  const diffH = (nowMs - prevMs) / (60 * 60 * 1000);
+  if (diffH <= 0 || diffH > 3) return 0.5;
+  return Number(diffH.toFixed(2));
 }
 
 // 연도별 연간 통계 파일(annual_YYYY.json) 자동 누적 함수
-function updateAnnualStats(results, prevResults = []) {
+function updateAnnualStats(results, prevResults = [], elapsedHours = 0.5) {
   const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
   const year = kstNow.getUTCFullYear();
   const month = String(kstNow.getUTCMonth() + 1).padStart(2, "0");
@@ -1193,7 +1259,8 @@ function updateAnnualStats(results, prevResults = []) {
           maxRain: { val: 0, at: "" },
           maxWind: { val: 0, at: "" },
           maxPm10: { val: 0, at: "" },
-          maxPm25: { val: 0, at: "" }
+          maxPm25: { val: 0, at: "" },
+          maxO3: { val: 0, at: "" }
         }
       };
     }
@@ -1202,15 +1269,15 @@ function updateAnnualStats(results, prevResults = []) {
     if (!s.durationHours) s.durationHours = { "주의": 0, "경계": 0, "심각": 0 };
     const lvl = r.risk?.level;
     const prevSite = (prevResults || []).find(p => p.name === name);
-    const prevLvl = prevSite?.risk?.level || "관심";
+    const prevLvl = getEffectivePrevLevel(prevSite);
 
-    // 1) 주의·경계·심각 누적: 단계 신규 전환 시점 기준 발령 건수 + 30분(0.5h) 단위 지속시간 + 발생 일수
+    // 1) 주의·경계·심각 누적: 단계 신규 전환 시점 기준 발령 건수 + 실제 경과시간(elapsedHours) 누적 + 발생 일수
     if (lvl === "주의" || lvl === "경계" || lvl === "심각") {
       if (lvl !== prevLvl) {
         s.levelCounts[lvl] = (s.levelCounts[lvl] || 0) + 1;
         annual.monthlyAlerts[month][lvl] = (annual.monthlyAlerts[month][lvl] || 0) + 1;
       }
-      s.durationHours[lvl] = Number(((s.durationHours[lvl] || 0) + 0.5).toFixed(1));
+      s.durationHours[lvl] = Number(((s.durationHours[lvl] || 0) + elapsedHours).toFixed(2));
 
       if (!s.alertDays[lvl].includes(mmdd)) {
         s.alertDays[lvl].push(mmdd);
@@ -1243,6 +1310,10 @@ function updateAnnualStats(results, prevResults = []) {
     }
     if (typeof a.pm25 === "number" && a.pm25 > s.extremes.maxPm25.val) {
       s.extremes.maxPm25 = { val: a.pm25, at: timeLabel };
+    }
+    if (!s.extremes.maxO3) s.extremes.maxO3 = { val: 0, at: "" };
+    if (typeof a.o3 === "number" && a.o3 > s.extremes.maxO3.val) {
+      s.extremes.maxO3 = { val: a.o3, at: timeLabel };
     }
   });
 
