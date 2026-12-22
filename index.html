@@ -1650,12 +1650,34 @@
   };
 
   let logoFallbackStep = 0;
+  let logoBlobLoaded = false;
   function loadGitHubLogo(imgEl) {
+    if (logoBlobLoaded) return;
     logoFallbackStep++;
+    const variants = ["기관 로고.jpg".normalize("NFC"), "기관 로고.jpg".normalize("NFD")];
     if (logoFallbackStep === 1) {
-      imgEl.src = `${PAGES_BASE}/${encodeURIComponent("기관 로고.jpg")}`;
+      imgEl.src = `${PAGES_BASE}/${encodeURIComponent(variants[0])}`;
     } else if (logoFallbackStep === 2) {
-      imgEl.src = `${RAW_BASE}/${encodeURIComponent("기관 로고.jpg")}`;
+      imgEl.src = `${PAGES_BASE}/${encodeURIComponent(variants[1])}`;
+    } else if (logoFallbackStep === 3) {
+      imgEl.src = `${RAW_BASE}/${encodeURIComponent(variants[0])}`;
+    } else if (logoFallbackStep === 4) {
+      // GitHub Contents API로 로고 blob/download_url 조회 후 재시도 (차단·인코딩 우회)
+      fetch(`${API_BASE}/${encodeURIComponent("기관 로고.jpg")}?t=${Date.now()}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(meta => {
+          if (meta && meta.content) {
+            logoBlobLoaded = true;
+            imgEl.src = `data:image/jpeg;base64,${meta.content.replace(/\n/g, "")}`;
+          } else {
+            const badge = document.getElementById("logoBadge");
+            if (badge) badge.style.display = "none";
+          }
+        })
+        .catch(() => {
+          const badge = document.getElementById("logoBadge");
+          if (badge) badge.style.display = "none";
+        });
     } else {
       const badge = document.getElementById("logoBadge");
       if (badge) badge.style.display = "none";
@@ -2780,9 +2802,9 @@
     // 최후 안전장치: GitHub Contents API로 폴더 내 실제 파일명(대소문자·확장자·NFD 포함) 자동 매칭
     if (!posterListCache) {
       posterListCache = [];
-      for (const dirPath of ["posters/posters", "posters"]) {
+      for (const dirPath of ["posters/posters", "posters", ""]) {
         try {
-          const dirRes = await fetch(`${API_BASE}/${dirPath}?t=${Date.now()}`);
+          const dirRes = await fetch(`${API_BASE}${dirPath ? "/" + dirPath : ""}?t=${Date.now()}`);
           if (dirRes.ok) {
             const list = await dirRes.json();
             if (Array.isArray(list)) posterListCache.push(...list);
@@ -2799,13 +2821,58 @@
       return norm === targetFull || norm.replace(/\.[^.]+$/, "") === targetBase;
     });
 
-    if (fileItem && fileItem.download_url) {
-      const res = await fetch(fileItem.download_url);
-      if (res.ok) {
-        const blob = await res.blob();
-        const objUrl = URL.createObjectURL(blob);
-        posterCache[fileName] = objUrl;
-        return objUrl;
+    if (fileItem) {
+      // 1순위: GitHub Pages 정확한 경로 (사내 방화벽 통과 + 호출 한도 없음)
+      if (fileItem.path) {
+        const encodedPath = fileItem.path.split("/").map(encodeURIComponent).join("/");
+        const pageUrls = [
+          ...(location.protocol.startsWith("http") ? [`./${encodedPath}`] : []),
+          `${PAGES_BASE}/${encodedPath}`
+        ];
+        for (const pUrl of pageUrls) {
+          try {
+            const res = await fetch(pUrl);
+            if (!res.ok) continue;
+            const ct = (res.headers.get("content-type") || "").toLowerCase();
+            if (ct.includes("text/html")) continue;
+            const blob = await res.blob();
+            if (blob && blob.size > 0) {
+              const objUrl = URL.createObjectURL(blob);
+              posterCache[fileName] = objUrl;
+              return objUrl;
+            }
+          } catch {}
+        }
+      }
+
+      // 2순위: GitHub Git Blob API (raw.githubusercontent.com 차단 환경 우회)
+      if (fileItem.git_url) {
+        try {
+          const blobRes = await fetch(fileItem.git_url);
+          if (blobRes.ok) {
+            const blobData = await blobRes.json();
+            if (blobData && blobData.content) {
+              const ext = (fileItem.name.split(".").pop() || "jpeg").toLowerCase();
+              const mime = ext === "png" ? "image/png" : (ext === "webp" ? "image/webp" : "image/jpeg");
+              const dataUrl = `data:${mime};base64,${blobData.content.replace(/\n/g, "")}`;
+              posterCache[fileName] = dataUrl;
+              return dataUrl;
+            }
+          }
+        } catch {}
+      }
+
+      // 3순위: raw download_url
+      if (fileItem.download_url) {
+        try {
+          const res = await fetch(fileItem.download_url);
+          if (res.ok) {
+            const blob = await res.blob();
+            const objUrl = URL.createObjectURL(blob);
+            posterCache[fileName] = objUrl;
+            return objUrl;
+          }
+        } catch {}
       }
     }
 
