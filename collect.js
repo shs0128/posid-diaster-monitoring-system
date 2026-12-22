@@ -1069,15 +1069,20 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
   const wrnStr = warnings.length > 0 ? warnings.join(", ") : "발효 특보 없음";
   const prompt = `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 훈련 총괄 전문가입니다.
 현재 아래 사업장에 재난 위기경보 [${risk.level}] 단계가 발령되었습니다.
-실제 관제 데이터를 바탕으로, 현장에서 직원들이 대본을 읽으며 즉시 실시할 수 있는 [기본 개요 + 실전 도상훈련 진행 대본]을 한국어로 작성해 주세요.
+아래 실제 관제 데이터와 사업장 정보를 바탕으로, 현장에서 직원들이 대본을 읽으며 즉시 실시할 수 있는 [기본 개요 + 실전 도상훈련 진행 대본]을 한국어로 작성해 주세요.
 
 [현재 관제 현황]
 - 사업장: 우체국금융개발원 ${siteName}
-- 사업장 시설·대피 현황: ${SITE_PROFILES[siteName] || "일반 업무시설"}
+- 사업장 시설·대피 정보: ${SITE_PROFILES[siteName] || "일반 업무시설"}
 - 위기경보 단계: ${risk.level} (${risk.action})
 - 발효 기상특보: ${wrnStr}
-- 기상 수치: 기온 ${w.temp}℃ (체감 ${w.feelsLike}℃), 습도 ${w.reh}%, 강수량 ${w.rain}mm/h, 풍속 ${w.wind}m/s
-- 대기/보건: 미세먼지(PM10) ${air.pm10}, 초미세먼지(PM2.5) ${air.pm25}, 오존(O3) ${air.o3}ppm, 자외선 ${living.uv}
+- 기상 수치: 기온 ${w.temp}℃ (체감 ${w.feelsLike}℃), 습도 ${w.reh}%, 강수량 ${w.rain}mm/h, 풍속 ${w.wind}m/s / 대기·보건: PM10 ${air.pm10}, PM2.5 ${air.pm25}, 오존 ${air.o3}ppm, 자외선 ${living.uv}
+
+[작성 원칙 - 반드시 지킬 것]
+1. 사업장 특성(시설 유형, 중점 관리사항)을 상황 부여·돌발 변수·대피 판단에 직접 반영할 것. 다른 사업장에도 그대로 쓸 수 있는 일반론은 피할 것.
+2. 위에 주어지지 않은 정보(층수, 설비 위치·명칭, 사람 이름, 전화번호, 인원수)는 절대 지어내지 말 것. 필요하면 [해당 층], [담당자명], [연락처]처럼 대괄호 빈칸으로 남길 것. 대피장소·방재실 연락처는 위에 주어진 것만 사용할 것.
+3. 위기경보 단계(${risk.level})에 맞는 수위로 작성할 것. 경계는 사전 예방·대비 중심, 심각은 작업 중지·대피·비상근무 중심.
+4. 분량은 전체 약 3,000자 이내로 간결하게 쓰되, 아래 PART 1과 PART 2의 4단계를 빠짐없이 끝까지 작성할 것.
 
 [작성 형식 - 아래 두 파트를 반드시 순서대로 포함]
 
@@ -1087,45 +1092,57 @@ async function generateAiScenario(siteName, risk, w, air, living, warnings, upda
 3. 역할별 임무 카드: 통제관(안전보건담당자) / 시설·방재실(협력업체) / 부서별 대피유도요원 / 전 직원
 
 ■ PART 2. 실전 도상훈련 진행 시나리오 (단계별 상황 부여 및 대응 대본)
-※ 실제 훈련처럼 통제관의 [상황 메시지 부여]와 각 담당자의 [실제 보고·지시·조치 대사] 형식으로 작성할 것.
-※ 모든 대사는 반드시 큰따옴표(" ")를 사용해 실제 말하듯이 자연스러운 구어체 대본으로 작성할 것.
-- [1단계: 상황 접수 및 전파 (T+0분)]
-  · 통제관(상황 부여): 관제 시스템 경보 발령 및 초기 현장 상황 메시지 낭독
-  · 시설·방재실 → 안전보건담당자 보고 대사
-  · 안전보건담당자 전파 및 초동 지시 대사
-- [2단계: 초동대응 및 현장 통제 (T+10분)]
-  · 시설·방재실(협력업체) 현장 방호조치 수행 및 보고 대사
-  · 부서별 대피유도요원 직원 안내 및 점검 대사
-- [3단계: 돌발 복합위기 발생 및 비상대응 (T+20분)]
-  · 통제관(돌발 메시지 부여): 재난 유형에 맞는 현실적인 돌발 변수 1건 부여 (예: 지하 전기실 누수·정전, 옥외작업자 온열질환 쓰러짐, 배관 동파 등)
-  · 현장 담당자 긴급 상황 보고 및 119 신고·응급대응 대사
-  · 안전보건담당자 비상대피 또는 작업중지 명령 및 경영진 보고 대사
-- [4단계: 상황 수습 및 강평 (T+30분)]
-  · 피해 현황 및 인원 점검 결과 보고 대사
-  · 통제관 훈련 종료 선언 및 도상훈련 핵심 토의 과제 3가지 제시
+※ 통제관의 [상황 메시지 부여]와 각 담당자의 [보고·지시·조치 대사] 형식으로, 대사는 큰따옴표(" ")를 쓴 자연스러운 구어체로 작성할 것.
+- [1단계: 상황 접수 및 전파 (T+0분)] 통제관 상황 부여 / 시설·방재실 보고 / 안전보건담당자 전파·초동 지시
+- [2단계: 초동대응 및 현장 통제 (T+10분)] 시설·방재실 방호조치 보고 / 대피유도요원 직원 안내·점검
+- [3단계: 돌발 복합위기 발생 및 비상대응 (T+20분)] 재난 유형과 사업장 특성에 맞는 현실적인 돌발 변수 1건 부여 / 긴급 보고 및 119 신고·응급대응 / 비상대피 또는 작업중지 명령 및 경영진 보고
+- [4단계: 상황 수습 및 강평 (T+30분)] 피해 현황·인원 점검 결과 보고 / 통제관 훈련 종료 선언 및 핵심 토의 과제 3가지
 
-※ 불필요한 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성해 주세요.`;
+※ 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성할 것.
+※ 마지막 줄에 반드시 "— 훈련 종료 —"를 적을 것.`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
+  // 응답이 여러 조각으로 나뉘거나(사고 과정 조각 포함) 길이 제한으로 끊기는 경우를 모두 처리
+  const extract = (data) => {
+    const cand = data?.candidates?.[0];
+    const parts = cand?.content?.parts || [];
+    return {
+      text: parts.filter(p => p && typeof p.text === "string" && !p.thought).map(p => p.text).join(""),
+      finish: cand?.finishReason || ""
+    };
+  };
+
   try {
-    const res = await fetchWithRetry(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 3000 }
-      })
-    });
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (text) {
-      console.log(`AI 도상훈련 시나리오 생성 완료: ${siteName} (${risk.level})`);
-      return { generatedAt: updatedAt, level: risk.level, content: text.trim() };
-    } else {
-      console.error(`AI 시나리오 응답 오류(${siteName}):`, JSON.stringify(data).slice(0, 200));
-      return null;
+    let contents = [{ role: "user", parts: [{ text: prompt }] }];
+    let full = "";
+    let lastFinish = "";
+    for (let round = 0; round < 3; round++) {
+      const res = await fetchWithRetry(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents, generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } })
+      });
+      const data = await res.json();
+      const { text, finish } = extract(data);
+      lastFinish = finish;
+      if (!text) {
+        if (!full) console.error(`AI 시나리오 응답 오류(${siteName}):`, JSON.stringify(data).slice(0, 200));
+        break;
+      }
+      full += text;
+      const looksDone = /훈련 종료\s*—?\s*$/.test(full.trim());
+      if (finish !== "MAX_TOKENS" && (looksDone || round > 0 || full.length > 1500)) break;
+      console.log(`AI 시나리오 이어쓰기(${siteName}) · 종료사유 ${finish || "없음"} · 현재 ${full.length}자`);
+      contents = contents.concat([
+        { role: "model", parts: [{ text }] },
+        { role: "user", parts: [{ text: "끊긴 부분 바로 다음 글자부터 이어서 끝까지 작성하세요. 앞 내용을 반복하지 마세요." }] }
+      ]);
     }
+    if (!full) return null;
+    const complete = /훈련 종료/.test(full.slice(-200));
+    console.log(`AI 도상훈련 시나리오 생성 완료: ${siteName} (${risk.level}) · ${full.length}자${complete ? "" : ` · ⚠ 끝부분 잘림 의심(종료사유 ${lastFinish})`}`);
+    return { generatedAt: updatedAt, level: risk.level, content: full.trim(), complete };
   } catch (e) {
     console.error(`AI 시나리오 API 오류(${siteName}):`, e.message);
     return null;
