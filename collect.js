@@ -86,7 +86,83 @@ function getKstDate(offsetMs = 0) {
   return new Date(Date.now() + 9 * 60 * 60 * 1000 + offsetMs);
 }
 
-// 1) 기상청 지진정보 조회 (최근 24시간 국내 규모 2.5 이상)
+const EQ_EXPIRE_HOURS = 6; // 지진 경보 유효시간 (6시간)
+
+const ROMAN_TO_MMI = {
+  "Ⅰ": 1, "Ⅱ": 2, "Ⅲ": 3, "Ⅳ": 4, "Ⅴ": 5, "Ⅵ": 6, "Ⅶ": 7, "Ⅷ": 8, "Ⅸ": 9, "Ⅹ": 10,
+  "I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10
+};
+const MMI_TO_ROMAN = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"];
+
+// 기상청 계기진도 문자열(inT)에서 해당 시·도 진도 추출 (예: "최대진도 Ⅳ(경북), Ⅲ(대구,부산)")
+function parseSiteMmi(inT, sido) {
+  if (!inT || !sido) return null;
+  const regex = /([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+|X|IX|VIII|VII|VI|IV|V|III|II|I|\d+)\s*\(([^)]+)\)/g;
+  let match;
+  let maxMmi = null;
+  while ((match = regex.exec(inT)) !== null) {
+    const rawNum = match[1].trim();
+    const regions = match[2];
+    if (regions.includes(sido)) {
+      const val = ROMAN_TO_MMI[rawNum] || parseInt(rawNum, 10);
+      if (!isNaN(val) && (maxMmi === null || val > maxMmi)) {
+        maxMmi = val;
+      }
+    }
+  }
+  return maxMmi;
+}
+
+// 사업장별 지진 위기경보 판정 (1순위: 기상청 계기진도 / 2순위: 진도 누락 시 규모·거리 보수적 보조판정)
+function evaluateEqRiskForSite(earthquake, site, distKm) {
+  const mmi = parseSiteMmi(earthquake.inT, site.sido);
+
+  if (mmi !== null) {
+    const roman = MMI_TO_ROMAN[mmi] || String(mmi);
+    if (mmi >= 5) {
+      return {
+        mmi, mmiLabel: `진도 ${roman}`, level: "심각", color: "#ef4444", badge: "bg-red",
+        action: `지진 심각(계기진도 ${roman} · 규모 ${earthquake.mag} · ${distKm}km) - 즉시 대피 및 승강기·가스·전기 차단`
+      };
+    }
+    if (mmi === 4) {
+      return {
+        mmi, mmiLabel: `진도 ${roman}`, level: "경계", color: "#f97316", badge: "bg-orange",
+        action: `지진 경계(계기진도 ${roman} · 규모 ${earthquake.mag} · ${distKm}km) - 시설물·균열·승강기 긴급점검`
+      };
+    }
+    if (mmi === 3) {
+      return {
+        mmi, mmiLabel: `진도 ${roman}`, level: "주의", color: "#eab308", badge: "bg-yellow",
+        action: `지진 주의(계기진도 ${roman} · 규모 ${earthquake.mag} · ${distKm}km) - 실내 흔들림 감지 및 여진 대비`
+      };
+    }
+    return { mmi, mmiLabel: `진도 ${roman}`, level: "관심", color: "#3b82f6", badge: "bg-blue", action: null };
+  }
+
+  // 계기진도(inT) 미제공 속보일 때만 규모·거리 보수적 보조 판정
+  if (earthquake.mag >= 5.0 && distKm <= 100) {
+    return {
+      mmi: null, mmiLabel: "진도 미제공", level: "심각", color: "#ef4444", badge: "bg-red",
+      action: `지진 심각(규모 ${earthquake.mag} · ${distKm}km) - 즉시 대피 및 승강기·가스·전기 차단`
+    };
+  }
+  if (earthquake.mag >= 4.5 && distKm <= 80) {
+    return {
+      mmi: null, mmiLabel: "진도 미제공", level: "경계", color: "#f97316", badge: "bg-orange",
+      action: `지진 경계(규모 ${earthquake.mag} · ${distKm}km) - 시설물·균열·승강기 긴급점검`
+    };
+  }
+  if (earthquake.mag >= 3.5 && distKm <= 60) {
+    return {
+      mmi: null, mmiLabel: "진도 미제공", level: "주의", color: "#eab308", badge: "bg-yellow",
+      action: `지진 주의(규모 ${earthquake.mag} · ${distKm}km) - 흔들림 감지 주의 및 여진 대비`
+    };
+  }
+  return { mmi: null, mmiLabel: "영향 없음", level: "관심", color: "#3b82f6", badge: "bg-blue", action: null };
+}
+
+// 1) 기상청 지진정보 조회 (최근 6시간 이내 국내 규모 2.5 이상)
 async function fetchLatestEarthquake() {
   if (!KMA_API_KEY) return null;
   try {
@@ -104,24 +180,30 @@ async function fetchLatestEarthquake() {
     const items = json?.response?.body?.items?.item || [];
     const list = Array.isArray(items) ? items : [items];
 
-    // 국내 영향권(위도 32~40, 경도 123~132) & 규모 2.5 이상 최신 1건 추출
+    // 국내 영향권(위도 32~40, 경도 123~132) & 규모 2.5 이상 & 6시간 이내 최신 1건 추출
     const domestic = list.find(it => {
       const lat = Number(it.lat), lon = Number(it.lon), mag = Number(it.mt);
-      return lat >= 32 && lat <= 40 && lon >= 123 && lon <= 132 && mag >= 2.5;
+      if (!(lat >= 32 && lat <= 40 && lon >= 123 && lon <= 132 && mag >= 2.5)) return false;
+      const tm = String(it.tmEqk || "");
+      if (tm.length < 12) return false;
+      const eqDate = new Date(`${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)}T${tm.slice(8, 10)}:${tm.slice(10, 12)}:00+09:00`);
+      const elapsedMs = Date.now() - eqDate.getTime();
+      return elapsedMs >= 0 && elapsedMs <= EQ_EXPIRE_HOURS * 60 * 60 * 1000;
     });
     if (!domestic) return null;
 
     const tm = String(domestic.tmEqk || "");
-    const formattedTime = tm.length >= 12
-      ? `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)} ${tm.slice(8, 10)}:${tm.slice(10, 12)}`
-      : tm;
+    const formattedTime = `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)} ${tm.slice(8, 10)}:${tm.slice(10, 12)}`;
+    const isoTime = `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)}T${tm.slice(8, 10)}:${tm.slice(10, 12)}:00+09:00`;
 
     return {
       mag: Number(domestic.mt),
       loc: domestic.loc || "국내 지진 발생",
       lat: Number(domestic.lat),
       lon: Number(domestic.lon),
-      time: formattedTime
+      inT: domestic.inT || "",
+      time: formattedTime,
+      isoTime
     };
   } catch (e) {
     console.log("지진정보 조회 생략:", e.message);
@@ -852,39 +934,33 @@ async function main() {
     const warnings = parseSiteWarnings(wrnText, site);
     let risk = evaluateRisk(w, air, living, warnings);
 
-    // 지진 진앙지 거리 계산 및 위기경보 자동 상향 반영
+    // 지진 계기진도(MMI) 기반 위기경보 일원화 판정 (카드·배너·이메일·웹푸시·지도 공통 적용)
+    let eqStatus = null;
     if (earthquake && SITE_LATLNG[site.name]) {
       const [sLat, sLon] = SITE_LATLNG[site.name];
       const distKm = haversineKm(earthquake.lat, earthquake.lon, sLat, sLon);
-      let eqRisk = null;
+      const judged = evaluateEqRiskForSite(earthquake, site, distKm);
 
-      if (earthquake.mag >= 5.0 && distKm <= 100) {
-        eqRisk = {
-          level: "심각",
-          color: "#ef4444",
-          badge: "bg-red",
-          action: `지진 심각(규모 ${earthquake.mag}, 거리 ${distKm}km) - 즉시 대피 및 승강기·가스·전기 차단`
-        };
-      } else if ((earthquake.mag >= 4.0 && distKm <= 100) || (earthquake.mag >= 3.0 && distKm <= 50)) {
-        eqRisk = {
-          level: "경계",
-          color: "#f97316",
-          badge: "bg-orange",
-          action: `지진 경계(규모 ${earthquake.mag}, 거리 ${distKm}km) - 시설물·균열·승강기 긴급점검`
-        };
-      } else if (earthquake.mag >= 3.0 && distKm <= 150) {
-        eqRisk = {
-          level: "주의",
-          color: "#eab308",
-          badge: "bg-yellow",
-          action: `지진 주의(규모 ${earthquake.mag}, 거리 ${distKm}km) - 흔들림 감지 주의 및 여진 대비`
-        };
-      }
+      eqStatus = {
+        distKm,
+        mmi: judged.mmi,
+        mmiLabel: judged.mmiLabel,
+        level: judged.level,
+        color: judged.color
+      };
 
-      if (eqRisk) {
-        warnings.unshift(`지진 감지(규모 ${earthquake.mag} · ${distKm}km)`);
-        if (levelPriority[eqRisk.level] > (levelPriority[risk.level] || 1)) {
-          risk = { ...risk, ...eqRisk, checklist: CHECKLIST_URLS.EMERGENCY };
+      if (judged.action) {
+        const tag = judged.mmi ? `지진(${judged.mmiLabel} · 규모 ${earthquake.mag})` : `지진(규모 ${earthquake.mag} · ${distKm}km)`;
+        warnings.unshift(tag);
+        if (levelPriority[judged.level] > (levelPriority[risk.level] || 1)) {
+          risk = {
+            ...risk,
+            level: judged.level,
+            color: judged.color,
+            badge: judged.badge,
+            action: judged.action,
+            checklist: CHECKLIST_URLS.EMERGENCY
+          };
         }
       }
     }
@@ -900,7 +976,7 @@ async function main() {
       }
     }
 
-    results.push({ name: site.name, weather: w, air, living, warnings, risk, scenario, forecast });
+    results.push({ name: site.name, weather: w, air, living, warnings, risk, scenario, forecast, eqStatus });
   }
 
   results.forEach(r => {
