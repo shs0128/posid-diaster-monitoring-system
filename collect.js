@@ -599,12 +599,12 @@ async function fetchLivingIndex(areaNo) {
   return { uv: "-", food: "-" };
 }
 
-// 4단계 재난 위기경보 판정 (관심 / 주의 / 경계 / 심각)
+// 4단계 공식 재난 위기경보 판정 (생활·보건 지수는 경계/심각·푸시 대상에서 완전 분리)
 function evaluateRisk(w, air, living, warnings) {
   const severeWrns = warnings.filter(t => t.includes("경보"));
   const hasAdvisoryWrn = warnings.some(t => t.includes("주의보"));
 
-  // 4단계: 심각 (Red)
+  // [공식 위기경보 4단계: 심각 (Red) - 푸시·메일 발송]
   if (severeWrns.length >= 2) {
     return { level: "심각", color: "#ef4444", badge: "bg-red", action: `복합 기상경보(${severeWrns.join(", ")}) 발효 - 비상대책본부 가동 및 전 직원 안전대피`, checklist: CHECKLIST_URLS.EMERGENCY };
   }
@@ -618,18 +618,21 @@ function evaluateRisk(w, air, living, warnings) {
     return { level: "심각", color: "#ef4444", badge: "bg-red", action: `극한 한파(체감 ${w.feelsLike}℃) - 옥외작업 중지 및 시설 동파 긴급점검`, checklist: CHECKLIST_URLS.COLD };
   }
 
-  // 3단계: 경계 (Orange)
+  // [공식 위기경보 3단계: 경계 (Orange) - 푸시·메일 발송]
   if (severeWrns.length === 1) {
     return { level: "경계", color: "#f97316", badge: "bg-orange", action: `공식 기상경보(${severeWrns.join(", ")}) 발효 - 비상대응 매뉴얼 가동`, checklist: CHECKLIST_URLS.EMERGENCY };
   }
   if (w.rain >= 30 || w.wind >= 14) {
     return { level: "경계", color: "#f97316", badge: "bg-orange", action: "호우/강풍 경계 - 배수로·차수판 및 옥외시설 긴급점검", checklist: CHECKLIST_URLS.RAIN_WIND };
   }
-  if ((typeof air.pm10 === "number" && air.pm10 >= 151) || (typeof air.pm25 === "number" && air.pm25 >= 76)) {
-    return { level: "경계", color: "#f97316", badge: "bg-orange", action: "미세먼지 매우나쁨 - 옥외작업 중지 및 방진마스크 지급", checklist: CHECKLIST_URLS.DUST };
+  if (typeof w.feelsLike === "number" && w.feelsLike >= 35) {
+    return { level: "경계", color: "#f97316", badge: "bg-orange", action: `폭염 경계(체감 ${w.feelsLike}℃) - 무더위 시간대 옥외작업 단축 및 온열질환 예방`, checklist: CHECKLIST_URLS.HEAT };
+  }
+  if (typeof w.feelsLike === "number" && w.feelsLike <= -15) {
+    return { level: "경계", color: "#f97316", badge: "bg-orange", action: `한파 경계(체감 ${w.feelsLike}℃) - 옥외작업 단축 및 배관 동파·결빙 긴급점검`, checklist: CHECKLIST_URLS.COLD };
   }
 
-  // 2단계: 주의 (Yellow)
+  // [공식 위기경보 2단계: 주의 (Yellow) - 이력 기록·푸시 미발송]
   if (hasAdvisoryWrn) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `기상주의보(${warnings.join(", ")}) 발효 - 사전 예방점검 실시`, checklist: CHECKLIST_URLS.RAIN_WIND };
   }
@@ -639,26 +642,32 @@ function evaluateRisk(w, air, living, warnings) {
   if (typeof w.feelsLike === "number" && w.feelsLike <= -10) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `체감온도 ${w.feelsLike}℃(한파) - 동파 및 출입구 결빙 점검`, checklist: CHECKLIST_URLS.COLD };
   }
+
+  // [생활·보건 관제 안내: 미세먼지·식중독·자외선은 최대 '주의'까지만 반영하여 오경보 푸시 방지]
+  if ((typeof air.pm10 === "number" && air.pm10 >= 151) || (typeof air.pm25 === "number" && air.pm25 >= 76)) {
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 미세먼지 매우나쁨 - 옥외작업 단축 및 방진마스크 지급", checklist: CHECKLIST_URLS.DUST };
+  }
   if (typeof living.food === "number" && living.food >= 71) {
-    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "식중독 경고/위험 - 구내식당 식자재·조리도구 위생 점검", checklist: CHECKLIST_URLS.HYGIENE };
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 식중독 경고/위험 - 구내식당 식자재·조리도구 위생 점검", checklist: CHECKLIST_URLS.HYGIENE };
   }
   if (typeof living.uv === "number" && living.uv >= 8) {
-    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "자외선 매우높음 - 시설·미화 옥외작업자 차광·휴식 조치", checklist: CHECKLIST_URLS.UV };
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 자외선 매우높음 - 시설·미화 옥외작업자 차광·휴식 조치", checklist: CHECKLIST_URLS.UV };
   }
   if ((typeof air.pm10 === "number" && air.pm10 >= 81) || (typeof air.pm25 === "number" && air.pm25 >= 36)) {
-    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고", checklist: CHECKLIST_URLS.DUST };
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고", checklist: CHECKLIST_URLS.DUST };
   }
 
-  // 1단계: 관심 (Blue)
+  // [1단계: 관심 (Blue)]
   return { level: "관심", color: "#3b82f6", badge: "bg-blue", action: "특이사항 없음 (상시 모니터링 및 정상 근무)", checklist: "" };
 }
 
+// 공개 저장소 보안: 세부 설비 용량·전산실 층수 등 민감 사양 제외
 const SITE_PROFILES = {
-  "당산(본사)": "지상12F/지하4F(2021년 준공, RC조), 금융원·우체국 2개사, 비상발전기 610kW·UPS 150kVA, R형 수신기·하론캐비닛, 대피장소: 당산서중학교, 방재실: 02-2610-6320",
-  "영등포": "지상11F/지하4F(1988년 준공, SRC조), 17개사(신세계서울병원·한신의원 등 의료시설 다수→환자 대피 최우선), 비상발전기 400kVA, 차량용 승강기 2대, R형 수신기, 대피장소: 타임스퀘어 입구, 방재실: 02-2610-6370",
-  "부산지사": "지상12F/지하3F(1989년 준공, SRC조), 52개사(부산우체국·건보공단 등), 비상발전기 600kVA, 중앙냉난방(630RT×2), R형 수신기, 대피장소: 중구 MG새마을금고(도보 2분), 방재실: 051-464-9300",
-  "대구지사": "지상13F/지하6F(2003년 준공, SRC조, 지하6층 최심부 침수·제연 주의), 16개사(한국장애인고용공단 입주→장애인 대피지원), 비상발전기 750kVA, GR형 수신기·CO2/하론, 대피장소: 남대구우체국 정문 공터, 방재실: 053-474-3452",
-  "광주지사": "지상16F/지하3F(77.4m 최고층, 2009년 준공, 외벽 복층유리→강풍 파손 주의), 53개사, 비상발전기 1,000kVA, GR형 수신기·청정/CO2·완강기, 대피장소: 평화공원, 방재실: 062-375-2607"
+  "당산(본사)": "업무시설(본사), 핵심 전산·통신시설 보호 최우선, 대피장소: 당산서중학교, 방재실: 02-2610-6320",
+  "영등포": "업무·의료 복합시설(병원·의원 다수 입주→환자 대피 최우선), 대피장소: 타임스퀘어 입구, 방재실: 02-2610-6370",
+  "부산지사": "다수 입주사 업무시설(층별 대피유도·수방벽 구축 중점), 대피장소: 중구 MG새마을금고(도보 2분), 방재실: 051-464-9300",
+  "대구지사": "업무시설(심층 지하 침수·제연 주의 및 장애인 대피지원 중점), 대피장소: 남대구우체국 정문 공터, 방재실: 053-474-3452",
+  "광주지사": "고층 업무시설(외벽 유리 강풍·태풍 파손 주의), 대피장소: 평화공원, 방재실: 062-375-2607"
 };
 
 // 3단계(경계)·4단계(심각) 진입 시 Gemini AI 실전 도상훈련 시나리오 자동 생성
