@@ -1613,7 +1613,9 @@
 <div class="toast" id="refreshToast">최신 관제 데이터로 갱신되었습니다.</div>
 
 <script>
+  const PAGES_BASE = "https://shs0128.github.io/posid-diaster-monitoring-system";
   const RAW_BASE = "https://raw.githubusercontent.com/shs0128/posid-diaster-monitoring-system/main";
+  const API_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/contents";
   const AI_PROXY_URL = "https://posid-ai-proxy.shs87567850.workers.dev/";
 
   const CHECKLIST_LINKS = {
@@ -1622,15 +1624,17 @@
     monthly: "https://naver.me/GsBNcX8A"
   };
 
-  let logoFallbackTried = false;
-  async function loadGitHubLogo(imgEl) {
-    if (logoFallbackTried) {
+  let logoFallbackStep = 0;
+  function loadGitHubLogo(imgEl) {
+    logoFallbackStep++;
+    if (logoFallbackStep === 1) {
+      imgEl.src = `${PAGES_BASE}/${encodeURIComponent("기관 로고.jpg")}`;
+    } else if (logoFallbackStep === 2) {
+      imgEl.src = `${RAW_BASE}/${encodeURIComponent("기관 로고.jpg")}`;
+    } else {
       const badge = document.getElementById("logoBadge");
       if (badge) badge.style.display = "none";
-      return;
     }
-    logoFallbackTried = true;
-    imgEl.src = `${RAW_BASE}/${encodeURIComponent("기관 로고.jpg")}`;
   }
 
   const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
@@ -2671,13 +2675,23 @@
 
   async function fetchGitHubImage(fileName) {
     if (posterCache[fileName]) return posterCache[fileName];
-    const url = `${RAW_BASE}/posters/posters/${encodeURIComponent(fileName)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`이미지 로드 실패 (${res.status})`);
-    const blob = await res.blob();
-    const objUrl = URL.createObjectURL(blob);
-    posterCache[fileName] = objUrl;
-    return objUrl;
+    const encoded = encodeURIComponent(fileName);
+    const urls = [
+      ...(location.protocol.startsWith("http") ? [`./posters/posters/${encoded}`] : []),
+      `${PAGES_BASE}/posters/posters/${encoded}`,
+      `${RAW_BASE}/posters/posters/${encoded}`
+    ];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        posterCache[fileName] = objUrl;
+        return objUrl;
+      } catch {}
+    }
+    throw new Error(`이미지 로드 실패 (${fileName})`);
   }
 
   let currentPosterImgUrl = null;
@@ -2850,9 +2864,26 @@
   }
 
   async function fetchGitHubJson(filename) {
-    const res = await fetch(`${RAW_BASE}/${filename}?t=${Date.now()}`);
-    if (!res.ok) throw new Error(`${filename} 로드 실패 (${res.status})`);
-    return await res.json();
+    const ts = Date.now();
+    // 1순위: GitHub Pages (호출 한도 없음 + 사내 방화벽 통과)
+    const directUrls = [
+      ...(location.protocol.startsWith("http") ? [`./${filename}?t=${ts}`] : []),
+      `${PAGES_BASE}/${filename}?t=${ts}`,
+      `${RAW_BASE}/${filename}?t=${ts}`
+    ];
+    for (const url of directUrls) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) return await res.json();
+      } catch {}
+    }
+    // 최후 안전장치: GitHub Contents API
+    const apiRes = await fetch(`${API_BASE}/${filename}?t=${ts}`);
+    if (!apiRes.ok) throw new Error(`${filename} 로드 실패 (${apiRes.status})`);
+    const meta = await apiRes.json();
+    const binStr = atob(meta.content.replace(/\n/g, ""));
+    const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
   }
 
   let toastTimer = null;
@@ -3297,9 +3328,7 @@
 
   async function fetchAnnualFile(year) {
     try {
-      const res = await fetch(`${GITHUB_RAW_BASE}/annual_${year}.json?t=${Date.now()}`);
-      if (!res.ok) return null;
-      return await res.json();
+      return await fetchGitHubJson(`annual_${year}.json`);
     } catch {
       return null;
     }
