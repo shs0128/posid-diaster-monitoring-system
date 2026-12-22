@@ -1509,6 +1509,7 @@
             <tr><td><strong>초미세먼지 (PM2.5)</strong></td><td>36 ~ 75 (나쁨)</td><td>76 이상 (매우나쁨)</td><td>경보 발령 시</td></tr>
             <tr><td><strong>자외선 지수</strong></td><td>6 ~ 7 (높음)</td><td>8 이상 (매우높음)</td><td>11 이상 (위험)</td></tr>
             <tr><td><strong>식중독 지수</strong></td><td>55 ~ 70 (주의)</td><td>71 ~ 85 (경고)</td><td>86 이상 (위험)</td></tr>
+            <tr><td><strong>지진 (계기진도)</strong></td><td>진도 Ⅲ</td><td>진도 Ⅳ</td><td>진도 Ⅴ 이상</td></tr>
           </tbody>
         </table>
       </div>
@@ -1995,7 +1996,15 @@
     leafletLayerGroup.clearLayers();
 
     const activeTyphoon = currentMapMode === "sim_typhoon" ? getSimTyphoonData() : (currentMapMode === "live" ? cachedTyphoon : null);
-    const activeEq = currentMapMode === "sim_eq" ? getSimEqData() : (currentMapMode === "live" ? cachedEarthquake : null);
+    let activeEq = null;
+    if (currentMapMode === "sim_eq") {
+      activeEq = getSimEqData();
+    } else if (currentMapMode === "live" && cachedEarthquake) {
+      // 6시간 이내 지진만 지도에 표시 (이중 안전장치)
+      const eqMs = cachedEarthquake.isoTime ? new Date(cachedEarthquake.isoTime).getTime() : NaN;
+      const isFreshEq = isNaN(eqMs) || (Date.now() - eqMs <= 6 * 60 * 60 * 1000);
+      if (isFreshEq) activeEq = cachedEarthquake;
+    }
 
     // 1. 5개 사업장 마커 표시
     const eqInfoBySite = {};
@@ -2006,11 +2015,24 @@
       let color = r.risk.level === "정상" ? "#3b82f6" : r.risk.color;
 
       if (activeEq) {
-        const dist = haversineKm(activeEq.lat, activeEq.lon, coords[0], coords[1]);
-        const judged = judgeEqRisk(activeEq.mag, dist);
-        eqInfoBySite[r.name] = { dist, level: judged.level, color: judged.color };
-        normLevel = judged.level;
-        color = judged.color;
+        if (currentMapMode === "live" && r.eqStatus) {
+          // collect.js에서 계기진도(MMI)로 판정한 결과를 그대로 사용
+          eqInfoBySite[r.name] = {
+            dist: r.eqStatus.distKm,
+            mmiLabel: r.eqStatus.mmiLabel,
+            level: r.eqStatus.level,
+            color: r.eqStatus.color
+          };
+          normLevel = r.eqStatus.level;
+          color = r.eqStatus.color;
+        } else {
+          // 모의시연 모드 전용
+          const dist = haversineKm(activeEq.lat, activeEq.lon, coords[0], coords[1]);
+          const judged = judgeEqRisk(activeEq.mag, dist);
+          eqInfoBySite[r.name] = { dist, mmiLabel: "모의판정", level: judged.level, color: judged.color };
+          normLevel = judged.level;
+          color = judged.color;
+        }
       }
 
       const marker = L.circleMarker(coords, {
@@ -2022,7 +2044,7 @@
       }).addTo(leafletLayerGroup);
 
       const extraPopup = eqInfoBySite[r.name]
-        ? `<br>진앙지 거리: <strong>${eqInfoBySite[r.name].dist}km</strong> (${eqInfoBySite[r.name].level})`
+        ? `<br>${eqInfoBySite[r.name].mmiLabel} · 거리 <strong>${eqInfoBySite[r.name].dist}km</strong> (${eqInfoBySite[r.name].level})`
         : `<br>기온: ${r.weather.temp}℃ · ${normLevel}`;
 
       marker.bindPopup(`<strong>${r.name}</strong>${extraPopup}`);
@@ -2089,7 +2111,8 @@
 
       leafletMap.setView([36.0, 128.2], 7);
       summaryEl.className = "map-event-box is-danger";
-      summaryEl.innerHTML = `<strong>🚨 지진 감지 (규모 ${activeEq.mag})</strong><br>위치: ${activeEq.loc}<br>반경 100km 이내 사업장 자동 경보 판정이 적용되었습니다.`;
+      const eqBasisText = currentMapMode === "live" ? "기상청 계기진도(MMI) 기준 자동 경보 판정 적용 (발생 후 6시간 유지)" : "모의시연 기준 반경·규모 경보 판정이 적용되었습니다.";
+      summaryEl.innerHTML = `<strong>🚨 지진 감지 (규모 ${activeEq.mag})</strong><br>위치: ${activeEq.loc}<br>${eqBasisText}`;
     }
     // 4. 평상시
     else {
@@ -2103,7 +2126,7 @@
       const eqInfo = eqInfoBySite[r.name];
       const normLevel = eqInfo ? eqInfo.level : (r.risk.level === "정상" ? "관심" : r.risk.level);
       const color = eqInfo ? eqInfo.color : (r.risk.level === "정상" ? "#3b82f6" : r.risk.color);
-      const rightTxt = eqInfo ? `${eqInfo.dist}km · ${normLevel}` : `${r.weather.temp}℃ · ${normLevel}`;
+      const rightTxt = eqInfo ? `${eqInfo.mmiLabel} · ${eqInfo.dist}km · ${normLevel}` : `${r.weather.temp}℃ · ${normLevel}`;
       return `
         <div class="map-site-pill" onclick="focusSiteCard('${r.name}')">
           <span class="map-pill-left">
