@@ -449,6 +449,19 @@ async function fetchKmaWeatherRaw(nx, ny) {
 // snow=2(모든 지점)로 받아 관측소 위경도로 사업장별 최근접 관측소를 자동 선택
 const SNOW_MAX_DIST_KM = 30; // 이보다 먼 관측소만 있으면 '관측 없음' 처리
 
+// 기상청 API허브 일부 지점명이 다른 인코딩(EUC-KR)으로 내려와 깨지는 문제 보정
+// (예: 156 광주 → '愿묒＜') : 정상 한글이 아니면 알려진 지점명 → '관측소 번호' 순으로 대체
+const KNOWN_SNOW_STN = {
+  "108": "서울", "116": "관악", "119": "수원", "112": "인천",
+  "159": "부산", "160": "부산(레이더)", "143": "대구", "156": "광주", "165": "목포"
+};
+function cleanStnName(stn, name) {
+  const n = String(name || "").trim();
+  const looksOk = n && /^[\uAC00-\uD7A3\s()\[\]0-9A-Za-z·.-]+$/.test(n);
+  if (KNOWN_SNOW_STN[stn]) return KNOWN_SNOW_STN[stn]; // 사업장 인근 주요 지점은 항상 확정 이름 사용
+  return looksOk ? n : `관측소 ${stn}`;
+}
+
 function toNum(v) {
   if (v === undefined || v === null || v === "") return null;
   const n = Number(String(v).trim());
@@ -467,7 +480,7 @@ function parseSnowRows(text) {
     const val = pick(o, ["SDTOT", "SD", "SDDAY"]);
     rows.push({
       stn: String(pick(o, ["STNID", "STN"]) ?? "").trim(),
-      name: String(pick(o, ["STNKO", "STNNM"]) ?? "").trim(),
+      name: cleanStnName(String(pick(o, ["STNID", "STN"]) ?? "").trim(), pick(o, ["STNKO", "STNNM"])),
       lat: Number(pick(o, ["LAT"])),
       lon: Number(pick(o, ["LON"])),
       val: toNum(val)
@@ -510,16 +523,28 @@ function parseSnowRows(text) {
 
 async function fetchSnowRows(sd) {
   const fmt = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}00`;
+  // snow=0: 기상청이 '적설이 있는 지점만' 반환 → 응답이 정상이면 목록에 없는 곳은 적설 없음(0cm)
   // 정시 자료가 아직 없을 수 있어 이번 정시 → 직전 정시 순으로 시도
   for (const offsetH of [0, -1]) {
     const tm = fmt(getKstDate(offsetH * 60 * 60 * 1000));
-    const url = `https://apihub.kma.go.kr/api/typ01/url/kma_snow1.php?sd=${sd}&tm=${tm}&snow=2&disp=1&help=0&authKey=${encodeURIComponent(KMA_HUB_KEY)}`;
+    const url = `https://apihub.kma.go.kr/api/typ01/url/kma_snow1.php?sd=${sd}&tm=${tm}&snow=0&disp=1&help=0&authKey=${encodeURIComponent(KMA_HUB_KEY)}`;
     try {
       const res = await fetchWithRetry(url, {}, 2, 2000);
       const text = await res.text();
-      const rows = parseSnowRows(text);
-      if (rows.length > 0) return { tm, rows };
-      console.log(`[적설관측 ${sd} ${tm}] 지점 자료 없음:`, text.slice(0, 160).replace(/\s+/g, " "));
+      const trimmed = text.trim();
+      // 인증 오류 등은 정상 응답으로 보지 않음
+      if (/인증|authKey|unauthori|invalid|error/i.test(trimmed) && !/^[\[{]/.test(trimmed)) {
+        console.error(`[적설관측 ${sd} ${tm}] 오류 응답:`, trimmed.slice(0, 200).replace(/\s+/g, " "));
+        continue;
+      }
+      let jsonOk = false;
+      try { JSON.parse(trimmed); jsonOk = true; } catch {}
+      const rows = parseSnowRows(text).filter(r => r.val !== null && r.val > 0);
+      // 정상 응답(JSON이거나 표 형식)이면 지점이 0개여도 '전국 적설 없음'으로 성공 처리
+      if (jsonOk || rows.length > 0 || /#START7777|#7777END/.test(trimmed) || trimmed === "") {
+        return { tm, rows, raw: text };
+      }
+      console.log(`[적설관측 ${sd} ${tm}] 해석할 수 없는 응답:`, trimmed.slice(0, 200).replace(/\s+/g, " "));
     } catch (e) {
       console.error(`[적설관측 ${sd} ${tm}] 조회 실패: ${e.message}`);
     }
@@ -527,34 +552,33 @@ async function fetchSnowRows(sd) {
   return null;
 }
 
-// 사업장별 최근접 적설 관측소의 현재 적설·오늘 신적설 (실패 시 null → 화면은 예보값만 표시)
+// 사업장별 적설: 반경 30km 내 '적설 있는' 최근접 관측소 값, 없으면 0cm(적설 없음)
+// 조회 자체가 실패하면 {} → 화면은 '-'(자료 없음) + 예보값만 표시
 async function fetchSnowObsBySite() {
   if (!KMA_HUB_KEY) return {};
   const [tot, day] = await Promise.all([fetchSnowRows("tot"), fetchSnowRows("day")]);
   if (!tot) return {};
-  const dayMap = {};
-  (day?.rows || []).forEach(r => { dayMap[r.stn] = r.val; });
+
+  const nearest = (rows, lat, lon) => {
+    let best = null;
+    rows.forEach(r => {
+      const d = haversineKm(lat, lon, r.lat, r.lon);
+      if (d <= SNOW_MAX_DIST_KM && (!best || d < best.distKm)) best = { ...r, distKm: d };
+    });
+    return best;
+  };
 
   const out = {};
   Object.entries(SITE_LATLNG).forEach(([site, [lat, lon]]) => {
-    let best = null;
-    tot.rows.forEach(r => {
-      if (r.val === null) return;
-      const d = haversineKm(lat, lon, r.lat, r.lon);
-      if (!best || d < best.distKm) best = { ...r, distKm: d };
-    });
-    if (best && best.distKm <= SNOW_MAX_DIST_KM) {
-      out[site] = {
-        depth: best.val,
-        today: dayMap[best.stn] ?? null,
-        stn: best.stn,
-        stnName: best.name || `지점 ${best.stn}`,
-        distKm: best.distKm,
-        tm: tot.tm
-      };
-    }
+    const b = nearest(tot.rows, lat, lon);
+    const d = day ? nearest(day.rows, lat, lon) : null;
+    out[site] = b
+      ? { depth: b.val, today: d ? d.val : 0, stn: b.stn, stnName: b.name || `지점 ${b.stn}`, distKm: b.distKm, tm: tot.tm, noSnow: false }
+      : { depth: 0, today: d ? d.val : (day ? 0 : null), stn: null, stnName: null, distKm: null, tm: tot.tm, noSnow: true };
   });
-  console.log("[적설관측] 사업장별 최근접 관측소:", Object.entries(out).map(([k, v]) => `${k}→${v.stnName}(${v.distKm}km) ${v.depth}cm`).join(" / ") || "없음");
+
+  console.log(`[적설관측] 기준 ${tot.tm} · 전국 적설 지점 ${tot.rows.length}곳 · ` +
+    Object.entries(out).map(([k, v]) => v.noSnow ? `${k} 0cm(반경 ${SNOW_MAX_DIST_KM}km 적설 없음)` : `${k}→${v.stnName}(${v.distKm}km) ${v.depth}cm`).join(" / "));
   return out;
 }
 
