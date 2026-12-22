@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-23 00:01 (KST)",
+  "updatedAt": "2026-12-23 00:31 (KST)",
   "earthquake": {
-    "mag": 4.2,
+    "mag": 3.6,
     "loc": "충남 서천군 동쪽 9km 지역",
     "lat": 36.09,
     "lon": 126.79,
-    "inT": "최대진도 Ⅴ(전북,충남),Ⅲ(대전,세종,전남광주,충북),Ⅱ(강원,경기,경남,경북,대구,서울,인천)",
+    "inT": "최대진도 Ⅴ(충남),Ⅳ(전북),Ⅱ(경기,경남,경북,대전,세종,전남광주,충북)",
     "time": "2026-12-22 23:58",
     "isoTime": "2026-12-22T23:58:00+09:00"
   },
@@ -28,12 +28,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 00:01 (KST)"
+        "observedAt": "2026-12-23 00:31 (KST)"
       },
       "air": {
         "pm10": 48,
-        "pm25": 36,
-        "o3": 0.02,
+        "pm25": 39,
+        "o3": 0.013,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -242,8 +242,8 @@
       },
       "eqStatus": {
         "distKm": 160,
-        "mmi": 2,
-        "mmiLabel": "진도 Ⅱ",
+        "mmi": null,
+        "mmiLabel": "영향 없음",
         "level": "관심",
         "color": "#3b82f6"
       }
@@ -265,12 +265,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 00:01 (KST)"
+        "observedAt": "2026-12-23 00:31 (KST)"
       },
       "air": {
         "pm10": 48,
-        "pm25": 36,
-        "o3": 0.02,
+        "pm25": 39,
+        "o3": 0.013,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -479,8 +479,8 @@
       },
       "eqStatus": {
         "distKm": 159,
-        "mmi": 2,
-        "mmiLabel": "진도 Ⅱ",
+        "mmi": null,
+        "mmiLabel": "영향 없음",
         "level": "관심",
         "color": "#3b82f6"
       }
@@ -502,11 +502,11 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 00:01 (KST)"
+        "observedAt": "2026-12-23 00:31 (KST)"
       },
       "air": {
-        "pm10": 39,
-        "pm25": 27,
+        "pm10": 34,
+        "pm25": 24,
         "o3": 0.024,
         "stationName": "광복동",
         "fallbackStation": null
@@ -727,7 +727,7 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
         "temp": 1.8,
@@ -739,11 +739,11 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 00:01 (KST)"
+        "observedAt": "2026-12-23 00:31 (KST)"
       },
       "air": {
-        "pm10": 50,
-        "pm25": 36,
+        "pm10": 46,
+        "pm25": 33,
         "o3": 0.003,
         "stationName": "대명동",
         "fallbackStation": null
@@ -753,11 +753,11 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "[보건관제] 미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
@@ -953,8 +953,8 @@
       },
       "eqStatus": {
         "distKm": 164,
-        "mmi": 2,
-        "mmiLabel": "진도 Ⅱ",
+        "mmi": null,
+        "mmiLabel": "영향 없음",
         "level": "관심",
         "color": "#3b82f6"
       }
@@ -964,7 +964,7 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
         "temp": 0.2,
@@ -976,27 +976,25 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 00:01 (KST)"
+        "observedAt": "2026-12-23 00:31 (KST)"
       },
       "air": {
-        "pm10": 39,
-        "pm25": 23,
-        "o3": 0.004,
+        "pm10": 40,
+        "pm25": 30,
+        "o3": 0.007,
         "stationName": "농성동",
         "fallbackStation": null
       },
       "living": {
         "uv": 0
       },
-      "warnings": [
-        "지진(진도 Ⅲ · 규모 4.2)"
-      ],
+      "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "지진 주의(계기진도 Ⅲ · 규모 4.2 · 104km) - 실내 흔들림 감지 및 여진 대비",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
@@ -1192,10 +1190,10 @@
       },
       "eqStatus": {
         "distKm": 104,
-        "mmi": 3,
-        "mmiLabel": "진도 Ⅲ",
-        "level": "주의",
-        "color": "#eab308"
+        "mmi": 2,
+        "mmiLabel": "진도 Ⅱ",
+        "level": "관심",
+        "color": "#3b82f6"
       }
     }
   ],
@@ -1954,6 +1952,17 @@
         "pm10": 48,
         "pm25": 36,
         "o3": 0.02
+      },
+      {
+        "t": "12/23 00:31",
+        "src": "ncst",
+        "temp": 5.7,
+        "feels": 6.4,
+        "rain": 0,
+        "wind": 1.2,
+        "pm10": 48,
+        "pm25": 39,
+        "o3": 0.013
       }
     ],
     "영등포": [
@@ -2710,6 +2719,17 @@
         "pm10": 48,
         "pm25": 36,
         "o3": 0.02
+      },
+      {
+        "t": "12/23 00:31",
+        "src": "ncst",
+        "temp": 5.7,
+        "feels": 6.4,
+        "rain": 0,
+        "wind": 1.2,
+        "pm10": 48,
+        "pm25": 39,
+        "o3": 0.013
       }
     ],
     "부산지사": [
@@ -3465,6 +3485,17 @@
         "wind": 0.7,
         "pm10": 39,
         "pm25": 27,
+        "o3": 0.024
+      },
+      {
+        "t": "12/23 00:31",
+        "src": "ncst",
+        "temp": 4.8,
+        "feels": 5.4,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 34,
+        "pm25": 24,
         "o3": 0.024
       }
     ],
@@ -4222,6 +4253,17 @@
         "pm10": 50,
         "pm25": 36,
         "o3": 0.003
+      },
+      {
+        "t": "12/23 00:31",
+        "src": "ncst",
+        "temp": 1.8,
+        "feels": 3.5,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 46,
+        "pm25": 33,
+        "o3": 0.003
       }
     ],
     "광주지사": [
@@ -4978,6 +5020,17 @@
         "pm10": 39,
         "pm25": 23,
         "o3": 0.004
+      },
+      {
+        "t": "12/23 00:31",
+        "src": "ncst",
+        "temp": 0.2,
+        "feels": 2.3,
+        "rain": 0,
+        "wind": 0.3,
+        "pm10": 40,
+        "pm25": 30,
+        "o3": 0.007
       }
     ]
   },
