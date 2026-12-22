@@ -1,26 +1,32 @@
 {
-  "updatedAt": "2026-12-22 09:31 (KST)",
+  "updatedAt": "2026-12-22 10:01 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
+      "dataOk": true,
+      "lastValidLevel": "주의",
+      "lastValidScenario": null,
       "weather": {
-        "temp": 2.7,
-        "reh": 69,
+        "temp": 3.3,
+        "reh": 68,
         "rain": 0,
-        "wind": 0.4,
-        "feelsLike": 4,
-        "sky": 4,
-        "pty": 0
+        "wind": 0.8,
+        "feelsLike": 4.6,
+        "sky": 3,
+        "pty": 0,
+        "dataOk": true
       },
       "air": {
         "pm10": 57,
-        "pm25": 39
+        "pm25": 39,
+        "o3": 0.001,
+        "stationName": "영등포구",
+        "fallbackStation": null
       },
       "living": {
-        "uv": 1,
-        "food": 20
+        "uv": 1
       },
       "warnings": [],
       "risk": {
@@ -35,13 +41,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 2℃ ~ 7℃)",
         "series": [
-          {
-            "t": "12/22 09:00",
-            "temp": 1,
-            "feels": 3,
-            "rain": 0,
-            "wind": 0.9
-          },
           {
             "t": "12/22 10:00",
             "temp": 3,
@@ -209,6 +208,13 @@
             "feels": 5,
             "rain": 0,
             "wind": 1.2
+          },
+          {
+            "t": "12/23 10:00",
+            "temp": 4,
+            "feels": 2.9,
+            "rain": 0,
+            "wind": 1.4
           }
         ]
       },
@@ -216,22 +222,28 @@
     },
     {
       "name": "영등포",
+      "dataOk": true,
+      "lastValidLevel": "주의",
+      "lastValidScenario": null,
       "weather": {
-        "temp": 2.7,
-        "reh": 69,
+        "temp": 3.3,
+        "reh": 68,
         "rain": 0,
-        "wind": 0.4,
-        "feelsLike": 4,
-        "sky": 4,
-        "pty": 0
+        "wind": 0.8,
+        "feelsLike": 4.6,
+        "sky": 3,
+        "pty": 0,
+        "dataOk": true
       },
       "air": {
         "pm10": 57,
-        "pm25": 39
+        "pm25": 39,
+        "o3": 0.001,
+        "stationName": "영등포구",
+        "fallbackStation": null
       },
       "living": {
-        "uv": 1,
-        "food": 20
+        "uv": 1
       },
       "warnings": [],
       "risk": {
@@ -246,13 +258,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 2℃ ~ 7℃)",
         "series": [
-          {
-            "t": "12/22 09:00",
-            "temp": 1,
-            "feels": 3,
-            "rain": 0,
-            "wind": 0.9
-          },
           {
             "t": "12/22 10:00",
             "temp": 3,
@@ -420,6 +425,13 @@
             "feels": 5,
             "rain": 0,
             "wind": 1.2
+          },
+          {
+            "t": "12/23 10:00",
+            "temp": 4,
+            "feels": 2.9,
+            "rain": 0,
+            "wind": 1.4
           }
         ]
       },
@@ -427,22 +439,28 @@
     },
     {
       "name": "부산지사",
+      "dataOk": true,
+      "lastValidLevel": "관심",
+      "lastValidScenario": null,
       "weather": {
-        "temp": 2.5,
-        "reh": 50,
+        "temp": 4.1,
+        "reh": 47,
         "rain": 0,
-        "wind": 0.8,
-        "feelsLike": 3.1,
+        "wind": 1,
+        "feelsLike": 4.5,
         "sky": 1,
-        "pty": 0
+        "pty": 0,
+        "dataOk": true
       },
       "air": {
         "pm10": 27,
-        "pm25": 20
+        "pm25": 20,
+        "o3": 0.035,
+        "stationName": "광복동",
+        "fallbackStation": null
       },
       "living": {
-        "uv": 2,
-        "food": 13
+        "uv": 2
       },
       "warnings": [],
       "risk": {
@@ -455,15 +473,8 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -1℃ ~ 7℃)",
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 0℃ ~ 7℃)",
         "series": [
-          {
-            "t": "12/22 09:00",
-            "temp": 2,
-            "feels": -0.9,
-            "rain": 0,
-            "wind": 2.7
-          },
           {
             "t": "12/22 10:00",
             "temp": 4,
@@ -631,6 +642,13 @@
             "feels": 5.1,
             "rain": 0,
             "wind": 1.2
+          },
+          {
+            "t": "12/23 10:00",
+            "temp": 6,
+            "feels": 6.6,
+            "rain": 0,
+            "wind": 1
           }
         ]
       },
@@ -638,22 +656,28 @@
     },
     {
       "name": "대구지사",
+      "dataOk": true,
+      "lastValidLevel": "관심",
+      "lastValidScenario": null,
       "weather": {
-        "temp": -1.5,
-        "reh": 84,
+        "temp": -0.2,
+        "reh": 74,
         "rain": 0,
-        "wind": 1.3,
-        "feelsLike": -3.1,
+        "wind": 1.4,
+        "feelsLike": -1.8,
         "sky": 1,
-        "pty": 0
+        "pty": 0,
+        "dataOk": true
       },
       "air": {
         "pm10": 35,
-        "pm25": 28
+        "pm25": 28,
+        "o3": 0.005,
+        "stationName": "대명동",
+        "fallbackStation": null
       },
       "living": {
-        "uv": 2,
-        "food": 16
+        "uv": 2
       },
       "warnings": [],
       "risk": {
@@ -666,15 +690,8 @@
       "scenario": null,
       "forecast": {
         "cls": "fc-safe",
-        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -2℃ ~ 8℃)",
+        "text": "기상청 24h 예보: 특이 기상 없음 (체감 -0℃ ~ 8℃)",
         "series": [
-          {
-            "t": "12/22 09:00",
-            "temp": 0,
-            "feels": -1.8,
-            "rain": 0,
-            "wind": 1.5
-          },
           {
             "t": "12/22 10:00",
             "temp": 2,
@@ -842,6 +859,13 @@
             "feels": 2.8,
             "rain": 0,
             "wind": 0.5
+          },
+          {
+            "t": "12/23 10:00",
+            "temp": 3,
+            "feels": 4.4,
+            "rain": 0,
+            "wind": 1
           }
         ]
       },
@@ -849,22 +873,28 @@
     },
     {
       "name": "광주지사",
+      "dataOk": true,
+      "lastValidLevel": "관심",
+      "lastValidScenario": null,
       "weather": {
-        "temp": -1.2,
-        "reh": 91,
+        "temp": 0.6,
+        "reh": 83,
         "rain": 0,
-        "wind": 0.3,
-        "feelsLike": 1.1,
-        "sky": 4,
-        "pty": 0
+        "wind": 0.1,
+        "feelsLike": 2.5,
+        "sky": 3,
+        "pty": 0,
+        "dataOk": true
       },
       "air": {
         "pm10": 27,
-        "pm25": 20
+        "pm25": 20,
+        "o3": 0.003,
+        "stationName": "농성동",
+        "fallbackStation": null
       },
       "living": {
-        "uv": 1,
-        "food": 19
+        "uv": 1
       },
       "warnings": [],
       "risk": {
@@ -879,13 +909,6 @@
         "cls": "fc-safe",
         "text": "기상청 24h 예보: 특이 기상 없음 (체감 -3℃ ~ 10℃)",
         "series": [
-          {
-            "t": "12/22 09:00",
-            "temp": 1,
-            "feels": 2.8,
-            "rain": 0,
-            "wind": 1
-          },
           {
             "t": "12/22 10:00",
             "temp": 3,
@@ -1053,6 +1076,13 @@
             "feels": 2,
             "rain": 0,
             "wind": 1.3
+          },
+          {
+            "t": "12/23 10:00",
+            "temp": 4,
+            "feels": 5.1,
+            "rain": 0,
+            "wind": 1.2
           }
         ]
       },
@@ -1393,6 +1423,16 @@
         "wind": 0.4,
         "pm10": 57,
         "pm25": 39
+      },
+      {
+        "t": "12/22 10:01",
+        "temp": 3.3,
+        "feels": 4.6,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": 57,
+        "pm25": 39,
+        "o3": 0.001
       }
     ],
     "영등포": [
@@ -1728,6 +1768,16 @@
         "wind": 0.4,
         "pm10": 57,
         "pm25": 39
+      },
+      {
+        "t": "12/22 10:01",
+        "temp": 3.3,
+        "feels": 4.6,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": 57,
+        "pm25": 39,
+        "o3": 0.001
       }
     ],
     "부산지사": [
@@ -2063,6 +2113,16 @@
         "wind": 0.8,
         "pm10": 27,
         "pm25": 20
+      },
+      {
+        "t": "12/22 10:01",
+        "temp": 4.1,
+        "feels": 4.5,
+        "rain": 0,
+        "wind": 1,
+        "pm10": 27,
+        "pm25": 20,
+        "o3": 0.035
       }
     ],
     "대구지사": [
@@ -2398,6 +2458,16 @@
         "wind": 1.3,
         "pm10": 35,
         "pm25": 28
+      },
+      {
+        "t": "12/22 10:01",
+        "temp": -0.2,
+        "feels": -1.8,
+        "rain": 0,
+        "wind": 1.4,
+        "pm10": 35,
+        "pm25": 28,
+        "o3": 0.005
       }
     ],
     "광주지사": [
@@ -2733,7 +2803,19 @@
         "wind": 0.3,
         "pm10": 27,
         "pm25": 20
+      },
+      {
+        "t": "12/22 10:01",
+        "temp": 0.6,
+        "feels": 2.5,
+        "rain": 0,
+        "wind": 0.1,
+        "pm10": 27,
+        "pm25": 20,
+        "o3": 0.003
       }
     ]
-  }
+  },
+  "alertCooldowns": {},
+  "alertReleaseTrack": {}
 }
