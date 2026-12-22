@@ -1254,12 +1254,16 @@ async function main() {
     if (!Array.isArray(history[r.name])) history[r.name] = [];
     const last = history[r.name][history[r.name].length - 1];
     if (!last || last.t !== timeShort) {
+      // 수집실패·직전값 유지 구간은 가짜 0값 대신 null(결측)로 기록 → 그래프에서 '수집 누락'으로 표시
+      const wxValid = r.dataOk !== false && r.weather?.source !== "prev" && typeof r.weather.temp === "number";
+      const num = (v) => (wxValid && typeof v === "number" && !isNaN(v)) ? v : null;
       history[r.name].push({
         t: timeShort,
-        temp: typeof r.weather.temp === "number" ? r.weather.temp : null,
-        feels: typeof r.weather.feelsLike === "number" ? r.weather.feelsLike : null,
-        rain: typeof r.weather.rain === "number" ? r.weather.rain : 0,
-        wind: typeof r.weather.wind === "number" ? r.weather.wind : 0,
+        src: wxValid ? (r.weather?.source || "ncst") : "gap",
+        temp: num(r.weather.temp),
+        feels: num(r.weather.feelsLike),
+        rain: num(r.weather.rain),
+        wind: num(r.weather.wind),
         pm10: typeof r.air.pm10 === "number" ? r.air.pm10 : null,
         pm25: typeof r.air.pm25 === "number" ? r.air.pm25 : null,
         o3: typeof r.air.o3 === "number" ? r.air.o3 : null
