@@ -3467,149 +3467,7 @@
       <pre>${lastGeneratedAnnualReport.replace(/</g, "&lt;")}</pre>
       <script>window.onload = () => { window.print(); };<\/script>
       
-<!-- AI 없이 즉시 열람 가능한 재난유형별 초동조치 카드 모달 -->
-<div class="modal-overlay" id="quickActionModal" onclick="closeQuickActionModal(event)">
-  <div class="modal-box" style="max-width:760px;" onclick="event.stopPropagation()">
-    <div class="modal-header">
-      <h2>재난유형별 즉시 초동조치 카드 (매뉴얼 개정10호)</h2>
-      <button class="modal-close" onclick="closeQuickActionModal()" title="닫기">&times;</button>
-    </div>
-    <div class="poster-tabs" id="quickActionTabs"></div>
-    <div class="poster-body" id="quickActionBody" style="text-align:left;"></div>
-  </div>
-</div>
-<script>
-  const QUICK_ACTIONS = [
-    {
-      id: "rain", label: "풍수해·침수", color: "#0369a1",
-      title: "집중호우·태풍·침수 즉시 초동조치",
-      sub: "강수 30mm/h·풍속 14m/s 이상 또는 호우·태풍특보 발효 시",
-      steps: [
-        "1. [배수·방호] 지하주차장·진입로 차수판 및 모래주머니 즉시 설치, 집수정 배수펌프 가동 확인",
-        "2. [낙하물 통제] 옥외 간판·실외기·현수막 결속 확인 및 보행자 낙하물 위험구역 통제",
-        "3. [핵심시설 보호] 지하 전기실·기계실 누수 수시 순찰, 침수 징후 시 감전 예방 위해 전원 차단",
-        "4. [작업 통제] 옥외 점검·미화 작업 즉시 중지, 복구 작업 시 반드시 2인 1조 투입"
-      ],
-      tip: "비상 시 각 회관 방재실 즉시 연락 및 안전보건관리팀 유선 보고"
-    },
-    {
-      id: "heat", label: "폭염", color: "#dc2626",
-      title: "폭염·온열질환 즉시 초동조치",
-      sub: "체감온도 33℃(주의) · 35℃(경계) · 38℃(심각) 도달 시",
-      steps: [
-        "1. [작업 조정] 33℃↑ 매 2시간 20분 이상 휴식 / 35℃↑ 무더위 시간대(14~17시) 옥외작업 중지 / 38℃↑ 전면 중지",
-        "2. [물·그늘] 시원한 식수·식염포도당·보냉장구 지급 및 냉방 휴게공간 즉시 개방",
-        "3. [취약구역] 구내식당 조리실 환기팬·냉방기 가동 상태 및 옥외 근무자 건강 수시 확인",
-        "4. [응급처치] 의식 없으면 즉시 119 신고(수분 섭취 금지) / 의식 있으면 시원한 곳 이동 후 수분 공급"
-      ],
-      tip: "어지럼증·두통·구토 호소 시 즉시 작업 중단 및 보호조치"
-    },
-    {
-      id: "cold", label: "한파·대설", color: "#0284c7",
-      title: "한파·대설·동파 즉시 초동조치",
-      sub: "체감온도 -10℃(주의) · -15℃(경계) · -20℃(심각) 또는 대설특보 시",
-      steps: [
-        "1. [제설·결빙] 출입구·계단·주차장 경사로 제설제 사전 살포 및 미끄럼 주의 표지판 설치",
-        "2. [동파 방지] 옥외 수도·소화배관·계량기 보온재 점검 및 취약 구간 퇴수·보온 조치",
-        "3. [근로자 보호] 새벽 출근 미화·시설 근무자 방한장구 착용 및 옥외작업 단축·중지",
-        "4. [화재 예방] 개인 전열기구·멀티탭 과부하 점검 및 퇴근 전 전원 차단 확인"
-      ],
-      tip: "대설 시 대중교통 이용 안내 및 지사별 비상연락망 유지"
-    },
-    {
-      id: "eq", label: "지진", color: "#b45309",
-      title: "지진 발생 즉시 초동조치 (계기진도 기준)",
-      sub: "계기진도 Ⅲ(주의) · Ⅳ(경계) · Ⅴ 이상(심각) 감지 시",
-      steps: [
-        "1. [진동 중] 튼튼한 책상·탁자 아래로 대피해 머리와 목을 보호(유리창·캐비닛 이탈)",
-        "2. [진동 종료] 전기·가스 메인밸브 차단 및 출입문 개방해 대피로 확보",
-        "3. [계단 대피] 엘리베이터 절대 금지, 비상계단 이용해 지정 옥외 대피장소로 이동",
-        "4. [점검·보고] 대피 후 부서별·협력업체 인원 파악 및 건물 균열·승강기 안전점검 전 재진입 금지"
-      ],
-      tip: "지정 대피장소: 당산(당산서중) · 영등포(타임스퀘어 입구) · 부산(MG새마을금고) · 대구(남대구우체국 공터) · 광주(평화공원)"
-    },
-    {
-      id: "fire", label: "화재", color: "#b91c1c",
-      title: "화재 발생 즉시 초동조치",
-      sub: "화재 감지·연기 발생·비상벨 작동 시",
-      steps: [
-        "1. [전파·신고] '불이야' 외침 → 비상벨(발신기) 작동 → 119 신고 및 방재실 통보",
-        "2. [초기 진압] 불길이 천장에 닿기 전 초기 단계에만 소화기·옥내소화전으로 진압 시도",
-        "3. [설비 통제] 방재실 제연댐퍼 가동 · 공조 급기 중단(배연 가동) · 승강기 운행 중지",
-        "4. [신속 대피] 젖은 수건으로 코·입을 막고 낮은 자세로 비상계단 대피(방화문 닫기)"
-      ],
-      tip: "자위소방대(지휘·소화·대피·구호반) 즉시 가동 및 장애인·환자 대피 최우선 지원"
-    },
-    {
-      id: "blackout", label: "정전", color: "#475569",
-      title: "정전·승강기 갇힘 즉시 초동조치",
-      sub: "한전 정전 또는 구내 수변전 설비 이상 시",
-      steps: [
-        "1. [승강기 확인] 승강기 갇힘 여부 즉시 확인(탑승자 임의 탈출 금지, 비상인터폰 안심 안내 및 119·유지보수 신고)",
-        "2. [비상전원] 비상발전기 자동기동(10~20초 이내) 및 UPS 정상 가동 상태 확인",
-        "3. [핵심설비] 전산실·방재실·배수펌프 등 중요 부하 전원 공급 유지 확인",
-        "4. [복전 절차] 한전 복전 확인 후 메인 차단기부터 순차 투입(돌입전류·설비 이상 감시)"
-      ],
-      tip: "야간 정전 시 비상유도등·손전등 확보 및 계단 이동 안전 유도"
-    },
-    {
-      id: "dust", label: "미세먼지", color: "#d97706",
-      title: "고농도 미세먼지 보건관제 조치",
-      sub: "PM10 81↑ 또는 PM2.5 36↑ (생활·보건 관제 항목)",
-      steps: [
-        "1. [마스크 지급] 시설·미화·경비 등 옥외 근무자 KF80·KF94 보건용 마스크 즉시 지급·착용",
-        "2. [작업 조정] 매우나쁨(PM10 151↑ / PM2.5 76↑) 시 불필요한 옥외작업 단축·실내 전환",
-        "3. [실내 관리] 창문 밀폐 및 공기청정기·공조기 필터 가동 상태 점검",
-        "4. [건강 관리] 옥외작업 후 손·얼굴 세척 및 충분한 수분 섭취 안내"
-      ],
-      tip: "미세먼지는 보건관제 항목으로 공식 재난 푸시(경계·심각)와 분리 운영"
-    },
-    {
-      id: "food", label: "식중독", color: "#059669",
-      title: "식중독 예방 위생관제 조치",
-      sub: "식중독 지수 71 이상 경고/위험 시 (구내식당 중점)",
-      steps: [
-        "1. [식자재 검수] 납품 식재료 신선도·유통기한 확인 및 냉장(5℃↓)·냉동(-18℃↓) 온도 점검",
-        "2. [조리 위생] 육류 75℃·어패류 85℃ 이상 1분 이상 충분히 가열, 비가열·생식 메뉴 지양",
-        "3. [교차오염 차단] 칼·도마 육류/어류/채소 구분 사용 및 조리 전·후 30초 이상 손씻기",
-        "4. [보존식 관리] 배식 완료 후 보존식 규정 온도 보관 및 구내식당·탕비실 정수기 위생 점검"
-      ],
-      tip: "집단 설사·구토 증상 발생 시 즉시 보건소 신고 및 안전보건관리팀 보고"
-    }
-  ];
-  let currentQuickActionId = "rain";
-
-  function openQuickActionModal(id) {
-    if (id) currentQuickActionId = id;
-    renderQuickActionModal();
-    document.getElementById("quickActionModal").classList.add("open");
-  }
-  function closeQuickActionModal(e) {
-    if (e && e.target !== document.getElementById("quickActionModal")) return;
-    document.getElementById("quickActionModal").classList.remove("open");
-  }
-  function selectQuickAction(id) {
-    currentQuickActionId = id;
-    renderQuickActionModal();
-  }
-  function renderQuickActionModal() {
-    document.getElementById("quickActionTabs").innerHTML = QUICK_ACTIONS.map(q =>
-      `<button class="tab-btn ${q.id === currentQuickActionId ? "active" : ""}" onclick="selectQuickAction('${q.id}')">${q.label}</button>`
-    ).join("");
-    const q = QUICK_ACTIONS.find(item => item.id === currentQuickActionId) || QUICK_ACTIONS[0];
-    document.getElementById("quickActionBody").innerHTML = `
-      <div class="poster-card">
-        <div class="poster-card-top" style="background:${q.color};">
-          <h3>${q.title}</h3>
-          <p>${q.sub}</p>
-        </div>
-        <ul class="poster-card-list">${q.steps.map(s => `<li>${s}</li>`).join("")}</ul>
-        <div class="poster-card-tip"><strong>${q.tip}</strong></div>
-      </div>
-    `;
-  }
-</script>
-</body></html>
+      </body></html>
     `);
     win.document.close();
   }
@@ -4264,5 +4122,148 @@ ${POSID_MANUAL}
     </div>
   </div>
 </div>
+
+<!-- AI 없이 즉시 열람 가능한 재난유형별 초동조치 카드 모달 -->
+<div class="modal-overlay" id="quickActionModal" onclick="closeQuickActionModal(event)">
+  <div class="modal-box" style="max-width:760px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>재난유형별 즉시 초동조치 카드 (매뉴얼 개정10호)</h2>
+      <button class="modal-close" onclick="closeQuickActionModal()" title="닫기">&times;</button>
+    </div>
+    <div class="poster-tabs" id="quickActionTabs"></div>
+    <div class="poster-body" id="quickActionBody" style="text-align:left;"></div>
+  </div>
+</div>
+<script>
+  const QUICK_ACTIONS = [
+    {
+      id: "rain", label: "풍수해·침수", color: "#0369a1",
+      title: "집중호우·태풍·침수 즉시 초동조치",
+      sub: "강수 30mm/h·풍속 14m/s 이상 또는 호우·태풍특보 발효 시",
+      steps: [
+        "1. [배수·방호] 지하주차장·진입로 차수판 및 모래주머니 즉시 설치, 집수정 배수펌프 가동 확인",
+        "2. [낙하물 통제] 옥외 간판·실외기·현수막 결속 확인 및 보행자 낙하물 위험구역 통제",
+        "3. [핵심시설 보호] 지하 전기실·기계실 누수 수시 순찰, 침수 징후 시 감전 예방 위해 전원 차단",
+        "4. [작업 통제] 옥외 점검·미화 작업 즉시 중지, 복구 작업 시 반드시 2인 1조 투입"
+      ],
+      tip: "비상 시 각 회관 방재실 즉시 연락 및 안전보건관리팀 유선 보고"
+    },
+    {
+      id: "heat", label: "폭염", color: "#dc2626",
+      title: "폭염·온열질환 즉시 초동조치",
+      sub: "체감온도 33℃(주의) · 35℃(경계) · 38℃(심각) 도달 시",
+      steps: [
+        "1. [작업 조정] 33℃↑ 매 2시간 20분 이상 휴식 / 35℃↑ 무더위 시간대(14~17시) 옥외작업 중지 / 38℃↑ 전면 중지",
+        "2. [물·그늘] 시원한 식수·식염포도당·보냉장구 지급 및 냉방 휴게공간 즉시 개방",
+        "3. [취약구역] 구내식당 조리실 환기팬·냉방기 가동 상태 및 옥외 근무자 건강 수시 확인",
+        "4. [응급처치] 의식 없으면 즉시 119 신고(수분 섭취 금지) / 의식 있으면 시원한 곳 이동 후 수분 공급"
+      ],
+      tip: "어지럼증·두통·구토 호소 시 즉시 작업 중단 및 보호조치"
+    },
+    {
+      id: "cold", label: "한파·대설", color: "#0284c7",
+      title: "한파·대설·동파 즉시 초동조치",
+      sub: "체감온도 -10℃(주의) · -15℃(경계) · -20℃(심각) 또는 대설특보 시",
+      steps: [
+        "1. [제설·결빙] 출입구·계단·주차장 경사로 제설제 사전 살포 및 미끄럼 주의 표지판 설치",
+        "2. [동파 방지] 옥외 수도·소화배관·계량기 보온재 점검 및 취약 구간 퇴수·보온 조치",
+        "3. [근로자 보호] 새벽 출근 미화·시설 근무자 방한장구 착용 및 옥외작업 단축·중지",
+        "4. [화재 예방] 개인 전열기구·멀티탭 과부하 점검 및 퇴근 전 전원 차단 확인"
+      ],
+      tip: "대설 시 대중교통 이용 안내 및 지사별 비상연락망 유지"
+    },
+    {
+      id: "eq", label: "지진", color: "#b45309",
+      title: "지진 발생 즉시 초동조치 (계기진도 기준)",
+      sub: "계기진도 Ⅲ(주의) · Ⅳ(경계) · Ⅴ 이상(심각) 감지 시",
+      steps: [
+        "1. [진동 중] 튼튼한 책상·탁자 아래로 대피해 머리와 목을 보호(유리창·캐비닛 이탈)",
+        "2. [진동 종료] 전기·가스 메인밸브 차단 및 출입문 개방해 대피로 확보",
+        "3. [계단 대피] 엘리베이터 절대 금지, 비상계단 이용해 지정 옥외 대피장소로 이동",
+        "4. [점검·보고] 대피 후 부서별·협력업체 인원 파악 및 건물 균열·승강기 안전점검 전 재진입 금지"
+      ],
+      tip: "지정 대피장소: 당산(당산서중) · 영등포(타임스퀘어 입구) · 부산(MG새마을금고) · 대구(남대구우체국 공터) · 광주(평화공원)"
+    },
+    {
+      id: "fire", label: "화재", color: "#b91c1c",
+      title: "화재 발생 즉시 초동조치",
+      sub: "화재 감지·연기 발생·비상벨 작동 시",
+      steps: [
+        "1. [전파·신고] '불이야' 외침 → 비상벨(발신기) 작동 → 119 신고 및 방재실 통보",
+        "2. [초기 진압] 불길이 천장에 닿기 전 초기 단계에만 소화기·옥내소화전으로 진압 시도",
+        "3. [설비 통제] 방재실 제연댐퍼 가동 · 공조 급기 중단(배연 가동) · 승강기 운행 중지",
+        "4. [신속 대피] 젖은 수건으로 코·입을 막고 낮은 자세로 비상계단 대피(방화문 닫기)"
+      ],
+      tip: "자위소방대(지휘·소화·대피·구호반) 즉시 가동 및 장애인·환자 대피 최우선 지원"
+    },
+    {
+      id: "blackout", label: "정전", color: "#475569",
+      title: "정전·승강기 갇힘 즉시 초동조치",
+      sub: "한전 정전 또는 구내 수변전 설비 이상 시",
+      steps: [
+        "1. [승강기 확인] 승강기 갇힘 여부 즉시 확인(탑승자 임의 탈출 금지, 비상인터폰 안심 안내 및 119·유지보수 신고)",
+        "2. [비상전원] 비상발전기 자동기동(10~20초 이내) 및 UPS 정상 가동 상태 확인",
+        "3. [핵심설비] 전산실·방재실·배수펌프 등 중요 부하 전원 공급 유지 확인",
+        "4. [복전 절차] 한전 복전 확인 후 메인 차단기부터 순차 투입(돌입전류·설비 이상 감시)"
+      ],
+      tip: "야간 정전 시 비상유도등·손전등 확보 및 계단 이동 안전 유도"
+    },
+    {
+      id: "dust", label: "미세먼지", color: "#d97706",
+      title: "고농도 미세먼지 보건관제 조치",
+      sub: "PM10 81↑ 또는 PM2.5 36↑ (생활·보건 관제 항목)",
+      steps: [
+        "1. [마스크 지급] 시설·미화·경비 등 옥외 근무자 KF80·KF94 보건용 마스크 즉시 지급·착용",
+        "2. [작업 조정] 매우나쁨(PM10 151↑ / PM2.5 76↑) 시 불필요한 옥외작업 단축·실내 전환",
+        "3. [실내 관리] 창문 밀폐 및 공기청정기·공조기 필터 가동 상태 점검",
+        "4. [건강 관리] 옥외작업 후 손·얼굴 세척 및 충분한 수분 섭취 안내"
+      ],
+      tip: "미세먼지는 보건관제 항목으로 공식 재난 푸시(경계·심각)와 분리 운영"
+    },
+    {
+      id: "food", label: "식중독", color: "#059669",
+      title: "식중독 예방 위생관제 조치",
+      sub: "식중독 지수 71 이상 경고/위험 시 (구내식당 중점)",
+      steps: [
+        "1. [식자재 검수] 납품 식재료 신선도·유통기한 확인 및 냉장(5℃↓)·냉동(-18℃↓) 온도 점검",
+        "2. [조리 위생] 육류 75℃·어패류 85℃ 이상 1분 이상 충분히 가열, 비가열·생식 메뉴 지양",
+        "3. [교차오염 차단] 칼·도마 육류/어류/채소 구분 사용 및 조리 전·후 30초 이상 손씻기",
+        "4. [보존식 관리] 배식 완료 후 보존식 규정 온도 보관 및 구내식당·탕비실 정수기 위생 점검"
+      ],
+      tip: "집단 설사·구토 증상 발생 시 즉시 보건소 신고 및 안전보건관리팀 보고"
+    }
+  ];
+  let currentQuickActionId = "rain";
+
+  function openQuickActionModal(id) {
+    if (id) currentQuickActionId = id;
+    renderQuickActionModal();
+    document.getElementById("quickActionModal").classList.add("open");
+  }
+  function closeQuickActionModal(e) {
+    if (e && e.target !== document.getElementById("quickActionModal")) return;
+    document.getElementById("quickActionModal").classList.remove("open");
+  }
+  function selectQuickAction(id) {
+    currentQuickActionId = id;
+    renderQuickActionModal();
+  }
+  function renderQuickActionModal() {
+    document.getElementById("quickActionTabs").innerHTML = QUICK_ACTIONS.map(q =>
+      `<button class="tab-btn ${q.id === currentQuickActionId ? "active" : ""}" onclick="selectQuickAction('${q.id}')">${q.label}</button>`
+    ).join("");
+    const q = QUICK_ACTIONS.find(item => item.id === currentQuickActionId) || QUICK_ACTIONS[0];
+    document.getElementById("quickActionBody").innerHTML = `
+      <div class="poster-card">
+        <div class="poster-card-top" style="background:${q.color};">
+          <h3>${q.title}</h3>
+          <p>${q.sub}</p>
+        </div>
+        <ul class="poster-card-list">${q.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+        <div class="poster-card-tip"><strong>${q.tip}</strong></div>
+      </div>
+    `;
+  }
+</script>
 </body>
 </html>
