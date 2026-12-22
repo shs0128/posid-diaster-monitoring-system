@@ -1863,7 +1863,6 @@
     if (text.includes("한파") || text.includes("대설")) return "cold";
     if (text.includes("호우") || text.includes("태풍") || text.includes("강풍") || text.includes("침수")) return "rain";
     if (text.includes("미세먼지") || text.includes("황사")) return "dust";
-    if (text.includes("식중독")) return "food";
     return null;
   }
 
@@ -1944,7 +1943,7 @@
       if (month >= 11 || month <= 2) {
         seasonal = "[동절기 안전수칙] 출입구·계단 결빙 미끄럼 주의 및 옥외 배관 동파 방지 점검   |   전열기구 퇴근 전 전원 차단 확인   |   미세먼지 나쁨 시 옥외작업자 KF94 마스크 착용";
       } else if (month >= 6 && month <= 8) {
-        seasonal = "[하절기 안전수칙] 폭염 시 물·그늘·휴식 3대 수칙 준수   |   집중호우 대비 옥상·지하주차장 배수로 사전 점검   |   구내식당 식중독 예방 위생관리 철저";
+        seasonal = "[하절기 안전수칙] 폭염 시 물·그늘·휴식 3대 수칙 준수   |   집중호우 대비 옥상·지하주차장 배수로 사전 점검   |   고농도 오존·자외선 시 옥외작업 단축 및 휴식 권고";
       } else {
         seasonal = "[환절기 안전수칙] 강풍·낙하물 취약 시설물 수시 점검   |   작업 전 위험성평가 및 개인보호구 착용 철저   |   비상구·소화기 위치 상시 확인";
       }
@@ -2572,17 +2571,6 @@
       tip: "현장 중점: 시설·미화·경비 협력업체 옥외 근무자 방진마스크 우선 지급"
     },
     {
-      id: "food", label: "식중독", title: "식중독 예방 6대 수칙 (구내식당 중점)",
-      subtitle: "하절기·고온다습 환경 · 구내식당 급식 위생 강화", color: "#059669", img: "식중독.jpg",
-      steps: [
-        "1. [손씻기] 조리 전·후 흐르는 물에 비누로 30초 이상 손을 씻습니다.",
-        "2. [익혀먹기] 육류는 중심온도 75℃(어패류 85℃)에서 1분 이상 충분히 가열합니다.",
-        "3. [구분사용] 칼·도마는 육류·어류·채소용으로 구분하여 교차오염을 차단합니다.",
-        "4. [보관온도] 냉장식품은 5℃ 이하, 냉동식품은 -18℃ 이하를 유지하고 보존식을 철저히 관리합니다."
-      ],
-      tip: "현장 중점: 경고/위험 단계 시 구내식당 비가열·생식 메뉴 지양 및 식자재 검수 강화"
-    },
-    {
       id: "earthquake", label: "지진", title: "지진 발생 시 긴급 대피 행동요령",
       subtitle: "흔들림 시 머리 보호 · 진동 종료 후 옥외 집결지 대피", color: "#b45309", img: "지진.jpg",
       steps: [
@@ -2761,22 +2749,66 @@
 
   async function fetchGitHubImage(fileName) {
     if (posterCache[fileName]) return posterCache[fileName];
-    const encoded = encodeURIComponent(fileName);
-    const urls = [
-      ...(location.protocol.startsWith("http") ? [`./posters/posters/${encoded}`] : []),
-      `${PAGES_BASE}/posters/posters/${encoded}`,
-      `${RAW_BASE}/posters/posters/${encoded}`
+
+    // 한글 파일명 NFC(Windows)·NFD(macOS) 정규화 및 폴더 경로(posters/posters, posters, 루트) 모두 탐색
+    const nameVariants = Array.from(new Set([fileName.normalize("NFC"), fileName.normalize("NFD")]));
+    const prefixes = [
+      ...(location.protocol.startsWith("http") ? ["./posters/posters", "./posters", "."] : []),
+      `${PAGES_BASE}/posters/posters`,
+      `${PAGES_BASE}/posters`,
+      `${RAW_BASE}/posters/posters`,
+      `${RAW_BASE}/posters`
     ];
-    for (const url of urls) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) continue;
+
+    for (const prefix of prefixes) {
+      for (const variant of nameVariants) {
+        const url = `${prefix}/${encodeURIComponent(variant)}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const ct = (res.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("text/html")) continue;
+          const blob = await res.blob();
+          if (!blob || blob.size === 0) continue;
+          const objUrl = URL.createObjectURL(blob);
+          posterCache[fileName] = objUrl;
+          return objUrl;
+        } catch {}
+      }
+    }
+
+    // 최후 안전장치: GitHub Contents API로 폴더 내 실제 파일명(대소문자·확장자·NFD 포함) 자동 매칭
+    if (!posterListCache) {
+      posterListCache = [];
+      for (const dirPath of ["posters/posters", "posters"]) {
+        try {
+          const dirRes = await fetch(`${API_BASE}/${dirPath}?t=${Date.now()}`);
+          if (dirRes.ok) {
+            const list = await dirRes.json();
+            if (Array.isArray(list)) posterListCache.push(...list);
+          }
+        } catch {}
+      }
+    }
+
+    const targetFull = fileName.normalize("NFC").toLowerCase();
+    const targetBase = targetFull.replace(/\.[^.]+$/, "");
+    const fileItem = posterListCache.find(f => {
+      if (!f || !f.name) return false;
+      const norm = f.name.normalize("NFC").toLowerCase();
+      return norm === targetFull || norm.replace(/\.[^.]+$/, "") === targetBase;
+    });
+
+    if (fileItem && fileItem.download_url) {
+      const res = await fetch(fileItem.download_url);
+      if (res.ok) {
         const blob = await res.blob();
         const objUrl = URL.createObjectURL(blob);
         posterCache[fileName] = objUrl;
         return objUrl;
-      } catch {}
+      }
     }
+
     throw new Error(`이미지 로드 실패 (${fileName})`);
   }
 
@@ -4370,18 +4402,6 @@ ${POSID_MANUAL}
         "4. [건강 관리] 옥외작업 후 손·얼굴 세척 및 충분한 수분 섭취 안내"
       ],
       tip: "미세먼지는 보건관제 항목으로 공식 재난 푸시(경계·심각)와 분리 운영"
-    },
-    {
-      id: "food", label: "식중독", color: "#059669",
-      title: "식중독 예방 위생관제 조치",
-      sub: "하절기 고온다습 환경 · 구내식당 위생 특별점검 시",
-      steps: [
-        "1. [식자재 검수] 납품 식재료 신선도·유통기한 확인 및 냉장(5℃↓)·냉동(-18℃↓) 온도 점검",
-        "2. [조리 위생] 육류 75℃·어패류 85℃ 이상 1분 이상 충분히 가열, 비가열·생식 메뉴 지양",
-        "3. [교차오염 차단] 칼·도마 육류/어류/채소 구분 사용 및 조리 전·후 30초 이상 손씻기",
-        "4. [보존식 관리] 배식 완료 후 보존식 규정 온도 보관 및 구내식당·탕비실 정수기 위생 점검"
-      ],
-      tip: "집단 설사·구토 증상 발생 시 즉시 보건소 신고 및 안전보건관리팀 보고"
     }
   ];
   let currentQuickActionId = "rain";
