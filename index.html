@@ -503,6 +503,8 @@
   .hero-temp-main { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-main); line-height: 1.1; }
   .hero-temp-main small { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
   .wx-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+  .wx-src-note { display: inline-block; margin-left: 4px; font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: rgba(100, 116, 139, 0.16); color: #475569; }
+  [data-theme="dark"] .wx-src-note { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
   .hero-temp-feels { font-size: 13px; font-weight: 600; color: var(--text-sub); text-align: right; }
   .hero-temp-feels strong { font-size: 15px; color: var(--text-main); }
 
@@ -2239,6 +2241,18 @@
     return "bar-good";
   }
 
+  // 기상청 실황 대체 여부 표시 (fcst: 초단기예보 대체 / prev: 직전 수집값 유지)
+  function getWxSourceNote(w) {
+    if (!w || !w.source) return "";
+    if (w.source === "fcst") return `<span class="wx-src-note" title="기상청 실황 수집 실패로 초단기예보 값을 표시 중">예보값 대체</span>`;
+    if (w.source === "prev") {
+      const m = String(w.observedAt || "").match(/(\d{2}):(\d{2})/);
+      const t = m ? `${m[1]}:${m[2]}` : "직전";
+      return `<span class="wx-src-note" title="기상청 수집 일시 실패로 직전 수집값을 유지 중">${t} 기준 유지</span>`;
+    }
+    return "";
+  }
+
   function getWeatherVisual(w) {
     const pty = Number(w.pty || 0);
     const sky = Number(w.sky || 1);
@@ -2470,7 +2484,7 @@
                   <div class="hero-temp-main">${r.weather.temp}<small>℃</small></div>
                   ${formatDelta(d.temp)}
                 </div>
-                <div class="wx-label">${wx.label}</div>
+                <div class="wx-label">${wx.label}${getWxSourceNote(r.weather)}</div>
               </div>
             </div>
             <div class="hero-temp-feels">체감온도<br><strong>${r.weather.feelsLike}℃</strong></div>
@@ -3934,6 +3948,61 @@ ${POSID_MANUAL}
     });
   }
 
+  // ===== 추이 그래프 결측 처리: 가짜 0값 제거 + 빠진 30분 슬롯을 빈칸으로 채워 시간 간격 유지 =====
+  function parseTrendLabel(t, refYear) {
+    const m = String(t || "").match(/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/);
+    if (!m) return null;
+    const now = new Date();
+    let year = refYear || now.getFullYear();
+    const d = new Date(year, Number(m[1]) - 1, Number(m[2]), Number(m[3]), Number(m[4]));
+    if (d.getTime() - now.getTime() > 7 * 24 * 3600 * 1000) d.setFullYear(year - 1); // 연말·연초 경계 보정
+    return d;
+  }
+  function fmtTrendLabel(d) {
+    const p2 = (n) => String(n).padStart(2, "0");
+    return `${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  }
+  function normalizePastSeries(series) {
+    const WX_KEYS = ["temp", "feels", "rain", "wind"];
+    const AIR_KEYS = ["pm10", "pm25", "o3"];
+    // 1) 기온이 없는(수집실패) 기록의 강수·풍속 0값은 가짜이므로 결측 처리 (기존 누적분 포함)
+    const cleaned = series.map(p => {
+      const q = { ...p };
+      if (q.src === "gap" || typeof q.temp !== "number") WX_KEYS.forEach(k => { q[k] = null; });
+      return q;
+    });
+    // 2) 30분 주기 기준 45분 넘게 빈 구간은 빈 슬롯을 끼워 넣어 가로축 시간 간격을 실제와 맞춤
+    const out = [];
+    let missing = 0;
+    for (let i = 0; i < cleaned.length; i++) {
+      const cur = cleaned[i];
+      if (i > 0) {
+        const a = parseTrendLabel(cleaned[i - 1].t);
+        const b = parseTrendLabel(cur.t);
+        if (a && b) {
+          const gapMin = (b - a) / 60000;
+          if (gapMin > 45 && gapMin < 48 * 60) {
+            const slots = Math.round(gapMin / 30) - 1;
+            for (let k = 1; k <= slots; k++) {
+              const blank = { t: fmtTrendLabel(new Date(a.getTime() + k * 30 * 60000)), src: "gap" };
+              [...WX_KEYS, ...AIR_KEYS].forEach(key => { blank[key] = null; });
+              out.push(blank);
+              missing++;
+            }
+          }
+        }
+      }
+      if (cur.src === "gap" || typeof cur.temp !== "number") missing++;
+      out.push(cur);
+    }
+    return { series: out, missing };
+  }
+  // 결측 구간은 회색 점선으로 이어 표시 (Chart.js segment 스타일)
+  const GAP_SEGMENT = {
+    borderDash: ctx => (ctx.p0.skip || ctx.p1.skip) ? [3, 4] : undefined,
+    borderColor: ctx => (ctx.p0.skip || ctx.p1.skip) ? "rgba(148, 163, 184, 0.9)" : undefined
+  };
+
   function renderTrendChart() {
     if (typeof Chart === "undefined") return;
     const canvas = document.getElementById("trendChartCanvas");
@@ -3963,6 +4032,9 @@ ${POSID_MANUAL}
       }];
     }
 
+    const norm = normalizePastSeries(pastSeries);
+    pastSeries = norm.series;
+    const missingCount = norm.missing;
     const pastLen = pastSeries.length;
     const useForecast = currentTrendMetric !== "air" && currentTrendMetric !== "o3" && fcstSeries.length > 0;
     const fcstLen = useForecast ? fcstSeries.length : 0;
@@ -3980,7 +4052,11 @@ ${POSID_MANUAL}
     const buildForecastLineArr = (fn) => {
       if (!useForecast) return [];
       const arr = Array(pastLen).fill(null);
-      if (pastLen > 0) arr[pastLen - 1] = fn(pastSeries[pastLen - 1]);
+      // 마지막 '유효' 실측점에서 예측선을 이어줌 (마지막 기록이 결측이어도 끊기지 않게)
+      for (let i = pastLen - 1; i >= 0; i--) {
+        const v = fn(pastSeries[i]);
+        if (typeof v === "number") { arr[i] = v; break; }
+      }
       return [...arr, ...fcstSeries.map(fn)];
     };
     const buildForecastBarArr = (fn) => {
@@ -4008,8 +4084,10 @@ ${POSID_MANUAL}
           backgroundColor: "rgba(239, 68, 68, 0.12)",
           borderWidth: 2.5,
           tension: 0.3,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
           fill: true,
-          pointRadius: pastLen <= 2 ? 4.5 : 2
+          pointRadius: (pastLen - missingCount) <= 2 ? 4.5 : 2
         },
         {
           label: "체감온도 실측 (℃)",
@@ -4018,7 +4096,9 @@ ${POSID_MANUAL}
           backgroundColor: "transparent",
           borderWidth: 2,
           tension: 0.3,
-          pointRadius: pastLen <= 2 ? 4 : 1.8
+          spanGaps: true,
+          segment: GAP_SEGMENT,
+          pointRadius: (pastLen - missingCount) <= 2 ? 4 : 1.8
         }
       ];
       if (useForecast) {
@@ -4031,6 +4111,10 @@ ${POSID_MANUAL}
             borderWidth: 2.5,
             borderDash: [6, 4],
             tension: 0.3,
+            spanGaps: true,
+            segment: GAP_SEGMENT,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
             fill: true,
             pointRadius: 2
           },
@@ -4042,6 +4126,10 @@ ${POSID_MANUAL}
             borderWidth: 2,
             borderDash: [4, 4],
             tension: 0.3,
+            spanGaps: true,
+            segment: GAP_SEGMENT,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
             pointRadius: 1.8
           }
         );
@@ -4089,8 +4177,10 @@ ${POSID_MANUAL}
           backgroundColor: "rgba(16, 185, 129, 0.14)",
           borderWidth: 2.5,
           tension: 0.3,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
           fill: true,
-          pointRadius: pastLen <= 2 ? 4.5 : 2
+          pointRadius: (pastLen - missingCount) <= 2 ? 4.5 : 2
         }
       ];
       if (useForecast) {
@@ -4102,6 +4192,8 @@ ${POSID_MANUAL}
           borderWidth: 2.5,
           borderDash: [6, 4],
           tension: 0.3,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
           fill: true,
           pointRadius: 2
         });
@@ -4117,8 +4209,10 @@ ${POSID_MANUAL}
           backgroundColor: "rgba(6, 182, 212, 0.14)",
           borderWidth: 2.5,
           tension: 0.3,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
           fill: true,
-          pointRadius: pastLen <= 2 ? 4.5 : 2
+          pointRadius: (pastLen - missingCount) <= 2 ? 4.5 : 2
         }
       ];
     } else {
@@ -4132,8 +4226,10 @@ ${POSID_MANUAL}
           backgroundColor: "rgba(245, 158, 11, 0.12)",
           borderWidth: 2.5,
           tension: 0.3,
+          spanGaps: true,
+          segment: GAP_SEGMENT,
           fill: true,
-          pointRadius: pastLen <= 2 ? 4.5 : 2
+          pointRadius: (pastLen - missingCount) <= 2 ? 4.5 : 2
         },
         {
           label: "초미세먼지 PM2.5 (실측)",
@@ -4142,7 +4238,9 @@ ${POSID_MANUAL}
           backgroundColor: "transparent",
           borderWidth: 2,
           tension: 0.3,
-          pointRadius: pastLen <= 2 ? 4 : 1.8
+          spanGaps: true,
+          segment: GAP_SEGMENT,
+          pointRadius: (pastLen - missingCount) <= 2 ? 4 : 1.8
         }
       ];
     }
@@ -4176,6 +4274,10 @@ ${POSID_MANUAL}
       metaEl.textContent = `[${currentTrendSite}] 과거 실측 ${pastLen}건(실선) + 기상청 향후 24h 예측 ${fcstLen}건(점선) 연결 표시`;
     } else {
       metaEl.textContent = `[${currentTrendSite}] 실측 ${pastLen}건 표시 중 · 다음 자동 수집(collect.js) 완료 시 기상청 24h 예측이 연결됩니다.`;
+    }
+
+    if (missingCount > 0 && currentTrendMetric !== "air" && currentTrendMetric !== "o3") {
+      metaEl.textContent += ` · 수집 누락 ${missingCount}회(회색 점선 구간)`;
     }
 
     if (valuesForStat.length > 0) {
