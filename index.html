@@ -536,6 +536,9 @@
   }
   .metric-cell span.m-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
   .metric-cell strong { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-main); }
+  .snow-note { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #0284c7; line-height: 1.25; word-break: keep-all; }
+  [data-theme="dark"] .snow-note { color: #7dd3fc; }
+  body.kiosk-mode .snow-note { font-size: 12px; }
   .metric-cell .unit { display: inline; font-size: 11px; font-weight: 500; color: var(--text-muted); margin-left: 1px; }
   .metric-bar {
     position: absolute;
@@ -2241,6 +2244,43 @@
     return "bar-good";
   }
 
+  // ===== 겨울철(11~3월) 적설 칸: 자외선 칸 자리에 표시 (칸 수·카드 크기 유지) =====
+  // 월별 시연 중에는 시연 월 기준으로 판단
+  function isSnowSeason() {
+    const m = (typeof activeSimMonth !== "undefined" && activeSimMonth !== null) ? activeSimMonth : (new Date().getMonth() + 1);
+    return m >= 11 || m <= 3;
+  }
+
+  // 큰 숫자: 최근접 관측소의 현재 적설(관측) / 작은 줄: 단기예보 6시간 예상 신적설
+  function getSnowCellHtml(r) {
+    const obs = r?.snowObs;
+    const depth = typeof obs?.depth === "number" ? obs.depth : null;
+    const snow6h = typeof r?.forecast?.snow6h === "number" ? r.forecast.snow6h : 0;
+    const depthTxt = depth === null ? "-" : (depth % 1 === 0 ? String(depth) : depth.toFixed(1));
+
+    // 칸이 좁아 보조줄은 한 가지만: 예보가 있으면 '예상', 없으면 '오늘 신적설'
+    const todayNew = typeof obs?.today === "number" && obs.today > 0 ? obs.today : null;
+    let subHtml = "";
+    if (snow6h > 0) subHtml = `<span class="snow-note">❄ 예상 +${snow6h < 1 ? "1미만" : snow6h}cm</span>`;
+    else if (todayNew !== null) subHtml = `<span class="snow-note">❄ 오늘 +${todayNew}cm</span>`;
+
+    const tip = [
+      depth === null ? "현재 적설: 관측 자료 없음" : `현재 적설: ${obs.stnName} 관측소(${obs.distKm}km) 기준`,
+      todayNew !== null ? `오늘 신적설 +${todayNew}cm` : "",
+      "예상: 기상청 단기예보 6시간 신적설",
+      "기준 1cm↑ 제설 준비 · 5cm↑ 출입통제 검토"
+    ].filter(Boolean).join(" · ");
+
+    // 막대: 0(없음) / 0.1~(관측) / 1cm(제설 준비) / 5cm(통제 검토)
+    const barVal = depth === null ? (snow6h > 0 ? 0.1 : NaN) : depth;
+    return `<div class="metric-cell" data-tooltip="${tip}">
+              <span class="m-label">적설</span>
+              <strong class="${getLevelClass(depth, 1, 5)}">${depthTxt}${depth === null ? "" : `<span class="unit">cm</span>`}</strong>
+              ${subHtml}
+              <div class="metric-bar ${getBarClass(barVal, 0.1, 1, 5)}"></div>
+            </div>`;
+  }
+
   // 기상청 실황 대체 여부 표시 (fcst: 초단기예보 대체 / prev: 직전 수집값 유지)
   function getWxSourceNote(w) {
     if (!w || !w.source) return "";
@@ -2490,7 +2530,7 @@
             <div class="hero-temp-feels">체감온도<br><strong>${r.weather.feelsLike}℃</strong></div>
           </div>
           <div class="metric-grid">
-            <div class="metric-cell" data-tooltip="주의 10mm · 경계 30mm · 심각 50mm">
+            <div class="metric-cell" data-tooltip="주의 10mm · 경계 30mm · 심각 50mm (눈은 물 환산량)">
               <span class="m-label">강수량</span>
               <strong>${r.weather.rain}<span class="unit">mm</span></strong>
               <div class="metric-bar ${getBarClass(Number(r.weather.rain), 0.1, 10, 30)}"></div>
@@ -2500,11 +2540,11 @@
               <strong>${r.weather.wind}<span class="unit">m/s</span></strong> ${formatDelta(d.wind)}
               <div class="metric-bar ${getBarClass(Number(r.weather.wind), 4, 9, 14)}"></div>
             </div>
-            <div class="metric-cell" data-tooltip="보통 3~5 · 높음 6~7 · 매우높음 8+">
+            ${isSnowSeason() ? getSnowCellHtml(r) : `<div class="metric-cell" data-tooltip="보통 3~5 · 높음 6~7 · 매우높음 8+">
               <span class="m-label">자외선</span>
               <strong class="${getLevelClass(r.living.uv, 6, 8)}">${r.living.uv}</strong>
               <div class="metric-bar ${getBarClass(r.living.uv, 3, 6, 8)}"></div>
-            </div>
+            </div>`}
             <div class="metric-cell" data-tooltip="보통 31~80 · 나쁨 81~150 · 매우나쁨 151+${r.air.fallbackStation ? ` (인근 ${r.air.fallbackStation} 측정소 대체)` : ""}">
               <span class="m-label">미세먼지${r.air.fallbackStation ? "*" : ""}</span>
               <strong class="${getLevelClass(r.air.pm10, 81, 151)}">${r.air.pm10}</strong> ${formatDelta(d.pm10)}
@@ -3417,6 +3457,11 @@
       }];
 
       deltas[s.name] = { temp: 0, wind: 0, pm10: 0 };
+      // 시연용: 눈 관측(pty 3) 사업장은 강수량의 약 1.2배를 6시간 예상 적설로 표시
+      if (s.w && (s.w.pty === 3 || s.w.pty === 7)) {
+        results[results.length - 1].forecast = { snow6h: Number(((s.w.rain || 1) * 1.2).toFixed(1)) };
+        results[results.length - 1].snowObs = { depth: Number(((s.w.rain || 1) * 1.6).toFixed(1)), today: Number(((s.w.rain || 1) * 0.9).toFixed(1)), stnName: "시연", distKm: 0 };
+      }
     });
 
     const btn = document.getElementById("simBtn");
