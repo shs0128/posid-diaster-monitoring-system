@@ -369,7 +369,10 @@
   }
 
   /* 4단계 현황 요약 바 */
-  .summary-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .dot-stale { background: #64748b; }
+  .summary-item.stale-item { display: none; border-color: #94a3b8; }
+  .summary-item.stale-item.show { display: flex; }
   .summary-item {
     background: var(--surface);
     border: 2px solid var(--border);
@@ -1378,6 +1381,10 @@
       <span class="summary-label"><span class="dot dot-red"></span>심각 (4단계)</span>
       <div class="summary-count" id="cntRed">0<span>개소</span></div>
     </div>
+    <div class="summary-item stale-item" id="summaryStaleItem" data-level="수집실패" onclick="toggleLevelFilter('수집실패')" title="수집 실패 사업장 보기">
+      <span class="summary-label"><span class="dot dot-stale"></span>수집실패</span>
+      <div class="summary-count" id="cntStale">0<span>개소</span></div>
+    </div>
   </div>
 
   <!-- 5개 사업장 카드 -->
@@ -1978,7 +1985,7 @@
 
   function getSimTyphoonData() {
     return {
-      name: "제11호 태풍 힌남노(모의)",
+      name: "모의 태풍 (가상 북상 경로)",
       points: [
         { lat: 28.5, lon: 127.8, time: "현재", wind: 45, rad: 350, type: "curr" },
         { lat: 31.8, lon: 128.4, time: "+24h 예상", wind: 43, rad: 330, type: "fcst" },
@@ -2463,18 +2470,18 @@
               <strong class="${getLevelClass(r.living.uv, 6, 8)}">${r.living.uv}</strong>
               <div class="metric-bar ${getBarClass(r.living.uv, 3, 6, 8)}"></div>
             </div>
-            <div class="metric-cell" data-tooltip="보통 31~80 · 나쁨 81~150 · 매우나쁨 151+">
-              <span class="m-label">미세먼지</span>
+            <div class="metric-cell" data-tooltip="보통 31~80 · 나쁨 81~150 · 매우나쁨 151+${r.air.fallbackStation ? ` (인근 ${r.air.fallbackStation} 측정소 대체)` : ""}">
+              <span class="m-label">미세먼지${r.air.fallbackStation ? "*" : ""}</span>
               <strong class="${getLevelClass(r.air.pm10, 81, 151)}">${r.air.pm10}</strong> ${formatDelta(d.pm10)}
               <div class="metric-bar ${getBarClass(r.air.pm10, 31, 81, 151)}"></div>
             </div>
-            <div class="metric-cell" data-tooltip="보통 16~35 · 나쁨 36~75 · 매우나쁨 76+">
-              <span class="m-label">초미세</span>
+            <div class="metric-cell" data-tooltip="보통 16~35 · 나쁨 36~75 · 매우나쁨 76+${r.air.fallbackStation ? ` (인근 ${r.air.fallbackStation} 측정소 대체)` : ""}">
+              <span class="m-label">초미세${r.air.fallbackStation ? "*" : ""}</span>
               <strong class="${getLevelClass(r.air.pm25, 36, 76)}">${r.air.pm25}</strong>
               <div class="metric-bar ${getBarClass(r.air.pm25, 16, 36, 76)}"></div>
             </div>
-            <div class="metric-cell" data-tooltip="에어코리아 공식 · 나쁨 0.091+(휴식) · 주의보 0.12+(작업 단축)">
-              <span class="m-label">오존</span>
+            <div class="metric-cell" data-tooltip="에어코리아 공식 · 나쁨 0.091+(휴식) · 주의보 0.12+(작업 단축)${r.air.fallbackStation ? ` (인근 ${r.air.fallbackStation} 측정소 대체)` : ""}">
+              <span class="m-label">오존${r.air.fallbackStation ? "*" : ""}</span>
               <strong class="${getLevelClass(r.air.o3, 0.091, 0.12)}">${r.air.o3 ?? "-"}</strong>${typeof r.air.o3 === "number" ? `<span class="unit">ppm</span>` : ""}
               <div class="metric-bar ${getBarClass(r.air.o3, 0.031, 0.091, 0.12)}"></div>
             </div>
@@ -2566,7 +2573,7 @@
     },
     {
       id: "food", label: "식중독", title: "식중독 예방 6대 수칙 (구내식당 중점)",
-      subtitle: "식중독 지수 71 이상(경고/위험) · 급식 위생 강화", color: "#059669", img: "식중독.jpg",
+      subtitle: "하절기·고온다습 환경 · 구내식당 급식 위생 강화", color: "#059669", img: "식중독.jpg",
       steps: [
         "1. [손씻기] 조리 전·후 흐르는 물에 비누로 30초 이상 손을 씻습니다.",
         "2. [익혀먹기] 육류는 중심온도 75℃(어패류 85℃)에서 1분 이상 충분히 가열합니다.",
@@ -2634,12 +2641,12 @@
   }
 
   const HAZARD_PRESETS = {
-    rain: { wrn: "호우경보, 강풍주의보", temp: 24, feels: 26, reh: 95, rain: 42, wind: 15, pm10: 18, pm25: 9, uv: 1, food: 68, action: "호우/강풍 경계 - 배수로·차수판 및 옥외시설 긴급점검" },
-    heat: { wrn: "폭염경보", temp: 36.5, feels: 38.5, reh: 65, rain: 0, wind: 1.8, pm10: 45, pm25: 22, uv: 10, food: 88, action: "극한 폭염 - 옥외작업 전면 중지 및 온열질환 비상대응" },
-    cold: { wrn: "한파경보, 대설경보", temp: -13.5, feels: -18.0, reh: 60, rain: 5, wind: 6.5, pm10: 25, pm25: 12, uv: 2, food: 15, action: "한파/대설 경계 - 옥외작업 중지 및 동파·결빙 긴급점검" },
-    wind: { wrn: "강풍경보, 태풍경보", temp: 22, feels: 20, reh: 85, rain: 28, wind: 22, pm10: 15, pm25: 8, uv: 2, food: 55, action: "극한 강풍 발생 - 옥외작업 전면 중지 및 낙하물·시설물 긴급대응" },
-    dust: { wrn: "미세먼지 경보", temp: 16, feels: 16, reh: 45, rain: 0, wind: 2.0, pm10: 185, pm25: 92, uv: 5, food: 40, action: "미세먼지 매우나쁨 - 옥외작업 중지 및 방진마스크 지급" },
-    earthquake: { wrn: "지진 긴급재난문자 (규모 5.0)", temp: 14.5, feels: 14.0, reh: 50, rain: 0, wind: 2.2, pm10: 32, pm25: 16, uv: 3, food: 35, action: "지진 발생 비상대응 - 책상 아래 대피, 진동 종료 후 비상계단 대피 및 전기·가스·구조물 긴급점검" }
+    rain: { wrn: "호우경보, 강풍주의보", temp: 24, feels: 26, reh: 95, rain: 42, wind: 15, pm10: 18, pm25: 9, o3: 0.032, uv: 1, action: "호우/강풍 경계 - 배수로·차수판 및 옥외시설 긴급점검" },
+    heat: { wrn: "폭염경보", temp: 36.5, feels: 38.5, reh: 65, rain: 0, wind: 1.8, pm10: 45, pm25: 22, o3: 0.124, uv: 10, action: "극한 폭염 - 옥외작업 전면 중지 및 온열질환 비상대응" },
+    cold: { wrn: "한파경보, 대설경보", temp: -13.5, feels: -18.0, reh: 60, rain: 5, wind: 6.5, pm10: 25, pm25: 12, o3: 0.021, uv: 2, action: "한파/대설 경계 - 옥외작업 중지 및 동파·결빙 긴급점검" },
+    wind: { wrn: "강풍경보, 태풍경보", temp: 22, feels: 20, reh: 85, rain: 28, wind: 22, pm10: 15, pm25: 8, o3: 0.028, uv: 2, action: "극한 강풍 발생 - 옥외작업 전면 중지 및 낙하물·시설물 긴급대응" },
+    dust: { wrn: "미세먼지 경보", temp: 16, feels: 16, reh: 45, rain: 0, wind: 2.0, pm10: 185, pm25: 92, o3: 0.052, uv: 5, action: "미세먼지 매우나쁨 - 옥외작업 중지 및 방진마스크 지급" },
+    earthquake: { wrn: "지진 긴급재난문자 (규모 5.0)", temp: 14.5, feels: 14.0, reh: 50, rain: 0, wind: 2.2, pm10: 32, pm25: 16, o3: 0.035, uv: 3, action: "지진 발생 비상대응 - 책상 아래 대피, 진동 종료 후 비상계단 대피 및 전기·가스·구조물 긴급점검" }
   };
 
   async function runLiveAiDemo() {
@@ -2667,7 +2674,7 @@
 - 위기경보 단계: ${level} (${p.action})
 - 발효 기상특보/재난문자: ${p.wrn}
 - 기상 수치: 기온 ${p.temp}℃ (체감 ${p.feels}℃), 습도 ${p.reh}%, 강수량 ${p.rain}mm/h, 풍속 ${p.wind}m/s
-- 대기/보건: 미세먼지(PM10) ${p.pm10}, 초미세먼지(PM2.5) ${p.pm25}, 자외선 ${p.uv}, 식중독지수 ${p.food}
+- 대기/보건: 미세먼지(PM10) ${p.pm10}, 초미세먼지(PM2.5) ${p.pm25}, 오존(O3) ${p.o3}ppm, 자외선 ${p.uv}
 
 [작성 형식 - 아래 두 파트를 반드시 순서대로 포함]
 
@@ -2910,6 +2917,8 @@
       closeAnnualReportModal();
       closeTrendModal();
       closeQuickActionModal();
+      const siteInfoEl = document.getElementById("siteInfoModal");
+      if (siteInfoEl) siteInfoEl.style.display = "none";
       if (document.body.classList.contains("kiosk-mode")) toggleKioskMode();
     }
   });
@@ -3003,7 +3012,7 @@
       cachedHistory = data.history || {}; 
       metricDeltas = computeMetricDeltas(data.updatedAt, cachedResults);
 
-      const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0 };
+      const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0, "수집실패": 0 };
       let hasNewAlert = false;
 
       cachedResults.forEach(r => {
@@ -3021,6 +3030,11 @@
       document.getElementById("cntYellow").innerHTML = `${counts["주의"]}<span>개소</span>`;
       document.getElementById("cntOrange").innerHTML = `${counts["경계"]}<span>개소</span>`;
       document.getElementById("cntRed").innerHTML = `${counts["심각"]}<span>개소</span>`;
+      const staleItemEl = document.getElementById("summaryStaleItem");
+      if (staleItemEl) {
+        document.getElementById("cntStale").innerHTML = `${counts["수집실패"]}<span>개소</span>`;
+        staleItemEl.classList.toggle("show", counts["수집실패"] > 0);
+      }
 
       document.querySelectorAll(".summary-item").forEach(el => {
         const lvl = el.getAttribute("data-level");
@@ -3069,11 +3083,11 @@
       checkSummary: "옥외 수도·소화배관 동파 방지, 보온재 상태 및 출입구 결빙 점검",
       msgType: "한파",
       sites: [
-        { name: "당산(본사)", level: "심각", wrn: ["한파경보"], w: { temp: -15.2, feelsLike: -20.4, rain: 0, wind: 6.2, sky: 1, pty: 0 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 2, food: 12 }, action: "혹한기 심각 - 옥외작업 중지, 옥외 배관·계량기 동파 긴급점검 및 보온조치", msg: "영등포구 한파경보 발효(체감 -20℃). 수도계량기·소화배관 동파 예방 점검 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["한파경보"], w: { temp: -14.8, feelsLike: -18.9, rain: 0, wind: 5.5, sky: 1, pty: 0 }, air: { pm10: 25, pm25: 13 }, liv: { uv: 2, food: 12 }, action: "한파 경계 - 기계실·보일러 동파 점검 및 옥외 근무자 방한장구 지급", msg: "영등포구 한파경보 발효. 보일러·배관 동파 방지 및 한랭질환 예방에 유의 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["한파주의보", "대설주의보"], w: { temp: -9.5, feelsLike: -15.2, rain: 3.5, wind: 5.1, sky: 4, pty: 3 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 14 }, action: "한파·대설 경계 - 지상 주차장 결빙 제설 및 옥외 배관 보온재 점검", msg: "광주 서구 대설·한파특보 발효. 주차장·보행로 결빙 미끄럼 사고에 주의 바랍니다." },
-        { name: "대구지사", level: "주의", wrn: ["한파주의보"], w: { temp: -8.4, feelsLike: -11.8, rain: 0, wind: 3.8, sky: 1, pty: 0 }, air: { pm10: 28, pm25: 14 }, liv: { uv: 3, food: 15 }, action: "한파 주의 - 출입구·계단 결빙 순찰 및 옥외 배관 동파 예방 점검", msg: "대구 남구 한파주의보 발효. 야간 급격한 기온 하강에 따른 동파에 대비 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["한파주의보"], w: { temp: -5.2, feelsLike: -10.1, rain: 0, wind: 5.4, sky: 1, pty: 0 }, air: { pm10: 26, pm25: 13 }, liv: { uv: 3, food: 18 }, action: "한파 주의 - 옥상 물탱크·배관 보온 상태 확인 및 출입구 미끄럼 주의", msg: "부산 중구 한파주의보 발효. 강풍 동반 체감온도 급강하에 유의하시기 바랍니다." }
+        { name: "당산(본사)", level: "심각", wrn: ["한파경보"], w: { temp: -15.2, feelsLike: -20.4, rain: 0, wind: 6.2, sky: 1, pty: 0 }, air: { pm10: 24, pm25: 12 , o3: 0.022 }, liv: { uv: 2 }, action: "혹한기 심각 - 옥외작업 중지, 옥외 배관·계량기 동파 긴급점검 및 보온조치", msg: "영등포구 한파경보 발효(체감 -20℃). 수도계량기·소화배관 동파 예방 점검 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["한파경보"], w: { temp: -14.8, feelsLike: -18.9, rain: 0, wind: 5.5, sky: 1, pty: 0 }, air: { pm10: 25, pm25: 13 , o3: 0.023 }, liv: { uv: 2 }, action: "한파 경계 - 기계실·보일러 동파 점검 및 옥외 근무자 방한장구 지급", msg: "영등포구 한파경보 발효. 보일러·배관 동파 방지 및 한랭질환 예방에 유의 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["한파주의보", "대설주의보"], w: { temp: -9.5, feelsLike: -15.2, rain: 3.5, wind: 5.1, sky: 4, pty: 3 }, air: { pm10: 21, pm25: 10 , o3: 0.025 }, liv: { uv: 2 }, action: "한파·대설 경계 - 지상 주차장 결빙 제설 및 옥외 배관 보온재 점검", msg: "광주 서구 대설·한파특보 발효. 주차장·보행로 결빙 미끄럼 사고에 주의 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["한파주의보"], w: { temp: -8.4, feelsLike: -11.8, rain: 0, wind: 3.8, sky: 1, pty: 0 }, air: { pm10: 28, pm25: 14 , o3: 0.024 }, liv: { uv: 3 }, action: "한파 주의 - 출입구·계단 결빙 순찰 및 옥외 배관 동파 예방 점검", msg: "대구 남구 한파주의보 발효. 야간 급격한 기온 하강에 따른 동파에 대비 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["한파주의보"], w: { temp: -5.2, feelsLike: -10.1, rain: 0, wind: 5.4, sky: 1, pty: 0 }, air: { pm10: 26, pm25: 13 , o3: 0.028 }, liv: { uv: 3 }, action: "한파 주의 - 옥상 물탱크·배관 보온 상태 확인 및 출입구 미끄럼 주의", msg: "부산 중구 한파주의보 발효. 강풍 동반 체감온도 급강하에 유의하시기 바랍니다." }
       ]
     },
     {
@@ -3081,11 +3095,11 @@
       checkSummary: "전열기구·문어발 콘센트 점검, 소화기·방화문 상태 및 출입구 결빙 확인",
       msgType: "화재",
       sites: [
-        { name: "당산(본사)", level: "심각", wrn: ["건조경보", "한파주의보"], w: { temp: -6.5, feelsLike: -11.2, rain: 0, wind: 5.8, sky: 1, pty: 0 }, air: { pm10: 34, pm25: 18 }, liv: { uv: 3, food: 16 }, action: "동절기 화재 심각 - 전기실·전산실 과부하 점검, 소화기·방화문 전수 확인", msg: "건조경보 발효 중. 난방기구 과부하 및 전기화재 예방을 위해 퇴근 전 전원을 차단 바랍니다." },
-        { name: "대구지사", level: "경계", wrn: ["건조경보"], w: { temp: -2.1, feelsLike: -5.8, rain: 0, wind: 4.5, sky: 1, pty: 0 }, air: { pm10: 36, pm25: 19 }, liv: { uv: 3, food: 19 }, action: "건조·화재 경계 - 사무실 전열기구 사용 통제 및 옥내소화전 앞 적치물 제거", msg: "대구 전역 건조경보 발효. 난방기기 주변 가연물 제거 및 화기 취급에 각별히 주의 바랍니다." },
-        { name: "부산지사", level: "경계", wrn: ["건조경보"], w: { temp: 1.4, feelsLike: -2.5, rain: 0, wind: 6.1, sky: 1, pty: 0 }, air: { pm10: 31, pm25: 16 }, liv: { uv: 3, food: 21 }, action: "건조·화재 경계 - 비상구·방화문 닫힘 상태 및 화재감지기 정상 작동 점검", msg: "부산 전역 건조경보 발효. 강풍으로 화재 확산 위험이 높으니 시설 안전점검 바랍니다." },
-        { name: "영등포", level: "주의", wrn: ["건조주의보"], w: { temp: -6.2, feelsLike: -10.8, rain: 0, wind: 5.2, sky: 1, pty: 0 }, air: { pm10: 35, pm25: 18 }, liv: { uv: 3, food: 16 }, action: "화재·결빙 주의 - 개인 전열기구 점검 및 지하주차장 경사로 결빙 확인", msg: "서울 서남권 건조주의보 발효. 사무실 내 멀티탭 과부하 및 화재 예방에 유의 바랍니다." },
-        { name: "광주지사", level: "주의", wrn: ["건조주의보"], w: { temp: -3.0, feelsLike: -7.1, rain: 0, wind: 4.2, sky: 3, pty: 0 }, air: { pm10: 30, pm25: 15 }, liv: { uv: 3, food: 18 }, action: "화재·결빙 주의 - 소화기 압력게이지 확인 및 보행로 결빙 구간 순찰", msg: "광주 서구 건조주의보 발효. 동절기 난방기기 안전사용 및 소화설비 점검 바랍니다." }
+        { name: "당산(본사)", level: "심각", wrn: ["건조경보", "한파주의보"], w: { temp: -6.5, feelsLike: -11.2, rain: 0, wind: 5.8, sky: 1, pty: 0 }, air: { pm10: 34, pm25: 18 , o3: 0.026 }, liv: { uv: 3 }, action: "동절기 화재 심각 - 전기실·전산실 과부하 점검, 소화기·방화문 전수 확인", msg: "건조경보 발효 중. 난방기구 과부하 및 전기화재 예방을 위해 퇴근 전 전원을 차단 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["건조경보"], w: { temp: -2.1, feelsLike: -5.8, rain: 0, wind: 4.5, sky: 1, pty: 0 }, air: { pm10: 36, pm25: 19 , o3: 0.029 }, liv: { uv: 3 }, action: "건조·화재 경계 - 사무실 전열기구 사용 통제 및 옥내소화전 앞 적치물 제거", msg: "대구 전역 건조경보 발효. 난방기기 주변 가연물 제거 및 화기 취급에 각별히 주의 바랍니다." },
+        { name: "부산지사", level: "경계", wrn: ["건조경보"], w: { temp: 1.4, feelsLike: -2.5, rain: 0, wind: 6.1, sky: 1, pty: 0 }, air: { pm10: 31, pm25: 16 , o3: 0.031 }, liv: { uv: 3 }, action: "건조·화재 경계 - 비상구·방화문 닫힘 상태 및 화재감지기 정상 작동 점검", msg: "부산 전역 건조경보 발효. 강풍으로 화재 확산 위험이 높으니 시설 안전점검 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["건조주의보"], w: { temp: -6.2, feelsLike: -10.8, rain: 0, wind: 5.2, sky: 1, pty: 0 }, air: { pm10: 35, pm25: 18 , o3: 0.027 }, liv: { uv: 3 }, action: "화재·결빙 주의 - 개인 전열기구 점검 및 지하주차장 경사로 결빙 확인", msg: "서울 서남권 건조주의보 발효. 사무실 내 멀티탭 과부하 및 화재 예방에 유의 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["건조주의보"], w: { temp: -3.0, feelsLike: -7.1, rain: 0, wind: 4.2, sky: 3, pty: 0 }, air: { pm10: 30, pm25: 15 , o3: 0.028 }, liv: { uv: 3 }, action: "화재·결빙 주의 - 소화기 압력게이지 확인 및 보행로 결빙 구간 순찰", msg: "광주 서구 건조주의보 발효. 동절기 난방기기 안전사용 및 소화설비 점검 바랍니다." }
       ]
     },
     {
@@ -3093,11 +3107,11 @@
       checkSummary: "해빙기 외벽·지반 균열 점검, 공조기 필터 점검 및 옥외작업자 KF94 마스크 지급",
       msgType: "미세먼지",
       sites: [
-        { name: "당산(본사)", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.4, feelsLike: 10.5, rain: 0, wind: 3.1, sky: 3, pty: 0 }, air: { pm10: 178, pm25: 89 }, liv: { uv: 4, food: 32 }, action: "미세먼지 경계 - 옥외작업 중지, 공조기 필터 가동 및 해빙기 외벽·지반 균열 점검", msg: "서울권역 초미세먼지 경보 발령. 옥외작업을 중지하고 KF94 마스크를 착용하시기 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.2, feelsLike: 10.3, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 172, pm25: 86 }, liv: { uv: 4, food: 32 }, action: "미세먼지 경계 - 창문 밀폐·공기청정기 가동 및 해빙기 주차장 옹벽·배수로 점검", msg: "서울권역 미세먼지 매우나쁨. 실내 환기를 자제하고 옥외 근무자 보호조치 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["미세먼지 주의보"], w: { temp: 13.1, feelsLike: 12.6, rain: 0, wind: 2.8, sky: 3, pty: 0 }, air: { pm10: 158, pm25: 79 }, liv: { uv: 5, food: 36 }, action: "미세먼지 경계 - 옥외 근무자 방진마스크 지급 및 해빙기 지상 주차장 지반 점검", msg: "광주권역 고농도 미세먼지 유입. 야외활동 자제 및 보건용 마스크 착용 바랍니다." },
-        { name: "대구지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 13.8, feelsLike: 13.2, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 124, pm25: 58 }, liv: { uv: 5, food: 38 }, action: "미세먼지·해빙기 주의 - 옥외작업자 KF94 착용 및 건물 외벽 타일 들뜸 점검", msg: "대구권역 미세먼지 주의보 발령. 호흡기 보호 및 해빙기 시설물 예찰 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 14.2, feelsLike: 13.5, rain: 0, wind: 3.6, sky: 3, pty: 0 }, air: { pm10: 108, pm25: 49 }, liv: { uv: 5, food: 40 }, action: "미세먼지·해빙기 주의 - 공조기 필터 상태 점검 및 옥상 방수층 균열 확인", msg: "부산권역 미세먼지 나쁨 단계. 옥외작업 시 마스크 착용을 준수해 주시기 바랍니다." }
+        { name: "당산(본사)", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.4, feelsLike: 10.5, rain: 0, wind: 3.1, sky: 3, pty: 0 }, air: { pm10: 178, pm25: 89 , o3: 0.042 }, liv: { uv: 4 }, action: "미세먼지 경계 - 옥외작업 중지, 공조기 필터 가동 및 해빙기 외벽·지반 균열 점검", msg: "서울권역 초미세먼지 경보 발령. 옥외작업을 중지하고 KF94 마스크를 착용하시기 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.2, feelsLike: 10.3, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 172, pm25: 86 , o3: 0.041 }, liv: { uv: 4 }, action: "미세먼지 경계 - 창문 밀폐·공기청정기 가동 및 해빙기 주차장 옹벽·배수로 점검", msg: "서울권역 미세먼지 매우나쁨. 실내 환기를 자제하고 옥외 근무자 보호조치 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["미세먼지 주의보"], w: { temp: 13.1, feelsLike: 12.6, rain: 0, wind: 2.8, sky: 3, pty: 0 }, air: { pm10: 158, pm25: 79 , o3: 0.045 }, liv: { uv: 5 }, action: "미세먼지 경계 - 옥외 근무자 방진마스크 지급 및 해빙기 지상 주차장 지반 점검", msg: "광주권역 고농도 미세먼지 유입. 야외활동 자제 및 보건용 마스크 착용 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 13.8, feelsLike: 13.2, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 124, pm25: 58 , o3: 0.044 }, liv: { uv: 5 }, action: "미세먼지·해빙기 주의 - 옥외작업자 KF94 착용 및 건물 외벽 타일 들뜸 점검", msg: "대구권역 미세먼지 주의보 발령. 호흡기 보호 및 해빙기 시설물 예찰 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 14.2, feelsLike: 13.5, rain: 0, wind: 3.6, sky: 3, pty: 0 }, air: { pm10: 108, pm25: 49 , o3: 0.048 }, liv: { uv: 5 }, action: "미세먼지·해빙기 주의 - 공조기 필터 상태 점검 및 옥상 방수층 균열 확인", msg: "부산권역 미세먼지 나쁨 단계. 옥외작업 시 마스크 착용을 준수해 주시기 바랍니다." }
       ]
     },
     {
@@ -3105,23 +3119,23 @@
       checkSummary: "소화기·옥내소화전·방화문 점검, 봄철 강풍 대비 옥외 부착물 결속 확인",
       msgType: "화재",
       sites: [
-        { name: "대구지사", level: "심각", wrn: ["건조경보", "강풍경보"], w: { temp: 21.5, feelsLike: 19.8, rain: 0, wind: 16.4, sky: 1, pty: 0 }, air: { pm10: 54, pm25: 26 }, liv: { uv: 6, food: 48 }, action: "건조·강풍 심각 - 화기작업 전면 중지, 소화설비·비상대피로 및 옥외 부착물 긴급점검", msg: "대구 건조·강풍경보 동시 발효. 대형 화재 및 낙하물 위험이 매우 높으니 안전점검 바랍니다." },
-        { name: "부산지사", level: "경계", wrn: ["건조경보", "강풍주의보"], w: { temp: 19.2, feelsLike: 17.5, rain: 0, wind: 14.5, sky: 1, pty: 0 }, air: { pm10: 42, pm25: 20 }, liv: { uv: 6, food: 46 }, action: "건조·강풍 경계 - 옥상 실외기·간판 결속 및 비상계단 방화문 정상 작동 점검", msg: "부산 건조경보·강풍주의보 발효. 옥외 시설물 고정 및 화재 예방 순찰을 강화 바랍니다." },
-        { name: "당산(본사)", level: "경계", wrn: ["건조주의보", "강풍주의보"], w: { temp: 18.4, feelsLike: 16.8, rain: 0, wind: 14.1, sky: 3, pty: 0 }, air: { pm10: 62, pm25: 31 }, liv: { uv: 5, food: 44 }, action: "건조·강풍 경계 - 전기실·흡연구역 화기 점검 및 강풍 낙하물 취약 구간 통제", msg: "서울 강풍·건조특보 발효. 외벽 창호 잠금 및 초기 진화용 소화기 비치 상태를 확인 바랍니다." },
-        { name: "영등포", level: "주의", wrn: ["건조주의보"], w: { temp: 18.2, feelsLike: 16.9, rain: 0, wind: 10.2, sky: 3, pty: 0 }, air: { pm10: 60, pm25: 30 }, liv: { uv: 5, food: 44 }, action: "건조·강풍 주의 - 소화전 적치물 제거 및 옥외 현수막·시설물 고정 확인", msg: "영등포구 건조주의보 발효. 봄철 화재 예방을 위해 화기 및 전기설비 점검 바랍니다." },
-        { name: "광주지사", level: "주의", wrn: ["강풍주의보"], w: { temp: 19.6, feelsLike: 18.4, rain: 0, wind: 10.8, sky: 3, pty: 0 }, air: { pm10: 48, pm25: 23 }, liv: { uv: 6, food: 47 }, action: "강풍·화재 주의 - 지상 주차장 시설물 결속 확인 및 소화기·비상벨 점검", msg: "광주 서구 강풍주의보 발효. 낙하물 주의 및 봄철 화재 예방 점검을 실시 바랍니다." }
+        { name: "대구지사", level: "심각", wrn: ["건조경보", "강풍경보"], w: { temp: 21.5, feelsLike: 19.8, rain: 0, wind: 16.4, sky: 1, pty: 0 }, air: { pm10: 54, pm25: 26 , o3: 0.062 }, liv: { uv: 6 }, action: "건조·강풍 심각 - 화기작업 전면 중지, 소화설비·비상대피로 및 옥외 부착물 긴급점검", msg: "대구 건조·강풍경보 동시 발효. 대형 화재 및 낙하물 위험이 매우 높으니 안전점검 바랍니다." },
+        { name: "부산지사", level: "경계", wrn: ["건조경보", "강풍주의보"], w: { temp: 19.2, feelsLike: 17.5, rain: 0, wind: 14.5, sky: 1, pty: 0 }, air: { pm10: 42, pm25: 20 , o3: 0.058 }, liv: { uv: 6 }, action: "건조·강풍 경계 - 옥상 실외기·간판 결속 및 비상계단 방화문 정상 작동 점검", msg: "부산 건조경보·강풍주의보 발효. 옥외 시설물 고정 및 화재 예방 순찰을 강화 바랍니다." },
+        { name: "당산(본사)", level: "경계", wrn: ["건조주의보", "강풍주의보"], w: { temp: 18.4, feelsLike: 16.8, rain: 0, wind: 14.1, sky: 3, pty: 0 }, air: { pm10: 62, pm25: 31 , o3: 0.055 }, liv: { uv: 5 }, action: "건조·강풍 경계 - 전기실·흡연구역 화기 점검 및 강풍 낙하물 취약 구간 통제", msg: "서울 강풍·건조특보 발효. 외벽 창호 잠금 및 초기 진화용 소화기 비치 상태를 확인 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["건조주의보"], w: { temp: 18.2, feelsLike: 16.9, rain: 0, wind: 10.2, sky: 3, pty: 0 }, air: { pm10: 60, pm25: 30 , o3: 0.054 }, liv: { uv: 5 }, action: "건조·강풍 주의 - 소화전 적치물 제거 및 옥외 현수막·시설물 고정 확인", msg: "영등포구 건조주의보 발효. 봄철 화재 예방을 위해 화기 및 전기설비 점검 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["강풍주의보"], w: { temp: 19.6, feelsLike: 18.4, rain: 0, wind: 10.8, sky: 3, pty: 0 }, air: { pm10: 48, pm25: 23 , o3: 0.059 }, liv: { uv: 6 }, action: "강풍·화재 주의 - 지상 주차장 시설물 결속 확인 및 소화기·비상벨 점검", msg: "광주 서구 강풍주의보 발효. 낙하물 주의 및 봄철 화재 예방 점검을 실시 바랍니다." }
       ]
     },
     {
-      month: 5, title: "하절기 대비 식중독 예방", posterId: "food", posterLabel: "식중독",
-      checkSummary: "구내식당 냉장·냉동 온도, 식자재 검수, 칼·도마 구분 사용 및 조리실 위생 점검",
-      msgType: "식중독",
+      month: 5, title: "하절기 사전 대비(오존·수방·냉방)", posterId: "rain", posterLabel: "호우·태풍",
+      checkSummary: "장마철 대비 배수로·배수펌프·차수판 사전점검, 냉방설비 시운전 및 오존·자외선 옥외작업 보호",
+      msgType: "오존·사전대비",
       sites: [
-        { name: "당산(본사)", level: "경계", wrn: ["식중독 경고"], w: { temp: 28.4, feelsLike: 29.1, rain: 0, wind: 2.1, sky: 1, pty: 0 }, air: { pm10: 44, pm25: 21 }, liv: { uv: 8, food: 82 }, action: "식중독 경고 - 구내식당 비가열 메뉴 지양, 냉장(5℃ 이하) 온도 및 보존식 집중 점검", msg: "기온 상승으로 식중독 지수 '경고' 단계. 구내식당 식재료 보관온도 및 위생관리를 철저히 바랍니다." },
-        { name: "대구지사", level: "경계", wrn: ["식중독 경고"], w: { temp: 30.2, feelsLike: 30.8, rain: 0, wind: 1.8, sky: 1, pty: 0 }, air: { pm10: 48, pm25: 23 }, liv: { uv: 8, food: 84 }, action: "식중독 경고 - 조리실 위생·가열온도(75℃ 이상) 준수 및 정수기·제빙기 위생 점검", msg: "대구 식중독 지수 '경고' 도달. 익혀먹기·손씻기 등 식중독 예방 6대 수칙을 준수 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["식중독 경고"], w: { temp: 29.1, feelsLike: 29.6, rain: 0, wind: 2.0, sky: 1, pty: 0 }, air: { pm10: 41, pm25: 19 }, liv: { uv: 8, food: 78 }, action: "식중독 경고 - 급식·탕비실 냉장고 온도 점검 및 유통기한 경과 식자재 폐기 확인", msg: "광주 식중독 지수 '경고' 단계. 식재료 상온 방치 금지 및 위생 점검을 실시 바랍니다." },
-        { name: "영등포", level: "주의", wrn: ["식중독 주의"], w: { temp: 28.1, feelsLike: 28.8, rain: 0, wind: 2.2, sky: 1, pty: 0 }, air: { pm10: 45, pm25: 22 }, liv: { uv: 7, food: 68 }, action: "식중독 주의 - 탕비실·휴게실 정수기 위생 및 자외선 높음에 따른 옥외작업 주의", msg: "영등포구 식중독 지수 '주의' 단계. 음식물 보관 및 개인 손씻기 위생에 유의 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["식중독 주의"], w: { temp: 26.8, feelsLike: 27.5, rain: 0, wind: 3.1, sky: 1, pty: 0 }, air: { pm10: 38, pm25: 18 }, liv: { uv: 7, food: 66 }, action: "식중독 주의 - 탕비실 냉장 설비 점검 및 어패류 등 식자재 위생 관리 안내", msg: "부산 중구 식중독 지수 '주의' 단계. 하절기 대비 식품 위생 안전점검을 실시 바랍니다." }
+        { name: "대구지사", level: "주의", wrn: ["오존 주의보 수준", "자외선 매우높음"], w: { temp: 30.2, feelsLike: 30.8, rain: 0, wind: 1.8, sky: 1, pty: 0 }, air: { pm10: 48, pm25: 23, o3: 0.122 }, liv: { uv: 9 }, action: "오존 주의보 수준(0.122ppm) - 옥외작업 단축·실내 대피 및 하절기 배수펌프·냉방기 사전점검", msg: "대구 남구 오존 주의보 수준(0.122ppm). 옥외작업 단축 및 장마철 대비 수방자재 사전점검 바랍니다." },
+        { name: "당산(본사)", level: "주의", wrn: ["오존 나쁨", "자외선 매우높음"], w: { temp: 28.4, feelsLike: 29.1, rain: 0, wind: 2.1, sky: 1, pty: 0 }, air: { pm10: 44, pm25: 21, o3: 0.098 }, liv: { uv: 8 }, action: "오존 나쁨·하절기 대비 - 옥외작업자 휴식 권고, 지하 전기실 차수판·배수로·냉방기 시운전 점검", msg: "영등포구 오존 나쁨(0.098ppm). 옥외작업 휴식 권고 및 하절기 수방·냉방설비 사전점검 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["오존 나쁨", "자외선 매우높음"], w: { temp: 29.1, feelsLike: 29.6, rain: 0, wind: 2.0, sky: 1, pty: 0 }, air: { pm10: 41, pm25: 19, o3: 0.095 }, liv: { uv: 8 }, action: "오존 나쁨·하절기 대비 - 옥외작업자 휴식 권고, 옥상 드레인·지상 주차장 배수로 사전 점검", msg: "광주 서구 오존 나쁨·자외선 매우높음. 옥외작업 휴식 및 하절기 배수·냉방 설비 점검 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["오존 나쁨", "자외선 매우높음"], w: { temp: 28.1, feelsLike: 28.8, rain: 0, wind: 2.2, sky: 1, pty: 0 }, air: { pm10: 45, pm25: 22, o3: 0.094 }, liv: { uv: 8 }, action: "오존 나쁨·하절기 대비 - 옥외작업자 차광 휴식, 지하 집수정 배수펌프 및 냉방설비 시운전 확인", msg: "영등포구 오존 나쁨(0.094ppm). 야외활동 시 휴식 및 장마철 대비 배수로 사전점검 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["자외선 매우높음", "하절기 사전대비"], w: { temp: 26.8, feelsLike: 27.5, rain: 0, wind: 3.1, sky: 1, pty: 0 }, air: { pm10: 38, pm25: 18, o3: 0.089 }, liv: { uv: 8 }, action: "자외선 매우높음·하절기 대비 - 옥외작업자 차광 휴식, 수방벽·모래주머니 및 냉방기 사전점검", msg: "부산 중구 자외선 매우높음. 하절기 태풍·호우 대비 수방자재 및 냉방설비 사전점검 바랍니다." }
       ]
     },
     {
@@ -3129,11 +3143,11 @@
       checkSummary: "옥상 드레인·지하주차장 배수로 청소, 배수펌프 시험가동 및 차수판·모래주머니 점검",
       msgType: "호우",
       sites: [
-        { name: "당산(본사)", level: "심각", wrn: ["호우경보", "강풍주의보"], w: { temp: 23.4, feelsLike: 25.1, rain: 54.0, wind: 14.2, sky: 4, pty: 1 }, air: { pm10: 18, pm25: 9 }, liv: { uv: 1, food: 68 }, action: "집중호우 심각 - 옥외작업 중지, 지하 전기실 차수판 배치 및 배수펌프 전면 가동", msg: "영등포구 호우경보(54mm/h). 지하주차장·전기실 침수 방지 차수판 설치 및 배수 점검 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["호우경보"], w: { temp: 23.6, feelsLike: 25.2, rain: 38.5, wind: 11.4, sky: 4, pty: 1 }, air: { pm10: 19, pm25: 9 }, liv: { uv: 1, food: 66 }, action: "호우 경계 - 옥상 드레인·배수로 이물질 제거 및 지하 누수 취약 구역 순찰", msg: "영등포구 호우경보 발효. 저지대 침수 및 하천변 접근 금지에 유의하시기 바랍니다." },
-        { name: "부산지사", level: "경계", wrn: ["호우경보"], w: { temp: 24.1, feelsLike: 25.8, rain: 35.0, wind: 12.8, sky: 4, pty: 1 }, air: { pm10: 16, pm25: 8 }, liv: { uv: 1, food: 65 }, action: "호우 경계 - 지하 배수펌프 정상 작동 확인 및 외벽 창호 누수 여부 점검", msg: "부산 중구 호우경보 발효. 시간당 35mm 강한 비가 내리고 있으니 침수 대비 바랍니다." },
-        { name: "광주지사", level: "주의", wrn: ["호우주의보"], w: { temp: 24.5, feelsLike: 26.0, rain: 18.0, wind: 7.5, sky: 4, pty: 1 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 64 }, action: "호우 주의 - 지상 주차장 배수로 상태 확인 및 현관 미끄럼 주의 표지 설치", msg: "광주 서구 호우주의보 발효. 장마철 배수로 역류 및 누수 여부를 사전 점검 바랍니다." },
-        { name: "대구지사", level: "주의", wrn: ["호우주의보"], w: { temp: 25.0, feelsLike: 26.2, rain: 14.5, wind: 6.8, sky: 4, pty: 1 }, air: { pm10: 22, pm25: 11 }, liv: { uv: 2, food: 63 }, action: "호우 주의 - 옥상 배수구 점검 및 비상발전기·누전차단기 정상 상태 확인", msg: "대구 남구 호우주의보 발효. 집중호우 대비 배수 설비 사전 점검을 실시 바랍니다." }
+        { name: "당산(본사)", level: "심각", wrn: ["호우경보", "강풍주의보"], w: { temp: 23.4, feelsLike: 25.1, rain: 54.0, wind: 14.2, sky: 4, pty: 1 }, air: { pm10: 18, pm25: 9 , o3: 0.068 }, liv: { uv: 1 }, action: "집중호우 심각 - 옥외작업 중지, 지하 전기실 차수판 배치 및 배수펌프 전면 가동", msg: "영등포구 호우경보(54mm/h). 지하주차장·전기실 침수 방지 차수판 설치 및 배수 점검 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["호우경보"], w: { temp: 23.6, feelsLike: 25.2, rain: 38.5, wind: 11.4, sky: 4, pty: 1 }, air: { pm10: 19, pm25: 9 , o3: 0.065 }, liv: { uv: 1 }, action: "호우 경계 - 옥상 드레인·배수로 이물질 제거 및 지하 누수 취약 구역 순찰", msg: "영등포구 호우경보 발효. 저지대 침수 및 하천변 접근 금지에 유의하시기 바랍니다." },
+        { name: "부산지사", level: "경계", wrn: ["호우경보"], w: { temp: 24.1, feelsLike: 25.8, rain: 35.0, wind: 12.8, sky: 4, pty: 1 }, air: { pm10: 16, pm25: 8 , o3: 0.072 }, liv: { uv: 1 }, action: "호우 경계 - 지하 배수펌프 정상 작동 확인 및 외벽 창호 누수 여부 점검", msg: "부산 중구 호우경보 발효. 시간당 35mm 강한 비가 내리고 있으니 침수 대비 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["호우주의보"], w: { temp: 24.5, feelsLike: 26.0, rain: 18.0, wind: 7.5, sky: 4, pty: 1 }, air: { pm10: 21, pm25: 10 , o3: 0.088 }, liv: { uv: 2 }, action: "호우 주의 - 지상 주차장 배수로 상태 확인 및 현관 미끄럼 주의 표지 설치", msg: "광주 서구 호우주의보 발효. 장마철 배수로 역류 및 누수 여부를 사전 점검 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["호우주의보"], w: { temp: 25.0, feelsLike: 26.2, rain: 14.5, wind: 6.8, sky: 4, pty: 1 }, air: { pm10: 22, pm25: 11 , o3: 0.095 }, liv: { uv: 2 }, action: "호우 주의 - 옥상 배수구 점검 및 비상발전기·누전차단기 정상 상태 확인", msg: "대구 남구 호우주의보 발효. 집중호우 대비 배수 설비 사전 점검을 실시 바랍니다." }
       ]
     },
     {
@@ -3141,23 +3155,23 @@
       checkSummary: "14~17시 옥외작업 통제, 휴게공간 냉방 확인 및 식염포도당·보냉장구 지급 점검",
       msgType: "폭염",
       sites: [
-        { name: "대구지사", level: "심각", wrn: ["폭염경보"], w: { temp: 37.8, feelsLike: 39.2, rain: 0, wind: 1.2, sky: 1, pty: 0 }, air: { pm10: 44, pm25: 22 }, liv: { uv: 10, food: 86 }, action: "극한 폭염 심각 - 14~17시 옥외작업 전면 중지, 온열질환 비상대응 및 냉방 휴게실 운영", msg: "대구 남구 폭염경보(체감 39℃). 야외작업 전면 중지 및 물·그늘·휴식 수칙을 준수 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["폭염경보"], w: { temp: 35.8, feelsLike: 36.9, rain: 0, wind: 1.5, sky: 1, pty: 0 }, air: { pm10: 40, pm25: 20 }, liv: { uv: 9, food: 81 }, action: "폭염 경계 - 옥외작업 매시간 15분 휴식 부여 및 식염포도당·쿨토시 지급 확인", msg: "광주 서구 폭염경보 발효. 온열질환 예방을 위해 무더위 시간대 작업을 단축 바랍니다." },
-        { name: "당산(본사)", level: "경계", wrn: ["폭염경보"], w: { temp: 35.1, feelsLike: 35.8, rain: 0, wind: 1.8, sky: 1, pty: 0 }, air: { pm10: 42, pm25: 21 }, liv: { uv: 9, food: 78 }, action: "폭염 경계 - 시설·미화 근무자 보냉장구 지급, 조리실 환기팬·냉방기 가동 점검", msg: "영등포구 폭염경보 발효. 옥외 근로자 건강상태 수시 확인 및 충분한 수분 섭취 바랍니다." },
-        { name: "영등포", level: "주의", wrn: ["폭염주의보"], w: { temp: 33.8, feelsLike: 34.4, rain: 0, wind: 2.0, sky: 1, pty: 0 }, air: { pm10: 43, pm25: 21 }, liv: { uv: 8, food: 75 }, action: "폭염 주의 - 냉방 설비 가동 상태 확인 및 옥외 작업자 휴식시간 준수", msg: "영등포구 폭염주의보 발효. 온열질환 예방 3대 수칙(물·그늘·휴식)을 준수 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["폭염주의보"], w: { temp: 32.6, feelsLike: 33.5, rain: 0, wind: 2.8, sky: 1, pty: 0 }, air: { pm10: 32, pm25: 16 }, liv: { uv: 8, food: 74 }, action: "폭염 주의 - 전기실·기계실 냉방 부하 점검 및 옥외 근무자 보냉물품 비치 확인", msg: "부산 중구 폭염주의보 발효. 고온다습한 날씨로 온열질환 예방에 유의하시기 바랍니다." }
+        { name: "대구지사", level: "심각", wrn: ["폭염경보"], w: { temp: 37.8, feelsLike: 39.2, rain: 0, wind: 1.2, sky: 1, pty: 0 }, air: { pm10: 44, pm25: 22 , o3: 0.118 }, liv: { uv: 10 }, action: "극한 폭염 심각 - 14~17시 옥외작업 전면 중지, 온열질환 비상대응 및 냉방 휴게실 운영", msg: "대구 남구 폭염경보(체감 39℃). 야외작업 전면 중지 및 물·그늘·휴식 수칙을 준수 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["폭염경보"], w: { temp: 35.8, feelsLike: 36.9, rain: 0, wind: 1.5, sky: 1, pty: 0 }, air: { pm10: 40, pm25: 20 , o3: 0.105 }, liv: { uv: 9 }, action: "폭염 경계 - 옥외작업 매시간 15분 휴식 부여 및 식염포도당·쿨토시 지급 확인", msg: "광주 서구 폭염경보 발효. 온열질환 예방을 위해 무더위 시간대 작업을 단축 바랍니다." },
+        { name: "당산(본사)", level: "경계", wrn: ["폭염경보"], w: { temp: 35.1, feelsLike: 35.8, rain: 0, wind: 1.8, sky: 1, pty: 0 }, air: { pm10: 42, pm25: 21 , o3: 0.102 }, liv: { uv: 9 }, action: "폭염 경계 - 시설·미화 근무자 보냉장구 지급, 조리실 환기팬·냉방기 가동 점검", msg: "영등포구 폭염경보 발효. 옥외 근로자 건강상태 수시 확인 및 충분한 수분 섭취 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["폭염주의보"], w: { temp: 33.8, feelsLike: 34.4, rain: 0, wind: 2.0, sky: 1, pty: 0 }, air: { pm10: 43, pm25: 21 , o3: 0.098 }, liv: { uv: 8 }, action: "폭염 주의 - 냉방 설비 가동 상태 확인 및 옥외 작업자 휴식시간 준수", msg: "영등포구 폭염주의보 발효. 온열질환 예방 3대 수칙(물·그늘·휴식)을 준수 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["폭염주의보"], w: { temp: 32.6, feelsLike: 33.5, rain: 0, wind: 2.8, sky: 1, pty: 0 }, air: { pm10: 32, pm25: 16 , o3: 0.092 }, liv: { uv: 8 }, action: "폭염 주의 - 전기실·기계실 냉방 부하 점검 및 옥외 근무자 보냉물품 비치 확인", msg: "부산 중구 폭염주의보 발효. 고온다습한 날씨로 온열질환 예방에 유의하시기 바랍니다." }
       ]
     },
     {
-      month: 8, title: "폭염·식중독 복합위기 대응", posterId: "heat", posterLabel: "폭염",
-      checkSummary: "폭염 옥외작업 중지·냉방전력 과부하 점검 및 구내식당 식중독 위생 특별점검",
-      msgType: "폭염",
+      month: 8, title: "폭염·오존 복합위기 대응", posterId: "heat", posterLabel: "폭염",
+      checkSummary: "폭염·오존 주의보 시간대 옥외작업 중지, 냉방전력 과부하 점검 및 실내 대피 조치",
+      msgType: "폭염·오존",
       sites: [
-        { name: "대구지사", level: "심각", wrn: ["폭염경보", "식중독 위험"], w: { temp: 38.1, feelsLike: 39.5, rain: 0, wind: 1.1, sky: 1, pty: 0 }, air: { pm10: 46, pm25: 23 }, liv: { uv: 10, food: 91 }, action: "폭염·식중독 심각 - 옥외작업 전면 중지, 급식 비가열 메뉴 제한 및 수배전반 과열 점검", msg: "대구 폭염경보·식중독 위험 단계. 야외작업 중지 및 급식 위생관리를 최우선으로 바랍니다." },
-        { name: "당산(본사)", level: "경계", wrn: ["폭염경보", "식중독 위험"], w: { temp: 35.6, feelsLike: 36.8, rain: 0, wind: 1.6, sky: 1, pty: 0 }, air: { pm10: 39, pm25: 19 }, liv: { uv: 9, food: 88 }, action: "폭염·식중독 경계 - 구내식당 식자재 검수·냉장온도 확인 및 옥외작업 단축", msg: "서울 폭염경보 및 식중독 지수 위험. 구내식당 위생점검 및 온열질환 예방에 만전을 기 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["폭염경보", "식중독 경고"], w: { temp: 35.4, feelsLike: 36.5, rain: 0, wind: 1.7, sky: 1, pty: 0 }, air: { pm10: 38, pm25: 18 }, liv: { uv: 9, food: 84 }, action: "폭염·식중독 경계 - 냉방기·실외기 과열 점검 및 협력업체 근무자 휴게시간 확보", msg: "광주 폭염경보 발효. 냉방전력 과부하 점검 및 식중독 예방 수칙을 준수 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["폭염경보", "식중독 경고"], w: { temp: 35.2, feelsLike: 36.2, rain: 0, wind: 1.7, sky: 1, pty: 0 }, air: { pm10: 40, pm25: 20 }, liv: { uv: 9, food: 83 }, action: "폭염·식중독 경계 - 옥외 미화·시설 작업 단축 및 탕비실·휴게실 위생 점검", msg: "영등포구 폭염경보 발효. 무더위 시간대 야외활동을 자제하고 수분을 충분히 섭취 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["폭염주의보", "식중독 경고"], w: { temp: 33.4, feelsLike: 34.5, rain: 0, wind: 2.5, sky: 1, pty: 0 }, air: { pm10: 31, pm25: 15 }, liv: { uv: 8, food: 79 }, action: "폭염·식중독 주의 - 냉방설비 정상 가동 확인 및 식음료 보관 위생 관리 강화", msg: "부산 중구 폭염주의보·식중독 경고. 고온다습한 환경에 따른 안전·위생 점검 바랍니다." }
+        { name: "대구지사", level: "심각", wrn: ["폭염경보", "오존주의보"], w: { temp: 38.1, feelsLike: 39.5, rain: 0, wind: 1.1, sky: 1, pty: 0 }, air: { pm10: 46, pm25: 23, o3: 0.132 }, liv: { uv: 10 }, action: "폭염·오존 심각 - 옥외작업 전면 중지·실내 대피 및 수배전반 과열 점검", msg: "대구 폭염경보·오존주의보(0.132ppm). 야외작업 전면 중지 및 실내 대피를 최우선으로 바랍니다." },
+        { name: "당산(본사)", level: "경계", wrn: ["폭염경보", "오존주의보"], w: { temp: 35.6, feelsLike: 36.8, rain: 0, wind: 1.6, sky: 1, pty: 0 }, air: { pm10: 39, pm25: 19, o3: 0.124 }, liv: { uv: 9 }, action: "폭염·오존 경계 - 오후 시간대 옥외작업 단축·실내 전환 및 구내식당 환기·냉방 점검", msg: "서울 폭염경보 및 오존주의보(0.124ppm). 옥외작업 단축 및 온열질환 예방에 만전을 기 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["폭염경보", "오존 나쁨"], w: { temp: 35.4, feelsLike: 36.5, rain: 0, wind: 1.7, sky: 1, pty: 0 }, air: { pm10: 38, pm25: 18, o3: 0.108 }, liv: { uv: 9 }, action: "폭염·오존 경계 - 냉방기·실외기 과열 점검 및 협력업체 근무자 휴게시간 확보", msg: "광주 폭염경보·오존 나쁨(0.108ppm). 냉방전력 과부하 점검 및 옥외작업 단축을 준수 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["폭염경보", "오존주의보"], w: { temp: 35.2, feelsLike: 36.2, rain: 0, wind: 1.7, sky: 1, pty: 0 }, air: { pm10: 40, pm25: 20, o3: 0.121 }, liv: { uv: 9 }, action: "폭염·오존 경계 - 옥외 미화·시설 작업 단축 및 냉방 휴게실 운영 점검", msg: "영등포구 폭염경보·오존주의보(0.121ppm). 무더위 시간대 야외활동을 자제하고 실내 대피 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["폭염주의보", "오존 나쁨"], w: { temp: 33.4, feelsLike: 34.5, rain: 0, wind: 2.5, sky: 1, pty: 0 }, air: { pm10: 31, pm25: 15, o3: 0.095 }, liv: { uv: 8 }, action: "폭염·오존 주의 - 냉방설비 정상 가동 확인 및 옥외 근무자 휴식 권고", msg: "부산 중구 폭염주의보·오존 나쁨(0.095ppm). 고온·고농도 오존에 따른 안전 점검 바랍니다." }
       ]
     },
     {
@@ -3165,11 +3179,11 @@
       checkSummary: "비상계단 적치물 제거, 캐비닛·전산랙 고정, 건물 균열 및 전기·가스·승강기 점검",
       msgType: "지진",
       sites: [
-        { name: "당산(본사)", level: "심각", wrn: ["지진 긴급재난문자"], w: { temp: 22.4, feelsLike: 22.0, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 28, pm25: 14 }, liv: { uv: 4, food: 48 }, action: "지진 심각 - 책상 아래 대피 후 비상계단 옥외 대피, 전산랙·전기실·구조물 긴급점검", msg: "서울 서남권 규모 4.8 지진 발생. 진동 종료 후 비상계단으로 대피하고 지진 점검을 실시 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["지진 긴급재난문자"], w: { temp: 22.3, feelsLike: 21.9, rain: 0, wind: 2.4, sky: 3, pty: 0 }, air: { pm10: 29, pm25: 14 }, liv: { uv: 4, food: 48 }, action: "지진 경계 - 엘리베이터 가동 중지, 비상구 개폐·유리창 균열 및 배관 안전 점검", msg: "서울 서남권 지진 발생. 엘리베이터 사용을 금지하고 건물 균열·가스·전기 점검을 실시 바랍니다." },
-        { name: "대구지사", level: "경계", wrn: ["지진 긴급재난문자"], w: { temp: 23.1, feelsLike: 22.8, rain: 0, wind: 2.1, sky: 3, pty: 0 }, air: { pm10: 26, pm25: 13 }, liv: { uv: 5, food: 50 }, action: "지진 경계 - 사무실 캐비닛·서고 고정 상태 및 비상물품·옥외 집결지 확인", msg: "인근 권역 지진 진동 감지. 낙하물 주의 및 사업장 지진 안전점검표를 제출 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["지진 안내", "강풍주의보"], w: { temp: 23.8, feelsLike: 23.2, rain: 4.0, wind: 10.5, sky: 4, pty: 1 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 3, food: 52 }, action: "지진·태풍 주의 - 비상계단 적치물 제거, 승강기 비상통화장치 및 외벽 창호 점검", msg: "지진안전주간 대비 점검. 비상대피로 확보 및 가을 태풍 대비 시설물 결속을 확인 바랍니다." },
-        { name: "광주지사", level: "주의", wrn: ["지진 안내"], w: { temp: 22.9, feelsLike: 22.5, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 25, pm25: 12 }, liv: { uv: 4, food: 49 }, action: "지진 주의 - 소화기·구급함·손전등 비치 확인 및 옥외 대피 집결지 안내 점검", msg: "지진안전주간 대비 점검. 전도 우려 집기류 고정 및 비상연락망 최신화를 확인 바랍니다." }
+        { name: "당산(본사)", level: "심각", wrn: ["지진 긴급재난문자"], w: { temp: 22.4, feelsLike: 22.0, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 28, pm25: 14 , o3: 0.058 }, liv: { uv: 4 }, action: "지진 심각 - 책상 아래 대피 후 비상계단 옥외 대피, 전산랙·전기실·구조물 긴급점검", msg: "서울 서남권 규모 4.8 지진 발생. 진동 종료 후 비상계단으로 대피하고 지진 점검을 실시 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["지진 긴급재난문자"], w: { temp: 22.3, feelsLike: 21.9, rain: 0, wind: 2.4, sky: 3, pty: 0 }, air: { pm10: 29, pm25: 14 , o3: 0.056 }, liv: { uv: 4 }, action: "지진 경계 - 엘리베이터 가동 중지, 비상구 개폐·유리창 균열 및 배관 안전 점검", msg: "서울 서남권 지진 발생. 엘리베이터 사용을 금지하고 건물 균열·가스·전기 점검을 실시 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["지진 긴급재난문자"], w: { temp: 23.1, feelsLike: 22.8, rain: 0, wind: 2.1, sky: 3, pty: 0 }, air: { pm10: 26, pm25: 13 , o3: 0.061 }, liv: { uv: 5 }, action: "지진 경계 - 사무실 캐비닛·서고 고정 상태 및 비상물품·옥외 집결지 확인", msg: "인근 권역 지진 진동 감지. 낙하물 주의 및 사업장 지진 안전점검표를 제출 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["지진 안내", "강풍주의보"], w: { temp: 23.8, feelsLike: 23.2, rain: 4.0, wind: 10.5, sky: 4, pty: 1 }, air: { pm10: 24, pm25: 12 , o3: 0.054 }, liv: { uv: 3 }, action: "지진·태풍 주의 - 비상계단 적치물 제거, 승강기 비상통화장치 및 외벽 창호 점검", msg: "지진안전주간 대비 점검. 비상대피로 확보 및 가을 태풍 대비 시설물 결속을 확인 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["지진 안내"], w: { temp: 22.9, feelsLike: 22.5, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 25, pm25: 12 , o3: 0.059 }, liv: { uv: 4 }, action: "지진 주의 - 소화기·구급함·손전등 비치 확인 및 옥외 대피 집결지 안내 점검", msg: "지진안전주간 대비 점검. 전도 우려 집기류 고정 및 비상연락망 최신화를 확인 바랍니다." }
       ]
     },
     {
@@ -3177,11 +3191,11 @@
       checkSummary: "옥외 간판·실외기·현수막 결속, 외벽 유리창·자동문 풍압 및 낙하물 구역 점검",
       msgType: "강풍",
       sites: [
-        { name: "부산지사", level: "심각", wrn: ["태풍경보", "강풍경보"], w: { temp: 19.2, feelsLike: 16.5, rain: 32.0, wind: 22.8, sky: 4, pty: 1 }, air: { pm10: 15, pm25: 7 }, liv: { uv: 1, food: 46 }, action: "태풍·강풍 심각 - 옥외작업 전면 중지, 간판·실외기 결속 및 창호 파손 비상대응", msg: "부산 중구 강풍·태풍경보(22.8m/s). 옥외 부착물 탈락 및 유리창 파손 대비 긴급점검 바랍니다." },
-        { name: "대구지사", level: "경계", wrn: ["강풍경보"], w: { temp: 18.4, feelsLike: 16.1, rain: 12.0, wind: 15.8, sky: 4, pty: 1 }, air: { pm10: 19, pm25: 9 }, liv: { uv: 2, food: 44 }, action: "강풍 경계 - 옥외 현수막 철거, 낙하물 위험 구역 통제 및 배수로 점검", msg: "대구 남구 강풍경보 발효. 강풍으로 인한 시설물 비산 피해 예방 점검을 실시 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["강풍경보"], w: { temp: 18.0, feelsLike: 15.8, rain: 10.5, wind: 14.9, sky: 4, pty: 1 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 43 }, action: "강풍 경계 - 지상 주차장 진출입 경보장치·시설물 결속 및 자동문 풍압 확인", msg: "광주 서구 강풍경보 발효. 옥외 시설물 결속 및 보행자 낙하물 안전에 유의 바랍니다." },
-        { name: "당산(본사)", level: "주의", wrn: ["강풍주의보"], w: { temp: 16.5, feelsLike: 14.8, rain: 5.0, wind: 11.2, sky: 4, pty: 1 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 2, food: 40 }, action: "강풍 주의 - 옥상 설비·안테나 결속 상태 확인 및 외벽 창호 잠금 순찰", msg: "서울 영등포구 강풍주의보 발효. 환절기 강풍 대비 옥외 부착물 안전점검 바랍니다." },
-        { name: "영등포", level: "주의", wrn: ["강풍주의보"], w: { temp: 16.3, feelsLike: 14.6, rain: 4.5, wind: 10.8, sky: 4, pty: 1 }, air: { pm10: 25, pm25: 12 }, liv: { uv: 2, food: 40 }, action: "강풍 주의 - 출입구·외벽 간판 흔들림 여부 확인 및 옥외 작업 시 안전모 착용", msg: "영등포구 강풍주의보 발효. 낙하물 우려 시설물 사전 점검을 실시해 주시기 바랍니다." }
+        { name: "부산지사", level: "심각", wrn: ["태풍경보", "강풍경보"], w: { temp: 19.2, feelsLike: 16.5, rain: 32.0, wind: 22.8, sky: 4, pty: 1 }, air: { pm10: 15, pm25: 7 , o3: 0.038 }, liv: { uv: 1 }, action: "태풍·강풍 심각 - 옥외작업 전면 중지, 간판·실외기 결속 및 창호 파손 비상대응", msg: "부산 중구 강풍·태풍경보(22.8m/s). 옥외 부착물 탈락 및 유리창 파손 대비 긴급점검 바랍니다." },
+        { name: "대구지사", level: "경계", wrn: ["강풍경보"], w: { temp: 18.4, feelsLike: 16.1, rain: 12.0, wind: 15.8, sky: 4, pty: 1 }, air: { pm10: 19, pm25: 9 , o3: 0.041 }, liv: { uv: 2 }, action: "강풍 경계 - 옥외 현수막 철거, 낙하물 위험 구역 통제 및 배수로 점검", msg: "대구 남구 강풍경보 발효. 강풍으로 인한 시설물 비산 피해 예방 점검을 실시 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["강풍경보"], w: { temp: 18.0, feelsLike: 15.8, rain: 10.5, wind: 14.9, sky: 4, pty: 1 }, air: { pm10: 21, pm25: 10 , o3: 0.042 }, liv: { uv: 2 }, action: "강풍 경계 - 지상 주차장 진출입 경보장치·시설물 결속 및 자동문 풍압 확인", msg: "광주 서구 강풍경보 발효. 옥외 시설물 결속 및 보행자 낙하물 안전에 유의 바랍니다." },
+        { name: "당산(본사)", level: "주의", wrn: ["강풍주의보"], w: { temp: 16.5, feelsLike: 14.8, rain: 5.0, wind: 11.2, sky: 4, pty: 1 }, air: { pm10: 24, pm25: 12 , o3: 0.036 }, liv: { uv: 2 }, action: "강풍 주의 - 옥상 설비·안테나 결속 상태 확인 및 외벽 창호 잠금 순찰", msg: "서울 영등포구 강풍주의보 발효. 환절기 강풍 대비 옥외 부착물 안전점검 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["강풍주의보"], w: { temp: 16.3, feelsLike: 14.6, rain: 4.5, wind: 10.8, sky: 4, pty: 1 }, air: { pm10: 25, pm25: 12 , o3: 0.037 }, liv: { uv: 2 }, action: "강풍 주의 - 출입구·외벽 간판 흔들림 여부 확인 및 옥외 작업 시 안전모 착용", msg: "영등포구 강풍주의보 발효. 낙하물 우려 시설물 사전 점검을 실시해 주시기 바랍니다." }
       ]
     },
     {
@@ -3189,11 +3203,11 @@
       checkSummary: "제설함·염화칼슘 재고 확인, 보일러·기계실 사전 점검 및 옥외 배관 보온재 보수",
       msgType: "한파",
       sites: [
-        { name: "당산(본사)", level: "경계", wrn: ["한파주의보", "대설주의보"], w: { temp: -6.8, feelsLike: -15.4, rain: 3.0, wind: 6.1, sky: 4, pty: 3 }, air: { pm10: 22, pm25: 11 }, liv: { uv: 2, food: 20 }, action: "동절기 대비 경계 - 제설함·염화칼슘 비치 확인, 보일러·옥외 배관 보온재 긴급점검", msg: "서울 첫 한파·대설특보 발효. 제설 장비 점검 및 동절기 배관 동파 사전 대비 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["한파주의보"], w: { temp: -6.5, feelsLike: -15.1, rain: 2.5, wind: 5.8, sky: 4, pty: 3 }, air: { pm10: 23, pm25: 11 }, liv: { uv: 2, food: 20 }, action: "동절기 대비 경계 - 기계실·보일러 가스 누출 점검 및 현관 미끄럼 방지 매트 설치", msg: "영등포구 한파특보 발효. 출입구·계단 결빙 대비 및 난방 설비 사전 점검 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["대설주의보"], w: { temp: -3.2, feelsLike: -10.5, rain: 4.5, wind: 5.2, sky: 4, pty: 3 }, air: { pm10: 20, pm25: 10 }, liv: { uv: 2, food: 22 }, action: "대설 대비 경계 - 지상 주차장 보행로 제설 준비 및 제설제 재고·장비 점검", msg: "광주 서구 대설주의보 발효. 주차장·보행로 결빙 예방 제설 작업을 준비 바랍니다." },
-        { name: "대구지사", level: "주의", wrn: ["한파주의보"], w: { temp: -4.1, feelsLike: -10.2, rain: 0, wind: 4.4, sky: 3, pty: 0 }, air: { pm10: 26, pm25: 13 }, liv: { uv: 3, food: 21 }, action: "동절기 대비 주의 - 옥외 배관 보온재 보수 및 동절기 방한장구 지급 준비", msg: "대구 남구 한파주의보 발효. 기온 급강하에 대비해 보일러·배관 상태를 점검 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["강풍주의보"], w: { temp: 1.2, feelsLike: -4.5, rain: 0, wind: 9.8, sky: 3, pty: 0 }, air: { pm10: 24, pm25: 12 }, liv: { uv: 3, food: 25 }, action: "동절기 대비 주의 - 제설용품 재고 확인, 난방기구 안전점검 및 옥외 배관 확인", msg: "부산 중구 강풍·기온 하강 주의. 동절기 대비 시설물 사전 점검을 실시 바랍니다." }
+        { name: "당산(본사)", level: "경계", wrn: ["한파주의보", "대설주의보"], w: { temp: -6.8, feelsLike: -15.4, rain: 3.0, wind: 6.1, sky: 4, pty: 3 }, air: { pm10: 22, pm25: 11 , o3: 0.024 }, liv: { uv: 2 }, action: "동절기 대비 경계 - 제설함·염화칼슘 비치 확인, 보일러·옥외 배관 보온재 긴급점검", msg: "서울 첫 한파·대설특보 발효. 제설 장비 점검 및 동절기 배관 동파 사전 대비 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["한파주의보"], w: { temp: -6.5, feelsLike: -15.1, rain: 2.5, wind: 5.8, sky: 4, pty: 3 }, air: { pm10: 23, pm25: 11 , o3: 0.025 }, liv: { uv: 2 }, action: "동절기 대비 경계 - 기계실·보일러 가스 누출 점검 및 현관 미끄럼 방지 매트 설치", msg: "영등포구 한파특보 발효. 출입구·계단 결빙 대비 및 난방 설비 사전 점검 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["대설주의보"], w: { temp: -3.2, feelsLike: -10.5, rain: 4.5, wind: 5.2, sky: 4, pty: 3 }, air: { pm10: 20, pm25: 10 , o3: 0.028 }, liv: { uv: 2 }, action: "대설 대비 경계 - 지상 주차장 보행로 제설 준비 및 제설제 재고·장비 점검", msg: "광주 서구 대설주의보 발효. 주차장·보행로 결빙 예방 제설 작업을 준비 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["한파주의보"], w: { temp: -4.1, feelsLike: -10.2, rain: 0, wind: 4.4, sky: 3, pty: 0 }, air: { pm10: 26, pm25: 13 , o3: 0.027 }, liv: { uv: 3 }, action: "동절기 대비 주의 - 옥외 배관 보온재 보수 및 동절기 방한장구 지급 준비", msg: "대구 남구 한파주의보 발효. 기온 급강하에 대비해 보일러·배관 상태를 점검 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["강풍주의보"], w: { temp: 1.2, feelsLike: -4.5, rain: 0, wind: 9.8, sky: 3, pty: 0 }, air: { pm10: 24, pm25: 12 , o3: 0.031 }, liv: { uv: 3 }, action: "동절기 대비 주의 - 제설용품 재고 확인, 난방기구 안전점검 및 옥외 배관 확인", msg: "부산 중구 강풍·기온 하강 주의. 동절기 대비 시설물 사전 점검을 실시 바랍니다." }
       ]
     },
     {
@@ -3201,11 +3215,11 @@
       checkSummary: "주차장 경사로·출입구 제설, 배관 동파 방지 및 퇴근 전 전열기구 전원 차단 확인",
       msgType: "대설",
       sites: [
-        { name: "당산(본사)", level: "심각", wrn: ["한파경보", "대설경보"], w: { temp: -14.2, feelsLike: -19.8, rain: 6.5, wind: 7.2, sky: 4, pty: 3 }, air: { pm10: 21, pm25: 10 }, liv: { uv: 2, food: 12 }, action: "대설·한파 심각 - 옥외작업 중지, 주차장 경사로 집중 제설 및 전열기구 화재 순찰", msg: "영등포구 한파·대설경보 발효. 출입구·경사로 제설 및 동파·화재 예방에 만전을 기 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["대설경보"], w: { temp: -7.5, feelsLike: -12.8, rain: 5.8, wind: 5.9, sky: 4, pty: 3 }, air: { pm10: 19, pm25: 9 }, liv: { uv: 2, food: 16 }, action: "대설 경계 - 지상 주차장 보행로 제설 및 진출입 경보장치 시인성·작동 점검", msg: "광주 서구 대설경보 발효. 많은 눈으로 인한 시설물 피해 및 낙상 사고에 주의 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["한파경보", "대설주의보"], w: { temp: -13.8, feelsLike: -18.5, rain: 4.2, wind: 6.4, sky: 4, pty: 3 }, air: { pm10: 22, pm25: 11 }, liv: { uv: 2, food: 13 }, action: "한파·대설 경계 - 보일러·기계실 동파 점검 및 퇴근 전 전열기구 전원 차단 확인", msg: "영등포구 한파경보·대설주의보 발효. 결빙 구간 제설 및 난방 화재 예방에 유의 바랍니다." },
-        { name: "대구지사", level: "주의", wrn: ["한파주의보", "건조주의보"], w: { temp: -8.2, feelsLike: -11.4, rain: 0, wind: 3.9, sky: 3, pty: 0 }, air: { pm10: 25, pm25: 12 }, liv: { uv: 3, food: 16 }, action: "한파·화재 주의 - 옥외 배관 보온재 점검 및 소화기·전열기구 안전 순찰", msg: "대구 남구 한파·건조주의보 발효. 연말 난방기구 화재 및 배관 동파 예방 점검 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["건조주의보", "한파주의보"], w: { temp: -2.4, feelsLike: -6.8, rain: 0, wind: 5.2, sky: 1, pty: 0 }, air: { pm10: 27, pm25: 13 }, liv: { uv: 3, food: 20 }, action: "결빙·화재 주의 - 출입구 결빙 예방, 소화설비 정상 확인 및 전열기구 점검", msg: "부산 중구 건조·한파주의보 발효. 연말 화재 예방 및 동절기 안전점검을 실시 바랍니다." }
+        { name: "당산(본사)", level: "심각", wrn: ["한파경보", "대설경보"], w: { temp: -14.2, feelsLike: -19.8, rain: 6.5, wind: 7.2, sky: 4, pty: 3 }, air: { pm10: 21, pm25: 10 , o3: 0.021 }, liv: { uv: 2 }, action: "대설·한파 심각 - 옥외작업 중지, 주차장 경사로 집중 제설 및 전열기구 화재 순찰", msg: "영등포구 한파·대설경보 발효. 출입구·경사로 제설 및 동파·화재 예방에 만전을 기 바랍니다." },
+        { name: "광주지사", level: "경계", wrn: ["대설경보"], w: { temp: -7.5, feelsLike: -12.8, rain: 5.8, wind: 5.9, sky: 4, pty: 3 }, air: { pm10: 19, pm25: 9 , o3: 0.023 }, liv: { uv: 2 }, action: "대설 경계 - 지상 주차장 보행로 제설 및 진출입 경보장치 시인성·작동 점검", msg: "광주 서구 대설경보 발효. 많은 눈으로 인한 시설물 피해 및 낙상 사고에 주의 바랍니다." },
+        { name: "영등포", level: "경계", wrn: ["한파경보", "대설주의보"], w: { temp: -13.8, feelsLike: -18.5, rain: 4.2, wind: 6.4, sky: 4, pty: 3 }, air: { pm10: 22, pm25: 11 , o3: 0.022 }, liv: { uv: 2 }, action: "한파·대설 경계 - 보일러·기계실 동파 점검 및 퇴근 전 전열기구 전원 차단 확인", msg: "영등포구 한파경보·대설주의보 발효. 결빙 구간 제설 및 난방 화재 예방에 유의 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["한파주의보", "건조주의보"], w: { temp: -8.2, feelsLike: -11.4, rain: 0, wind: 3.9, sky: 3, pty: 0 }, air: { pm10: 25, pm25: 12 , o3: 0.025 }, liv: { uv: 3 }, action: "한파·화재 주의 - 옥외 배관 보온재 점검 및 소화기·전열기구 안전 순찰", msg: "대구 남구 한파·건조주의보 발효. 연말 난방기구 화재 및 배관 동파 예방 점검 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["건조주의보", "한파주의보"], w: { temp: -2.4, feelsLike: -6.8, rain: 0, wind: 5.2, sky: 1, pty: 0 }, air: { pm10: 27, pm25: 13 , o3: 0.027 }, liv: { uv: 3 }, action: "결빙·화재 주의 - 출입구 결빙 예방, 소화설비 정상 확인 및 전열기구 점검", msg: "부산 중구 건조·한파주의보 발효. 연말 화재 예방 및 동절기 안전점검을 실시 바랍니다." }
       ]
     }
   ];
@@ -3344,7 +3358,7 @@
     metricDeltas = deltas;
     cachedDisasterMsgs = msgs || {};
 
-    const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0 };
+    const counts = { "관심": 0, "주의": 0, "경계": 0, "심각": 0, "수집실패": 0 };
     cachedResults.forEach(r => {
       const lvl = r.risk.level === "정상" ? "관심" : r.risk.level;
       if (counts[lvl] !== undefined) counts[lvl]++;
@@ -3354,6 +3368,11 @@
     document.getElementById("cntYellow").innerHTML = `${counts["주의"]}<span>개소</span>`;
     document.getElementById("cntOrange").innerHTML = `${counts["경계"]}<span>개소</span>`;
     document.getElementById("cntRed").innerHTML = `${counts["심각"]}<span>개소</span>`;
+    const staleItemSim = document.getElementById("summaryStaleItem");
+    if (staleItemSim) {
+      document.getElementById("cntStale").innerHTML = `${counts["수집실패"]}<span>개소</span>`;
+      staleItemSim.classList.toggle("show", counts["수집실패"] > 0);
+    }
 
     document.querySelectorAll(".summary-item").forEach(el => {
       const lvl = el.getAttribute("data-level");
@@ -3426,7 +3445,7 @@
         "당산(본사)": { alertDays: { "주의": 9, "경계": 3, "심각": 0 }, hazardDays: { "집중호우": 6, "폭염": 4, "한파": 3, "미세먼지": 5 }, extremes: { maxTemp: { val: 35.4, at: `${prevYear}-08-04` }, minTemp: { val: -12.1, at: `${prevYear}-01-21` }, maxRain: { val: 42.5, at: `${prevYear}-07-18` }, maxWind: { val: 13.2, at: `${prevYear}-09-02` }, maxPm10: { val: 152, at: `${prevYear}-03-29` } } },
         "영등포": { alertDays: { "주의": 8, "경계": 2, "심각": 0 }, hazardDays: { "집중호우": 5, "폭염": 4, "한파": 3, "미세먼지": 5 }, extremes: { maxTemp: { val: 35.1, at: `${prevYear}-08-04` }, minTemp: { val: -11.8, at: `${prevYear}-01-21` }, maxRain: { val: 39.0, at: `${prevYear}-07-18` }, maxWind: { val: 12.6, at: `${prevYear}-09-02` }, maxPm10: { val: 148, at: `${prevYear}-03-29` } } },
         "부산지사": { alertDays: { "주의": 7, "경계": 4, "심각": 1 }, hazardDays: { "강풍·태풍": 9, "집중호우": 4, "폭염": 2 }, extremes: { maxTemp: { val: 33.8, at: `${prevYear}-08-11` }, minTemp: { val: -4.2, at: `${prevYear}-01-22` }, maxRain: { val: 48.0, at: `${prevYear}-08-27` }, maxWind: { val: 21.4, at: `${prevYear}-08-27` }, maxPm10: { val: 96, at: `${prevYear}-04-12` } } },
-        "대구지사": { alertDays: { "주의": 11, "경계": 5, "심각": 1 }, hazardDays: { "폭염": 13, "식중독": 7, "한파": 2 }, extremes: { maxTemp: { val: 37.9, at: `${prevYear}-08-06` }, minTemp: { val: -9.5, at: `${prevYear}-01-22` }, maxRain: { val: 26.0, at: `${prevYear}-07-15` }, maxWind: { val: 11.8, at: `${prevYear}-08-27` }, maxPm10: { val: 118, at: `${prevYear}-03-30` } } },
+        "대구지사": { alertDays: { "주의": 11, "경계": 5, "심각": 1 }, hazardDays: { "폭염": 13, "오존": 7, "한파": 2 }, extremes: { maxTemp: { val: 37.9, at: `${prevYear}-08-06` }, minTemp: { val: -9.5, at: `${prevYear}-01-22` }, maxRain: { val: 26.0, at: `${prevYear}-07-15` }, maxWind: { val: 11.8, at: `${prevYear}-08-27` }, maxPm10: { val: 118, at: `${prevYear}-03-30` } } },
         "광주지사": { alertDays: { "주의": 8, "경계": 3, "심각": 0 }, hazardDays: { "대설": 5, "폭염": 6, "집중호우": 4 }, extremes: { maxTemp: { val: 36.2, at: `${prevYear}-08-05` }, minTemp: { val: -10.3, at: `${prevYear}-12-22` }, maxRain: { val: 34.5, at: `${prevYear}-07-16` }, maxWind: { val: 12.1, at: `${prevYear}-08-27` }, maxPm10: { val: 124, at: `${prevYear}-04-02` } } }
       }
     };
@@ -3438,7 +3457,7 @@
         "당산(본사)": { alertDays: { "주의": 12, "경계": 5, "심각": 1 }, hazardDays: { "집중호우": 9, "폭염": 6, "한파": 5, "미세먼지": 4 }, extremes: { maxTemp: { val: 36.8, at: `${targetYear}-08-02` }, minTemp: { val: -14.2, at: `${targetYear}-01-19` }, maxRain: { val: 58.5, at: `${targetYear}-07-22` }, maxWind: { val: 15.1, at: `${targetYear}-07-22` }, maxPm10: { val: 141, at: `${targetYear}-03-18` } } },
         "영등포": { alertDays: { "주의": 11, "경계": 4, "심각": 1 }, hazardDays: { "집중호우": 8, "폭염": 6, "한파": 5, "미세먼지": 4 }, extremes: { maxTemp: { val: 36.5, at: `${targetYear}-08-02` }, minTemp: { val: -13.9, at: `${targetYear}-01-19` }, maxRain: { val: 52.0, at: `${targetYear}-07-22` }, maxWind: { val: 14.3, at: `${targetYear}-07-22` }, maxPm10: { val: 138, at: `${targetYear}-03-18` } } },
         "부산지사": { alertDays: { "주의": 8, "경계": 5, "심각": 1 }, hazardDays: { "강풍·태풍": 11, "집중호우": 6, "폭염": 3 }, extremes: { maxTemp: { val: 34.9, at: `${targetYear}-08-14` }, minTemp: { val: -5.1, at: `${targetYear}-01-20` }, maxRain: { val: 51.0, at: `${targetYear}-09-05` }, maxWind: { val: 23.4, at: `${targetYear}-09-05` }, maxPm10: { val: 88, at: `${targetYear}-04-08` } } },
-        "대구지사": { alertDays: { "주의": 14, "경계": 8, "심각": 2 }, hazardDays: { "폭염": 18, "식중독": 10, "한파": 3 }, extremes: { maxTemp: { val: 39.1, at: `${targetYear}-08-09` }, minTemp: { val: -10.8, at: `${targetYear}-01-20` }, maxRain: { val: 31.0, at: `${targetYear}-07-19` }, maxWind: { val: 13.4, at: `${targetYear}-09-05` }, maxPm10: { val: 112, at: `${targetYear}-03-19` } } },
+        "대구지사": { alertDays: { "주의": 14, "경계": 8, "심각": 2 }, hazardDays: { "폭염": 18, "오존": 10, "한파": 3 }, extremes: { maxTemp: { val: 39.1, at: `${targetYear}-08-09` }, minTemp: { val: -10.8, at: `${targetYear}-01-20` }, maxRain: { val: 31.0, at: `${targetYear}-07-19` }, maxWind: { val: 13.4, at: `${targetYear}-09-05` }, maxPm10: { val: 112, at: `${targetYear}-03-19` } } },
         "광주지사": { alertDays: { "주의": 10, "경계": 5, "심각": 1 }, hazardDays: { "대설": 8, "폭염": 9, "집중호우": 5 }, extremes: { maxTemp: { val: 37.3, at: `${targetYear}-08-08` }, minTemp: { val: -12.4, at: `${targetYear}-12-03` }, maxRain: { val: 41.0, at: `${targetYear}-07-20` }, maxWind: { val: 13.8, at: `${targetYear}-09-05` }, maxPm10: { val: 109, at: `${targetYear}-03-21` } } }
       }
     };
@@ -3519,7 +3538,7 @@
 - 전년 대비 위험도가 급증하거나 신규 부각된 위험요소가 있다면 강조 표시
 
 ■ 3. 취약 시기 및 복합 재난 발생 패턴 분석
-- 월별·계절별(하절기·동절기·환절기) 경보 집중 시기와 복합 재난(예: 호우+강풍, 폭염+식중독, 한파+대설) 패턴 분석
+- 월별·계절별(하절기·동절기·환절기) 경보 집중 시기와 복합 재난(예: 호우+강풍, 폭염+오존, 한파+대설) 패턴 분석
 
 ■ 4. 사후 환류(복구·재발 방지) 및 차년도 개선·예산 제언
 - 사업장별 최우선 위험요소에 맞춘 맞춤형 시설 보강 및 안전예산 투자 우선순위 제안
@@ -3840,12 +3859,13 @@ ${POSID_MANUAL}
         rain: typeof siteObj.weather.rain === "number" ? siteObj.weather.rain : 0,
         wind: typeof siteObj.weather.wind === "number" ? siteObj.weather.wind : 0,
         pm10: typeof siteObj.air.pm10 === "number" ? siteObj.air.pm10 : null,
-        pm25: typeof siteObj.air.pm25 === "number" ? siteObj.air.pm25 : null
+        pm25: typeof siteObj.air.pm25 === "number" ? siteObj.air.pm25 : null,
+        o3: typeof siteObj.air.o3 === "number" ? siteObj.air.o3 : null
       }];
     }
 
     const pastLen = pastSeries.length;
-    const useForecast = currentTrendMetric !== "air" && fcstSeries.length > 0;
+    const useForecast = currentTrendMetric !== "air" && currentTrendMetric !== "o3" && fcstSeries.length > 0;
     const fcstLen = useForecast ? fcstSeries.length : 0;
 
     const labels = [
@@ -3987,6 +4007,21 @@ ${POSID_MANUAL}
           pointRadius: 2
         });
       }
+    } else if (currentTrendMetric === "o3") {
+      unit = "ppm";
+      valuesForStat = pastSeries.map(p => p.o3).filter(v => typeof v === "number");
+      datasets = [
+        {
+          label: "오존 O₃ (실측, ppm)",
+          data: pastSeries.map(p => p.o3),
+          borderColor: "#06b6d4",
+          backgroundColor: "rgba(6, 182, 212, 0.14)",
+          borderWidth: 2.5,
+          tension: 0.3,
+          fill: true,
+          pointRadius: pastLen <= 2 ? 4.5 : 2
+        }
+      ];
     } else {
       unit = "㎍/㎥";
       valuesForStat = pastSeries.map(p => p.pm10).filter(v => typeof v === "number");
@@ -4029,12 +4064,14 @@ ${POSID_MANUAL}
         },
         scales: {
           x: { ticks: { color: textColor, maxTicksLimit: 9, font: { size: 11 } }, grid: { color: gridColor } },
-          y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, beginAtZero: currentTrendMetric === "rain" || currentTrendMetric === "wind" }
+          y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, beginAtZero: currentTrendMetric === "rain" || currentTrendMetric === "wind" || currentTrendMetric === "o3" }
         }
       }
     });
 
-    if (currentTrendMetric === "air") {
+    if (currentTrendMetric === "o3") {
+      metaEl.textContent = `[${currentTrendSite}] 에어코리아 오존(O₃) 실측 누적 추이 (${pastLen}건 · 나쁨 0.091ppm / 주의보 0.12ppm)`;
+    } else if (currentTrendMetric === "air") {
       metaEl.textContent = `[${currentTrendSite}] 미세먼지 실측 누적 추이 (${pastLen}건 · 기상청 단기예보 미제공 항목)`;
     } else if (useForecast) {
       metaEl.textContent = `[${currentTrendSite}] 과거 실측 ${pastLen}건(실선) + 기상청 향후 24h 예측 ${fcstLen}건(점선) 연결 표시`;
@@ -4222,6 +4259,7 @@ ${POSID_MANUAL}
         <button class="trend-pill-btn" data-metric="rain" onclick="selectTrendMetric('rain')">강수량 (mm/h)</button>
         <button class="trend-pill-btn" data-metric="wind" onclick="selectTrendMetric('wind')">풍속 (m/s)</button>
         <button class="trend-pill-btn" data-metric="air" onclick="selectTrendMetric('air')">미세먼지 · 초미세</button>
+        <button class="trend-pill-btn" data-metric="o3" onclick="selectTrendMetric('o3')">오존 (O₃)</button>
       </div>
     </div>
     <div class="trend-body">
@@ -4336,7 +4374,7 @@ ${POSID_MANUAL}
     {
       id: "food", label: "식중독", color: "#059669",
       title: "식중독 예방 위생관제 조치",
-      sub: "식중독 지수 71 이상 경고/위험 시 (구내식당 중점)",
+      sub: "하절기 고온다습 환경 · 구내식당 위생 특별점검 시",
       steps: [
         "1. [식자재 검수] 납품 식재료 신선도·유통기한 확인 및 냉장(5℃↓)·냉동(-18℃↓) 온도 점검",
         "2. [조리 위생] 육류 75℃·어패류 85℃ 이상 1분 이상 충분히 가열, 비가열·생식 메뉴 지양",
