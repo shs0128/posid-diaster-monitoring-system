@@ -375,9 +375,22 @@ async function fetchActiveTyphoon() {
     const json = await res.json();
     const items = json?.response?.body?.items?.item || [];
     const list = Array.isArray(items) ? items : [items];
-    if (list.length === 0 || !list[0]?.typName) return null;
+    const valid = list.filter(it => it && it.typName && it.typLat && it.typLon);
+    if (valid.length === 0) return null;
 
-    const latest = list[0];
+    // 응답 정렬 순서에 의존하지 않도록 발표시각(tmFc) 최신순으로 정렬해 가장 최근 발표를 사용
+    valid.sort((a, b) => String(b.tmFc || "").localeCompare(String(a.tmFc || "")));
+    const latest = valid[0];
+
+    // 최근 48시간 조회 범위라 소멸·약화된 태풍의 마지막 발표가 남을 수 있음 → 12시간 넘게 새 발표가 없으면 종료로 간주
+    const tm = String(latest.tmFc || "");
+    if (tm.length >= 12) {
+      const tmKstMs = Date.UTC(+tm.slice(0, 4), +tm.slice(4, 6) - 1, +tm.slice(6, 8), +tm.slice(8, 10), +tm.slice(10, 12)) - 9 * 3600 * 1000;
+      if (Date.now() - tmKstMs > 12 * 3600 * 1000) {
+        console.log(`[태풍] ${latest.typName} 마지막 발표(${tm})가 12시간 이상 지나 종료된 것으로 처리`);
+        return null;
+      }
+    }
     const points = [{
       lat: Number(latest.typLat),
       lon: Number(latest.typLon),
