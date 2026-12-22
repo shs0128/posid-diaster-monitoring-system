@@ -1074,6 +1074,38 @@ async function main() {
     });
   }
 
+  // 6시간 쿨다운 + '관심' 2회 연속(1시간) 유지 시에만 경보 해제 푸시·이력 기록 및 쿨다운 삭제
+  const alertCooldowns = (prevData && prevData.alertCooldowns && typeof prevData.alertCooldowns === "object")
+    ? { ...prevData.alertCooldowns }
+    : {};
+  const alertReleaseTrack = (prevData && prevData.alertReleaseTrack && typeof prevData.alertReleaseTrack === "object")
+    ? JSON.parse(JSON.stringify(prevData.alertReleaseTrack))
+    : {};
+
+  const releasedTargets = [];
+  const releasedSiteNames = new Set();
+
+  results.forEach(r => {
+    if (r.risk.level === "수집실패" || r.dataOk === false) return;
+    const currRank = levelPriority[r.risk.level] || 1;
+    if (currRank >= 3) {
+      alertReleaseTrack[r.name] = { highLevel: r.risk.level, normalStreak: 0 };
+    } else if (alertReleaseTrack[r.name]) {
+      if (r.risk.level === "관심") {
+        alertReleaseTrack[r.name].normalStreak = (alertReleaseTrack[r.name].normalStreak || 0) + 1;
+        if (alertReleaseTrack[r.name].normalStreak >= 2) {
+          releasedTargets.push({ site: r, prevHighLevel: alertReleaseTrack[r.name].highLevel });
+          releasedSiteNames.add(r.name);
+          delete alertReleaseTrack[r.name];
+          delete alertCooldowns[r.name]; // 정상 해제 시 쿨다운도 함께 초기화
+        }
+      } else {
+        // '주의' 단계는 상황 종료가 아니므로 연속 카운트 초기화
+        alertReleaseTrack[r.name].normalStreak = 0;
+      }
+    }
+  });
+
   results.forEach(r => {
     const prevSite = (prevData.results || []).find(p => p.name === r.name);
     const prevLevel = getEffectivePrevLevel(prevSite);
@@ -1092,47 +1124,20 @@ async function main() {
           ? `[단계 완화] ${prevLevel} 해제 · 주의 단계로 완화 (${r.risk.action})`
           : r.risk.action
       });
-    } else if (currLevel === "관심" && ["주의", "경계", "심각"].includes(prevLevel)) {
+    } else if (releasedSiteNames.has(r.name)) {
+      const relInfo = releasedTargets.find(item => item.site.name === r.name);
+      const baseLvl = relInfo?.prevHighLevel || prevLevel;
       logs.unshift({
         time: updatedAt,
         site: r.name,
         level: "해제",
         metrics: metricsStr,
-        action: `[경보 해제] 직전 '${prevLevel}' 단계 해제 · 정상 관제 복귀`
+        action: `[경보 해제] '관심' 2회 연속 유지 · 직전 '${baseLvl}' 경보 해제`
       });
     }
   });
 
   if (logs.length > 500) logs.length = 500;
-
-  // 6시간 쿨다운 + '관심' 2회 연속(1시간) 유지 시에만 경보 해제 푸시 발송 및 쿨다운 삭제
-  const alertCooldowns = (prevData && prevData.alertCooldowns && typeof prevData.alertCooldowns === "object")
-    ? { ...prevData.alertCooldowns }
-    : {};
-  const alertReleaseTrack = (prevData && prevData.alertReleaseTrack && typeof prevData.alertReleaseTrack === "object")
-    ? JSON.parse(JSON.stringify(prevData.alertReleaseTrack))
-    : {};
-
-  const releasedTargets = [];
-  results.forEach(r => {
-    if (r.risk.level === "수집실패" || r.dataOk === false) return;
-    const currRank = levelPriority[r.risk.level] || 1;
-    if (currRank >= 3) {
-      alertReleaseTrack[r.name] = { highLevel: r.risk.level, normalStreak: 0 };
-    } else if (alertReleaseTrack[r.name]) {
-      if (r.risk.level === "관심") {
-        alertReleaseTrack[r.name].normalStreak = (alertReleaseTrack[r.name].normalStreak || 0) + 1;
-        if (alertReleaseTrack[r.name].normalStreak >= 2) {
-          releasedTargets.push({ site: r, prevHighLevel: alertReleaseTrack[r.name].highLevel });
-          delete alertReleaseTrack[r.name];
-          delete alertCooldowns[r.name]; // 정상 해제 시 쿨다운도 함께 초기화
-        }
-      } else {
-        // '주의' 단계는 상황 종료가 아니므로 연속 카운트 초기화
-        alertReleaseTrack[r.name].normalStreak = 0;
-      }
-    }
-  });
 
   await sendAlertEmails(results, prevData.results || [], alertCooldowns);
   await sendWebPushAlerts(results, prevData.results || [], alertCooldowns, releasedTargets);
@@ -1271,9 +1276,12 @@ function updateAnnualStats(results, prevResults = [], elapsedHours = 0.5) {
     const prevSite = (prevResults || []).find(p => p.name === name);
     const prevLvl = getEffectivePrevLevel(prevSite);
 
-    // 1) 주의·경계·심각 누적: 단계 신규 전환 시점 기준 발령 건수 + 실제 경과시간(elapsedHours) 누적 + 발생 일수
+    // 1) 주의·경계·심각 누적: 단계 상승(격상) 시점만 발령 건수 집계 + 실제 경과시간(elapsedHours) 누적 + 발생 일수
+    const rankMap = { "관심": 1, "정상": 1, "주의": 2, "경계": 3, "심각": 4 };
     if (lvl === "주의" || lvl === "경계" || lvl === "심각") {
-      if (lvl !== prevLvl) {
+      const currRank = rankMap[lvl] || 1;
+      const prevRank = rankMap[prevLvl] || 1;
+      if (currRank > prevRank) {
         s.levelCounts[lvl] = (s.levelCounts[lvl] || 0) + 1;
         annual.monthlyAlerts[month][lvl] = (annual.monthlyAlerts[month][lvl] || 0) + 1;
       }
