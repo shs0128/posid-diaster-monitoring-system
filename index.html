@@ -2009,6 +2009,46 @@
     return { mmiLabel: `진도 ${roman}`, level: "관심", color: "#3b82f6" };
   }
 
+  // 태풍 진로(점선)를 촘촘히 나눠 사업장과의 최근접 거리·당시 강풍반경으로 영향 단계를 판정
+  // - 심각: 강풍반경의 40% 이내 + 최대풍속 33m/s 이상(중심 인근 폭풍 직접 영향)
+  // - 경계: 강풍반경(초속 15m 이상) 안에 들어옴
+  // - 주의: 강풍반경 바깥 150km 이내(간접 영향권)
+  // - 관심: 그 외
+  const LEVEL_RANK = { "수집실패": 0, "정상": 1, "관심": 1, "주의": 2, "경계": 3, "심각": 4 };
+  const LEVEL_COLOR = { "관심": "#3b82f6", "주의": "#eab308", "경계": "#f97316", "심각": "#ef4444" };
+
+  function judgeTyphoonImpact(typhoon, lat, lon) {
+    const pts = (typhoon && Array.isArray(typhoon.points)) ? typhoon.points.filter(p => isFinite(p.lat) && isFinite(p.lon)) : [];
+    if (pts.length === 0) return null;
+    const samples = [];
+    if (pts.length === 1) samples.push({ ...pts[0], label: pts[0].time });
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20;
+        samples.push({
+          lat: a.lat + (b.lat - a.lat) * t,
+          lon: a.lon + (b.lon - a.lon) * t,
+          wind: (a.wind || 0) + ((b.wind || 0) - (a.wind || 0)) * t,
+          rad: (a.rad || 0) + ((b.rad || 0) - (a.rad || 0)) * t,
+          label: t < 0.5 ? a.time : b.time
+        });
+      }
+    }
+    let best = null;
+    samples.forEach(sp => {
+      const dist = haversineKm(sp.lat, sp.lon, lat, lon);
+      let level = "관심";
+      if (sp.rad > 0 && dist <= sp.rad * 0.4 && sp.wind >= 33) level = "심각";
+      else if (sp.rad > 0 && dist <= sp.rad) level = "경계";
+      else if (dist <= (sp.rad || 0) + 150) level = "주의";
+      const cand = { dist, level, when: sp.label };
+      if (!best || LEVEL_RANK[level] > LEVEL_RANK[best.level] ||
+          (LEVEL_RANK[level] === LEVEL_RANK[best.level] && dist < best.dist)) best = cand;
+    });
+    return { ...best, color: LEVEL_COLOR[best.level] };
+  }
+
   function getSimTyphoonData() {
     return {
       name: "모의 태풍 (가상 북상 경로)",
@@ -2104,6 +2144,7 @@
 
     // 1. 5개 사업장 마커 표시
     const eqInfoBySite = {};
+    const tyInfoBySite = {};
     (results || []).forEach(r => {
       const coords = SITE_LATLNG[r.name];
       if (!coords) return;
@@ -2132,6 +2173,20 @@
         }
       }
 
+      // 태풍 영향 판정: 현재 경보 단계보다 높을 때만 끌어올림(낮추지 않음)
+      if (activeTyphoon && !activeEq) {
+        const ty = judgeTyphoonImpact(activeTyphoon, coords[0], coords[1]);
+        if (ty) {
+          tyInfoBySite[r.name] = ty;
+          if (LEVEL_RANK[ty.level] > (LEVEL_RANK[normLevel] || 0)) {
+            normLevel = ty.level;
+            color = ty.color;
+          }
+          ty.finalLevel = normLevel;
+          ty.finalColor = color;
+        }
+      }
+
       const marker = L.circleMarker(coords, {
         radius: 8,
         fillColor: color,
@@ -2140,9 +2195,12 @@
         fillOpacity: 0.95
       }).addTo(leafletLayerGroup);
 
+      const tyP = tyInfoBySite[r.name];
       const extraPopup = eqInfoBySite[r.name]
         ? `<br>${eqInfoBySite[r.name].mmiLabel} · 거리 <strong>${eqInfoBySite[r.name].dist}km</strong> (${eqInfoBySite[r.name].level})`
-        : `<br>기온: ${r.weather.temp}℃ · ${normLevel}`;
+        : tyP
+          ? `<br>태풍 진로 최근접 <strong>${tyP.dist}km</strong> (${tyP.when})<br>태풍 영향 판정: ${tyP.level} · 표시 단계: ${normLevel}`
+          : `<br>기온: ${r.weather.temp}℃ · ${normLevel}`;
 
       marker.bindPopup(`<strong>${r.name}</strong>${extraPopup}`);
       marker.bindTooltip(r.name.replace("(본사)", ""), { permanent: true, direction: "top", offset: [0, -8] });
@@ -2174,7 +2232,7 @@
 
       leafletMap.setView([33.2, 128.5], 5);
       summaryEl.className = "map-event-box is-warn";
-      summaryEl.innerHTML = `<strong>🌀 ${activeTyphoon.name} 북상 관제</strong><br>예상 진로(점선) 및 강풍반경(원)을 지도에서 확인하세요. 부산·대구·광주 지사 수방벽·유리창 사전 점검 필요.`;
+      summaryEl.innerHTML = `<strong>🌀 ${activeTyphoon.name} 북상 관제</strong><br>사업장 색상은 예상 진로와 강풍반경(초속 15m 이상) 기준 영향 단계입니다. 강풍반경 안이면 경계, 바깥 150km 이내면 주의. 실제 경보 발령·푸시는 기상특보 기준으로 별도 판정됩니다.`;
     }
     // 3. 지진 진앙지 및 거리 연결선 표시
     else if (activeEq) {
@@ -2221,9 +2279,14 @@
     // 5. 우측 사업장 목록 갱신
     pillsEl.innerHTML = (results || []).map(r => {
       const eqInfo = eqInfoBySite[r.name];
-      const normLevel = eqInfo ? eqInfo.level : (r.risk.level === "정상" ? "관심" : r.risk.level);
-      const color = eqInfo ? eqInfo.color : (r.risk.level === "정상" ? "#3b82f6" : r.risk.color);
-      const rightTxt = eqInfo ? `${eqInfo.mmiLabel} · ${eqInfo.dist}km · ${normLevel}` : `${r.weather.temp}℃ · ${normLevel}`;
+      const tyInfo = tyInfoBySite[r.name];
+      const baseLevel = r.risk.level === "정상" ? "관심" : r.risk.level;
+      const baseColor = r.risk.level === "정상" ? "#3b82f6" : r.risk.color;
+      const normLevel = eqInfo ? eqInfo.level : (tyInfo ? tyInfo.finalLevel : baseLevel);
+      const color = eqInfo ? eqInfo.color : (tyInfo ? tyInfo.finalColor : baseColor);
+      const rightTxt = eqInfo ? `${eqInfo.mmiLabel} · ${eqInfo.dist}km · ${normLevel}`
+        : tyInfo ? `🌀 ${tyInfo.dist}km · ${normLevel}`
+        : `${r.weather.temp}℃ · ${normLevel}`;
       return `
         <div class="map-site-pill" onclick="focusSiteCard('${r.name}')">
           <span class="map-pill-left">
@@ -2265,7 +2328,8 @@
     else if (todayNew !== null) subHtml = `<span class="snow-note">❄ 오늘 +${todayNew}cm</span>`;
 
     const tip = [
-      depth === null ? "현재 적설: 관측 자료 없음" : `현재 적설: ${obs.stnName} 관측소(${obs.distKm}km) 기준`,
+      depth === null ? "현재 적설: 관측 자료 없음(조회 실패)"
+        : (obs.noSnow ? "현재 적설: 반경 30km 내 적설 관측 지점 없음(적설 없음)" : `현재 적설: ${obs.stnName} 관측소(${obs.distKm}km) 기준`),
       todayNew !== null ? `오늘 신적설 +${todayNew}cm` : "",
       "예상: 기상청 단기예보 6시간 신적설",
       "기준 1cm↑ 제설 준비 · 5cm↑ 출입통제 검토"
