@@ -1310,6 +1310,7 @@
       <button class="action-btn hide-in-kiosk" onclick="openMapModal()">전국 지도</button>
       <button class="action-btn hide-in-kiosk" onclick="openTrendModal()">기상 추이 그래프</button>
       <button class="action-btn hide-in-kiosk" onclick="openAnnualReportModal()">AI 연간 사후분석</button>
+      <button class="action-btn hide-in-kiosk" style="background:#0f172a; color:#fff; border-color:#0f172a;" onclick="openQuickActionModal()">즉시 초동조치</button>
       <button class="action-btn ai-btn hide-in-kiosk" onclick="openLiveDemoModal()">AI 시나리오</button>
       <button class="action-btn poster-btn hide-in-kiosk" onclick="openPosterModal()">행동요령 포스터</button>
       <button class="action-btn hide-in-kiosk" id="pushSubBtn" onclick="subscribeWebPush()">푸시 알림 받기</button>
@@ -1505,10 +1506,10 @@
             <tr><td><strong>풍속 (m/s)</strong></td><td>9m/s 이상</td><td>14m/s 이상</td><td>21m/s 이상</td></tr>
             <tr><td><strong>체감온도 (폭염)</strong></td><td>33℃ 이상</td><td>35℃ 이상</td><td>38℃ 이상</td></tr>
             <tr><td><strong>체감온도 (한파)</strong></td><td>-10℃ 이하</td><td>-15℃ 이하</td><td>-20℃ 이하</td></tr>
-            <tr><td><strong>미세먼지 (PM10)</strong></td><td>81 ~ 150 (나쁨)</td><td>151 이상 (매우나쁨)</td><td>경보 발령 시</td></tr>
-            <tr><td><strong>초미세먼지 (PM2.5)</strong></td><td>36 ~ 75 (나쁨)</td><td>76 이상 (매우나쁨)</td><td>경보 발령 시</td></tr>
-            <tr><td><strong>자외선 지수</strong></td><td>6 ~ 7 (높음)</td><td>8 이상 (매우높음)</td><td>11 이상 (위험)</td></tr>
-            <tr><td><strong>식중독 지수</strong></td><td>55 ~ 70 (주의)</td><td>71 ~ 85 (경고)</td><td>86 이상 (위험)</td></tr>
+            <tr><td><strong>미세먼지 (PM10 · 보건)</strong></td><td>81 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
+            <tr><td><strong>초미세 (PM2.5 · 보건)</strong></td><td>36 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
+            <tr><td><strong>자외선 지수 (보건)</strong></td><td>8 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
+            <tr><td><strong>식중독 지수 (보건)</strong></td><td>71 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>지진 (계기진도)</strong></td><td>진도 Ⅲ</td><td>진도 Ⅳ</td><td>진도 Ⅴ 이상</td></tr>
           </tbody>
         </table>
@@ -1612,8 +1613,7 @@
 <div class="toast" id="refreshToast">최신 관제 데이터로 갱신되었습니다.</div>
 
 <script>
-  const API_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/contents";
-  const BLOB_BASE = "https://api.github.com/repos/shs0128/posid-diaster-monitoring-system/git/blobs";
+  const RAW_BASE = "https://raw.githubusercontent.com/shs0128/posid-diaster-monitoring-system/main";
   const AI_PROXY_URL = "https://posid-ai-proxy.shs87567850.workers.dev/";
 
   const CHECKLIST_LINKS = {
@@ -1630,30 +1630,7 @@
       return;
     }
     logoFallbackTried = true;
-
-    const candidates = ["기관 로고.jpg", "logo.jpg", "logo.png"];
-    const dirs = [API_BASE, `${API_BASE}/posters/posters`];
-
-    for (const dirUrl of dirs) {
-      try {
-        const res = await fetch(`${dirUrl}?t=${Date.now()}`);
-        if (!res.ok) continue;
-        const list = await res.json();
-        if (!Array.isArray(list)) continue;
-        const found = list.find(f => candidates.includes(f.name.normalize("NFC").toLowerCase()) || candidates.includes(f.name.normalize("NFC")));
-        if (found) {
-          const blobRes = await fetch(`${BLOB_BASE}/${found.sha}`);
-          if (!blobRes.ok) continue;
-          const blobData = await blobRes.json();
-          const mime = found.name.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
-          imgEl.src = `data:${mime};base64,${blobData.content.replace(/\n/g, "")}`;
-          return;
-        }
-      } catch {}
-    }
-
-    const badge = document.getElementById("logoBadge");
-    if (badge) badge.style.display = "none";
+    imgEl.src = `${RAW_BASE}/${encodeURIComponent("기관 로고.jpg")}`;
   }
 
   const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
@@ -1751,6 +1728,11 @@
     const min = String(now.getMinutes()).padStart(2, "0");
     const ss = String(now.getSeconds()).padStart(2, "0");
     document.getElementById("liveClock").textContent = `${yyyy}.${mm}.${dd} (${day}) ${hh}:${min}:${ss}`;
+
+    if (typeof activeSimMonth !== "undefined" && activeSimMonth !== null) {
+      document.getElementById("nextRefreshTimer").textContent = "시연 중 (자동 갱신 일시정지)";
+      return;
+    }
 
     if (remainingSec <= 0) {
       remainingSec = REFRESH_INTERVAL_SEC;
@@ -2688,20 +2670,13 @@
 
   async function fetchGitHubImage(fileName) {
     if (posterCache[fileName]) return posterCache[fileName];
-    if (!posterListCache) {
-      const dirRes = await fetch(`${API_BASE}/posters/posters?t=${Date.now()}`);
-      if (!dirRes.ok) throw new Error(`폴더 조회 실패 (${dirRes.status})`);
-      posterListCache = await dirRes.json();
-    }
-    const target = fileName.normalize("NFC").toLowerCase();
-    const fileItem = posterListCache.find(f => f.name.normalize("NFC").toLowerCase() === target);
-    if (!fileItem) throw new Error(`파일 없음 (${fileName})`);
-    const blobRes = await fetch(`${BLOB_BASE}/${fileItem.sha}`);
-    if (!blobRes.ok) throw new Error(`이미지 로드 실패 (${blobRes.status})`);
-    const blobData = await blobRes.json();
-    const dataUrl = `data:image/jpeg;base64,${blobData.content.replace(/\n/g, "")}`;
-    posterCache[fileName] = dataUrl;
-    return dataUrl;
+    const url = `${RAW_BASE}/posters/posters/${encodeURIComponent(fileName)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`이미지 로드 실패 (${res.status})`);
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    posterCache[fileName] = objUrl;
+    return objUrl;
   }
 
   let currentPosterImgUrl = null;
@@ -2840,6 +2815,7 @@
       closeScenarioModal();
       closeAnnualReportModal();
       closeTrendModal();
+      closeQuickActionModal();
       if (document.body.classList.contains("kiosk-mode")) toggleKioskMode();
     }
   });
@@ -2873,12 +2849,9 @@
   }
 
   async function fetchGitHubJson(filename) {
-    const res = await fetch(`${API_BASE}/${filename}?t=${Date.now()}`);
+    const res = await fetch(`${RAW_BASE}/${filename}?t=${Date.now()}`);
     if (!res.ok) throw new Error(`${filename} 로드 실패 (${res.status})`);
-    const meta = await res.json();
-    const binStr = atob(meta.content.replace(/\n/g, ""));
-    const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    return await res.json();
   }
 
   let toastTimer = null;
@@ -2928,6 +2901,8 @@
         }
         prevAlertMap[r.name] = lvl;
       });
+
+      if (hasNewAlert && soundEnabled) playAlertChime(false);
 
       document.getElementById("cntBlue").innerHTML = `${counts["관심"]}<span>개소</span>`;
       document.getElementById("cntYellow").innerHTML = `${counts["주의"]}<span>개소</span>`;
@@ -3491,7 +3466,150 @@
       <div class="meta">우체국금융개발원 안전보건관리팀 · 출력일시: ${new Date().toLocaleString("ko-KR")}</div>
       <pre>${lastGeneratedAnnualReport.replace(/</g, "&lt;")}</pre>
       <script>window.onload = () => { window.print(); };<\/script>
-      </body></html>
+      
+<!-- AI 없이 즉시 열람 가능한 재난유형별 초동조치 카드 모달 -->
+<div class="modal-overlay" id="quickActionModal" onclick="closeQuickActionModal(event)">
+  <div class="modal-box" style="max-width:760px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>재난유형별 즉시 초동조치 카드 (매뉴얼 개정10호)</h2>
+      <button class="modal-close" onclick="closeQuickActionModal()" title="닫기">&times;</button>
+    </div>
+    <div class="poster-tabs" id="quickActionTabs"></div>
+    <div class="poster-body" id="quickActionBody" style="text-align:left;"></div>
+  </div>
+</div>
+<script>
+  const QUICK_ACTIONS = [
+    {
+      id: "rain", label: "풍수해·침수", color: "#0369a1",
+      title: "집중호우·태풍·침수 즉시 초동조치",
+      sub: "강수 30mm/h·풍속 14m/s 이상 또는 호우·태풍특보 발효 시",
+      steps: [
+        "1. [배수·방호] 지하주차장·진입로 차수판 및 모래주머니 즉시 설치, 집수정 배수펌프 가동 확인",
+        "2. [낙하물 통제] 옥외 간판·실외기·현수막 결속 확인 및 보행자 낙하물 위험구역 통제",
+        "3. [핵심시설 보호] 지하 전기실·기계실 누수 수시 순찰, 침수 징후 시 감전 예방 위해 전원 차단",
+        "4. [작업 통제] 옥외 점검·미화 작업 즉시 중지, 복구 작업 시 반드시 2인 1조 투입"
+      ],
+      tip: "비상 시 각 회관 방재실 즉시 연락 및 안전보건관리팀 유선 보고"
+    },
+    {
+      id: "heat", label: "폭염", color: "#dc2626",
+      title: "폭염·온열질환 즉시 초동조치",
+      sub: "체감온도 33℃(주의) · 35℃(경계) · 38℃(심각) 도달 시",
+      steps: [
+        "1. [작업 조정] 33℃↑ 매 2시간 20분 이상 휴식 / 35℃↑ 무더위 시간대(14~17시) 옥외작업 중지 / 38℃↑ 전면 중지",
+        "2. [물·그늘] 시원한 식수·식염포도당·보냉장구 지급 및 냉방 휴게공간 즉시 개방",
+        "3. [취약구역] 구내식당 조리실 환기팬·냉방기 가동 상태 및 옥외 근무자 건강 수시 확인",
+        "4. [응급처치] 의식 없으면 즉시 119 신고(수분 섭취 금지) / 의식 있으면 시원한 곳 이동 후 수분 공급"
+      ],
+      tip: "어지럼증·두통·구토 호소 시 즉시 작업 중단 및 보호조치"
+    },
+    {
+      id: "cold", label: "한파·대설", color: "#0284c7",
+      title: "한파·대설·동파 즉시 초동조치",
+      sub: "체감온도 -10℃(주의) · -15℃(경계) · -20℃(심각) 또는 대설특보 시",
+      steps: [
+        "1. [제설·결빙] 출입구·계단·주차장 경사로 제설제 사전 살포 및 미끄럼 주의 표지판 설치",
+        "2. [동파 방지] 옥외 수도·소화배관·계량기 보온재 점검 및 취약 구간 퇴수·보온 조치",
+        "3. [근로자 보호] 새벽 출근 미화·시설 근무자 방한장구 착용 및 옥외작업 단축·중지",
+        "4. [화재 예방] 개인 전열기구·멀티탭 과부하 점검 및 퇴근 전 전원 차단 확인"
+      ],
+      tip: "대설 시 대중교통 이용 안내 및 지사별 비상연락망 유지"
+    },
+    {
+      id: "eq", label: "지진", color: "#b45309",
+      title: "지진 발생 즉시 초동조치 (계기진도 기준)",
+      sub: "계기진도 Ⅲ(주의) · Ⅳ(경계) · Ⅴ 이상(심각) 감지 시",
+      steps: [
+        "1. [진동 중] 튼튼한 책상·탁자 아래로 대피해 머리와 목을 보호(유리창·캐비닛 이탈)",
+        "2. [진동 종료] 전기·가스 메인밸브 차단 및 출입문 개방해 대피로 확보",
+        "3. [계단 대피] 엘리베이터 절대 금지, 비상계단 이용해 지정 옥외 대피장소로 이동",
+        "4. [점검·보고] 대피 후 부서별·협력업체 인원 파악 및 건물 균열·승강기 안전점검 전 재진입 금지"
+      ],
+      tip: "지정 대피장소: 당산(당산서중) · 영등포(타임스퀘어 입구) · 부산(MG새마을금고) · 대구(남대구우체국 공터) · 광주(평화공원)"
+    },
+    {
+      id: "fire", label: "화재", color: "#b91c1c",
+      title: "화재 발생 즉시 초동조치",
+      sub: "화재 감지·연기 발생·비상벨 작동 시",
+      steps: [
+        "1. [전파·신고] '불이야' 외침 → 비상벨(발신기) 작동 → 119 신고 및 방재실 통보",
+        "2. [초기 진압] 불길이 천장에 닿기 전 초기 단계에만 소화기·옥내소화전으로 진압 시도",
+        "3. [설비 통제] 방재실 제연댐퍼 가동 · 공조 급기 중단(배연 가동) · 승강기 운행 중지",
+        "4. [신속 대피] 젖은 수건으로 코·입을 막고 낮은 자세로 비상계단 대피(방화문 닫기)"
+      ],
+      tip: "자위소방대(지휘·소화·대피·구호반) 즉시 가동 및 장애인·환자 대피 최우선 지원"
+    },
+    {
+      id: "blackout", label: "정전", color: "#475569",
+      title: "정전·승강기 갇힘 즉시 초동조치",
+      sub: "한전 정전 또는 구내 수변전 설비 이상 시",
+      steps: [
+        "1. [승강기 확인] 승강기 갇힘 여부 즉시 확인(탑승자 임의 탈출 금지, 비상인터폰 안심 안내 및 119·유지보수 신고)",
+        "2. [비상전원] 비상발전기 자동기동(10~20초 이내) 및 UPS 정상 가동 상태 확인",
+        "3. [핵심설비] 전산실·방재실·배수펌프 등 중요 부하 전원 공급 유지 확인",
+        "4. [복전 절차] 한전 복전 확인 후 메인 차단기부터 순차 투입(돌입전류·설비 이상 감시)"
+      ],
+      tip: "야간 정전 시 비상유도등·손전등 확보 및 계단 이동 안전 유도"
+    },
+    {
+      id: "dust", label: "미세먼지", color: "#d97706",
+      title: "고농도 미세먼지 보건관제 조치",
+      sub: "PM10 81↑ 또는 PM2.5 36↑ (생활·보건 관제 항목)",
+      steps: [
+        "1. [마스크 지급] 시설·미화·경비 등 옥외 근무자 KF80·KF94 보건용 마스크 즉시 지급·착용",
+        "2. [작업 조정] 매우나쁨(PM10 151↑ / PM2.5 76↑) 시 불필요한 옥외작업 단축·실내 전환",
+        "3. [실내 관리] 창문 밀폐 및 공기청정기·공조기 필터 가동 상태 점검",
+        "4. [건강 관리] 옥외작업 후 손·얼굴 세척 및 충분한 수분 섭취 안내"
+      ],
+      tip: "미세먼지는 보건관제 항목으로 공식 재난 푸시(경계·심각)와 분리 운영"
+    },
+    {
+      id: "food", label: "식중독", color: "#059669",
+      title: "식중독 예방 위생관제 조치",
+      sub: "식중독 지수 71 이상 경고/위험 시 (구내식당 중점)",
+      steps: [
+        "1. [식자재 검수] 납품 식재료 신선도·유통기한 확인 및 냉장(5℃↓)·냉동(-18℃↓) 온도 점검",
+        "2. [조리 위생] 육류 75℃·어패류 85℃ 이상 1분 이상 충분히 가열, 비가열·생식 메뉴 지양",
+        "3. [교차오염 차단] 칼·도마 육류/어류/채소 구분 사용 및 조리 전·후 30초 이상 손씻기",
+        "4. [보존식 관리] 배식 완료 후 보존식 규정 온도 보관 및 구내식당·탕비실 정수기 위생 점검"
+      ],
+      tip: "집단 설사·구토 증상 발생 시 즉시 보건소 신고 및 안전보건관리팀 보고"
+    }
+  ];
+  let currentQuickActionId = "rain";
+
+  function openQuickActionModal(id) {
+    if (id) currentQuickActionId = id;
+    renderQuickActionModal();
+    document.getElementById("quickActionModal").classList.add("open");
+  }
+  function closeQuickActionModal(e) {
+    if (e && e.target !== document.getElementById("quickActionModal")) return;
+    document.getElementById("quickActionModal").classList.remove("open");
+  }
+  function selectQuickAction(id) {
+    currentQuickActionId = id;
+    renderQuickActionModal();
+  }
+  function renderQuickActionModal() {
+    document.getElementById("quickActionTabs").innerHTML = QUICK_ACTIONS.map(q =>
+      `<button class="tab-btn ${q.id === currentQuickActionId ? "active" : ""}" onclick="selectQuickAction('${q.id}')">${q.label}</button>`
+    ).join("");
+    const q = QUICK_ACTIONS.find(item => item.id === currentQuickActionId) || QUICK_ACTIONS[0];
+    document.getElementById("quickActionBody").innerHTML = `
+      <div class="poster-card">
+        <div class="poster-card-top" style="background:${q.color};">
+          <h3>${q.title}</h3>
+          <p>${q.sub}</p>
+        </div>
+        <ul class="poster-card-list">${q.steps.map(s => `<li>${s}</li>`).join("")}</ul>
+        <div class="poster-card-tip"><strong>${q.tip}</strong></div>
+      </div>
+    `;
+  }
+</script>
+</body></html>
     `);
     win.document.close();
   }
@@ -3559,12 +3677,12 @@
 - 중대재해: 즉시 작업중지 → 119 신고·응급조치 → 현장 출입통제 및 보존(사진·CCTV 확보) → 관할 노동청 보고 및 중대재해대응단(단장: 원장) 가동
 - 장애인 대피지원: 부서별 조력자 2인 이상 지정, 안전카드·비상키트 활용, 휠체어(수동전환·계단 시 2~4인 이동), 시각장애인(차분한 구두 안내·손잡고 이동)
 
-3. 5개 회관별 시설현황·대피장소·비상연락처
-- 당산(본사): 영등포구 선유동2로 6 / 지상12F·지하4F(58.5m, 2021년 준공, RC조) / 금융원·우체국 2개사 / 승강기 6대(승객3·비상1·화물2), 주차 143대 / 계약전력 1,400kVA, 비상발전기 610kW, UPS 150kVA / 냉난방(EHP·GHP·지열히트펌프·진공온수보일러), 지하저수조(시수134t·우수122t) / R형 수신기, 하론캐비닛·스프링클러·제연설비 / 대피장소: 당산서중학교(영등포구 당산로41길 12) / 방재실 02-2610-6320 / 한강성심병원 02-2639-5114
-- 영등포: 영등포구 경인로 841 / 지상11F·지하4F(44.5m, 1988년 준공, SRC조) / 17개사(우체국·신세계서울병원·한신의원·원안과 등 의료시설 다수→환자 대피 최우선) / 승강기 8대(승객4·비상1·소방1·차량용2), 주차 89대 / 계약전력 1,600kVA, 비상발전기 400kVA / 중앙냉난방(흡수식180RT×2·냉각탑250RT×2·진공온수보일러), 지하·고가수조 / R형 수신기, 하론·스프링클러·제연설비 / 대피장소: 신세계백화점 타임스퀘어점 입구(영등포구 영중로 9) / 방재실 02-2610-6370 / 한강성심병원 02-2639-5114
-- 부산지사: 부산 중구 중앙대로 63 / 지상12F·지하3F(60.63m, 1989년 준공, SRC조) / 52개사(부산우체국·건보공단·HMM 등) / 승강기 7대(승객4·화물3), 주차 148대 / 계약전력 2,650kVA, 비상발전기 600kVA / 중앙냉난방(흡수식630RT×2·냉각탑1,200RT×2·진공온수보일러), 지하·중간·고가수조 / R형 수신기, 하론·스프링클러·제연설비 / 대피장소: 중구 MG새마을금고(부산 중구 40계단길 9, 도보 2분) / 방재실 051-464-9300 / 메리놀병원 051-461-2299
-- 대구지사: 대구 남구 중앙대로 63 / 지상13F·지하6F(56.15m, 2003년 준공, SRC조, 지하6층 최심부 침수·제연 주의) / 16개사(남대구우체국·한국장애인고용공단·보험사→장애인 대피지원 유의) / 승강기 5대(승객4·화물1), 주차 171대 / 계약전력 1,600kVA, 비상발전기 750kVA / 중앙냉난방(흡수식360RT×2·냉각탑600RT×2·노통연관보일러1.5T), 지하·고가수조 / GR형 수신기, CO2·하론·스프링클러·제연설비 / 대피장소: 남대구우체국 정문 공터(대구 남구 중앙대로 200) / 방재실 053-474-3452 / 영대병원 053-623-8001
-- 광주지사: 광주 서구 상무중앙로 110 / 지상16F·지하3F(77.4m 최고층, 2009년 준공, 외벽 복층유리 마감→강풍·태풍 파손 주의) / 53개사(NH투자증권·KB손해보험·건보공단 등) / 승강기 4대(승객3·화물1), 주차 244대 / 계약전력 2,750kVA, 비상발전기 1,000kVA / 중앙냉난방(흡수식500RT×2·150RT×1·냉각탑·관류형보일러1.0T), 지하·고가수조(소화용수54t) / GR형 수신기, 청정소화·CO2·스프링클러·완강기·제연설비 / 대피장소: 평화공원(광주 서구 내방로 102) / 방재실 062-375-2607 / 상무병원 062-600-7000
+3. 5개 회관별 대피장소·비상연락처 및 중점사항
+- 당산(본사): 영등포구 선유동2로 6 / 핵심 전산·통신시설 보호 최우선 / 대피장소: 당산서중학교 / 방재실 02-2610-6320 / 한강성심병원 02-2639-5114
+- 영등포: 영등포구 경인로 841 / 의료시설 다수 입주(환자 대피 최우선) / 대피장소: 신세계백화점 타임스퀘어점 입구 / 방재실 02-2610-6370 / 한강성심병원 02-2639-5114
+- 부산지사: 부산 중구 중앙대로 63 / 다수 입주사 층별 대피유도·수방벽 중점 / 대피장소: 중구 MG새마을금고(도보 2분) / 방재실 051-464-9300 / 메리놀병원 051-461-2299
+- 대구지사: 대구 남구 중앙대로 63 / 지하 심층부 침수·제연 주의 및 장애인 대피지원 / 대피장소: 남대구우체국 정문 공터 / 방재실 053-474-3452 / 영대병원 053-623-8001
+- 광주지사: 광주 서구 상무중앙로 110 / 고층 외벽 유리 강풍·태풍 파손 주의 / 대피장소: 평화공원 / 방재실 062-375-2607 / 상무병원 062-600-7000
 `;
 
     const prompt = `당신은 우체국금융개발원 재난안전 매뉴얼(개정10호)에 정통한 현장 초동조치 AI 도우미입니다.
@@ -3619,51 +3737,52 @@ ${POSID_MANUAL}
     }
   }
   // 사업장별 비상연락·대피소·핵심시설 원터치 조회
+  // 공개 저장소 보안: 세부 설비 용량·전산실 층수 등 민감 사양 제외
   const SITE_EMERGENCY_INFO = {
     "당산(본사)": {
       addr: "서울시 영등포구 선유동2로 6",
-      spec: "지상 12층 / 지하 4층 (58.5m, 2021년 준공)",
+      spec: "본사 업무시설",
       shelter: "당산서중학교 (영등포구 당산로41길 12)",
       room: "02-2610-6320",
       hospital: "한강성심병원 (02-2639-5114)",
-      facility: "비상발전기 610kW · UPS 150kVA · R형 수신기 · 하론캐비닛 · EHP/GHP/지열",
-      note: "본사 전산실(10F)·백업전산실(5F)·금융전산실(6F) 보호 최우선"
+      facility: "비상발전기 · UPS · 자동화재탐지·소화·제연설비",
+      note: "핵심 전산·통신시설 보호 및 전원 이중화 점검 최우선"
     },
     "영등포": {
       addr: "서울시 영등포구 경인로 841",
-      spec: "지상 11층 / 지하 4층 (44.5m, 1988년 준공)",
+      spec: "업무·의료 복합시설",
       shelter: "신세계백화점 타임스퀘어점 입구 (영등포구 영중로 9)",
       room: "02-2610-6370",
       hospital: "한강성심병원 (02-2639-5114)",
-      facility: "비상발전기 400kVA · 차량용 승강기 2대 · R형 수신기 · 하론 · 중앙냉난방",
-      note: "병원·의원(신세계서울병원·한신의원 등) 다수 입주 → 환자 대피 최우선"
+      facility: "비상발전기 · 자동화재탐지·소화·제연설비 · 중앙냉난방",
+      note: "병원·의원 등 의료시설 다수 입주 → 환자·방문객 대피 최우선"
     },
     "부산지사": {
       addr: "부산광역시 중구 중앙대로 63",
-      spec: "지상 12층 / 지하 3층 (60.63m, 1989년 준공)",
+      spec: "다수 입주사 업무시설",
       shelter: "중구 MG새마을금고 (부산 중구 40계단길 9, 도보 2분)",
       room: "051-464-9300",
       hospital: "메리놀병원 (051-461-2299)",
-      facility: "비상발전기 600kVA · 계약전력 2,650kVA · R형 수신기 · 지하/중간/고가수조",
-      note: "52개사 대규모 입주 건물 → 층별 대피유도 및 수방벽 구축 철저"
+      facility: "비상발전기 · 자동화재탐지·소화·제연설비 · 중앙냉난방",
+      note: "다수 입주사 상주 건물 → 층별 대피유도 및 수방벽 구축 철저"
     },
     "대구지사": {
       addr: "대구광역시 남구 중앙대로 63",
-      spec: "지상 13층 / 지하 6층 (56.15m, 2003년 준공)",
+      spec: "지하 심층 업무시설",
       shelter: "남대구우체국 정문 공터 (대구 남구 중앙대로 200)",
       room: "053-474-3452",
       hospital: "영대병원 (053-623-8001)",
-      facility: "비상발전기 750kVA · GR형 수신기 · CO2/하론 · 노통연관보일러 1.5T",
-      note: "지하 6층(최심부) 침수·제연 주의 및 한국장애인고용공단 대피지원 유의"
+      facility: "비상발전기 · 자동화재탐지·소화·제연설비 · 중앙냉난방",
+      note: "지하 심층부 침수·제연 주의 및 장애인 대피지원 유의"
     },
     "광주지사": {
       addr: "광주광역시 서구 상무중앙로 110",
-      spec: "지상 16층 / 지하 3층 (77.4m 최고층, 2009년 준공)",
+      spec: "고층 업무시설",
       shelter: "평화공원 (광주 서구 내방로 102)",
       room: "062-375-2607",
       hospital: "상무병원 (062-600-7000)",
-      facility: "비상발전기 1,000kVA · GR형 수신기 · 청정소화/CO2 · 완강기 · 관류형보일러",
-      note: "77.4m 고층 및 외벽 복층유리 마감 → 강풍·태풍 시 외벽·유리 파손 주의"
+      facility: "비상발전기 · 자동화재탐지·소화·완강기·제연설비",
+      note: "고층 및 외벽 유리 마감 → 강풍·태풍 시 외벽·유리 파손 주의"
     }
   };
 
