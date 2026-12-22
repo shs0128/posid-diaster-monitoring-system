@@ -1662,13 +1662,13 @@
           <option value="대구지사">대구지사</option>
           <option value="광주지사">광주지사</option>
         </select>
-        <select id="demoHazard" class="demo-select">
-          <option value="rain">집중호우·침수 (강수 42mm/h · 호우경보)</option>
-          <option value="heat">극한 폭염 (체감 38.5℃ · 폭염경보)</option>
-          <option value="cold">한파·대설 (체감 -18℃ · 한파·대설경보)</option>
-          <option value="wind">강풍·태풍 (풍속 22m/s · 강풍경보)</option>
-          <option value="dust">초미세먼지 (PM2.5 92 · 매우나쁨)</option>
-          <option value="earthquake">지진·복합재난 (규모 5.0 · 지진 긴급재난문자)</option>
+        <select id="demoHazard" class="demo-select" onchange="syncDemoLevelOptions()">
+          <option value="rain">집중호우·침수</option>
+          <option value="heat">폭염</option>
+          <option value="cold">한파·대설</option>
+          <option value="wind">강풍·태풍</option>
+          <option value="dust">초미세먼지 (보건관제 · 주의까지)</option>
+          <option value="earthquake">지진</option>
         </select>
         <select id="demoLevel" class="demo-select">
           <option value="경계">3단계 (경계)</option>
@@ -2655,7 +2655,7 @@
         : `<div class="normal-txt">${normLevel === "수집실패" ? "기상 데이터 수집 실패 (포털 확인)" : "특이사항 없음"}</div>`;
 
       const aiBtnHtml = (r.scenario && r.scenario.content)
-        ? `<button class="btn-ai-card" onclick="openSiteScenario(${idx})">AI 도상훈련 시나리오 보기</button>`
+        ? `<button class="btn-ai-card" onclick="openSiteScenario(${idx})">${r.scenario.isTemplate ? "도상훈련 요약 보기 (시연용)" : "AI 도상훈련 시나리오 보기"}</button>`
         : "";
 
       const wrnHtml = r.warnings.length > 0
@@ -2850,7 +2850,9 @@
     const site = cachedResults[idx];
     if (!site || !site.scenario || !site.scenario.content) return;
     document.getElementById("demoControls").style.display = "none";
-    document.getElementById("scenarioTitle").textContent = `${site.name} AI 도상훈련 시나리오 [${site.scenario.level}]`;
+    document.getElementById("scenarioTitle").textContent = site.scenario.isTemplate
+      ? `${site.name} 도상훈련 요약 [${site.scenario.level}] · 시연용 예시`
+      : `${site.name} AI 도상훈련 시나리오 [${site.scenario.level}]`;
     document.getElementById("scenarioMeta").textContent = `생성 시각: ${site.scenario.generatedAt}`;
     document.getElementById("scenarioContent").textContent = site.scenario.content;
     document.getElementById("scenarioModal").classList.add("open");
@@ -2858,47 +2860,83 @@
 
   function openLiveDemoModal() {
     document.getElementById("demoControls").style.display = "flex";
+    syncDemoLevelOptions();
     document.getElementById("scenarioTitle").textContent = "AI 도상훈련 시나리오 생성";
     document.getElementById("scenarioMeta").textContent = "사업장·재난유형·위기경보 단계를 선택해 시나리오를 생성하세요.";
     document.getElementById("scenarioContent").textContent = "상단에서 조건을 선택한 뒤 [시나리오 생성] 버튼을 눌러주세요.";
     document.getElementById("scenarioModal").classList.add("open");
   }
 
+  // 시연 조건: 재난 유형 × 단계별로 수치·문구를 시스템 판정 기준(기준표)과 일치시킴
+  // ※ 미세먼지는 보건관제 지표라 최대 '주의'까지만 (경계·심각 시연 불가)
   const HAZARD_PRESETS = {
-    rain: { wrn: "호우경보, 강풍주의보", temp: 24, feels: 26, reh: 95, rain: 42, wind: 15, pm10: 18, pm25: 9, o3: 0.032, uv: 1, action: "호우/강풍 경계 - 배수로·차수판 및 옥외시설 긴급점검" },
-    heat: { wrn: "폭염경보", temp: 36.5, feels: 38.5, reh: 65, rain: 0, wind: 1.8, pm10: 45, pm25: 22, o3: 0.124, uv: 10, action: "극한 폭염 - 옥외작업 전면 중지 및 온열질환 비상대응" },
-    cold: { wrn: "한파경보, 대설경보", temp: -13.5, feels: -18.0, reh: 60, rain: 5, wind: 6.5, pm10: 25, pm25: 12, o3: 0.021, uv: 2, action: "한파/대설 경계 - 옥외작업 중지 및 동파·결빙 긴급점검" },
-    wind: { wrn: "강풍경보, 태풍경보", temp: 22, feels: 20, reh: 85, rain: 28, wind: 22, pm10: 15, pm25: 8, o3: 0.028, uv: 2, action: "극한 강풍 발생 - 옥외작업 전면 중지 및 낙하물·시설물 긴급대응" },
-    dust: { wrn: "미세먼지 경보", temp: 16, feels: 16, reh: 45, rain: 0, wind: 2.0, pm10: 185, pm25: 92, o3: 0.052, uv: 5, action: "미세먼지 매우나쁨 - 옥외작업 중지 및 방진마스크 지급" },
-    earthquake: { wrn: "지진 긴급재난문자 (규모 5.0)", temp: 14.5, feels: 14.0, reh: 50, rain: 0, wind: 2.2, pm10: 32, pm25: 16, o3: 0.035, uv: 3, action: "지진 발생 비상대응 - 책상 아래 대피, 진동 종료 후 비상계단 대피 및 전기·가스·구조물 긴급점검" }
+    rain: {
+      "경계": { wrn: "호우주의보, 강풍주의보", temp: 24, feels: 26, reh: 95, rain: 35, wind: 12, pm10: 18, pm25: 9, o3: 0.032, uv: 1, action: "호우/강풍 경계 - 배수로·차수판 및 옥외시설 긴급점검" },
+      "심각": { wrn: "호우경보, 강풍경보", temp: 24, feels: 26, reh: 97, rain: 58, wind: 22, pm10: 15, pm25: 8, o3: 0.030, uv: 1, action: "복합 기상경보(호우경보, 강풍경보) 발효 - 비상근무 강화 및 옥외활동 전면 중지" }
+    },
+    heat: {
+      "경계": { wrn: "폭염주의보", temp: 34.5, feels: 35.8, reh: 62, rain: 0, wind: 1.8, pm10: 42, pm25: 20, o3: 0.095, uv: 9, action: "폭염 경계(체감 35.8℃) - 무더위 시간대 옥외작업 단축 및 온열질환 예방" },
+      "심각": { wrn: "폭염경보", temp: 36.5, feels: 38.5, reh: 65, rain: 0, wind: 1.5, pm10: 45, pm25: 22, o3: 0.124, uv: 10, action: "극한 폭염(체감 38.5℃) - 옥외작업 전면 중지 및 온열질환 비상대응" }
+    },
+    cold: {
+      "경계": { wrn: "한파주의보, 대설주의보", temp: -11.5, feels: -15.6, reh: 60, rain: 2, wind: 4.5, pm10: 25, pm25: 12, o3: 0.021, uv: 2, action: "한파 경계(체감 -15.6℃) - 옥외작업 단축 및 배관 동파·결빙 긴급점검" },
+      "심각": { wrn: "한파경보, 대설경보", temp: -15.5, feels: -21.0, reh: 60, rain: 5, wind: 6.5, pm10: 25, pm25: 12, o3: 0.020, uv: 2, action: "복합 기상경보(한파경보, 대설경보) 발효 - 비상근무 강화 및 옥외활동 전면 중지" }
+    },
+    wind: {
+      "경계": { wrn: "강풍경보, 태풍주의보", temp: 22, feels: 20, reh: 85, rain: 18, wind: 16, pm10: 15, pm25: 8, o3: 0.028, uv: 2, action: "공식 기상경보(강풍경보) 발효 - 비상대응 매뉴얼 가동" },
+      "심각": { wrn: "태풍경보, 강풍경보", temp: 22, feels: 20, reh: 90, rain: 30, wind: 25, pm10: 12, pm25: 6, o3: 0.025, uv: 1, action: "복합 기상경보(태풍경보, 강풍경보) 발효 - 비상근무 강화 및 옥외활동 전면 중지" }
+    },
+    dust: {
+      "주의": { wrn: "초미세먼지 주의보", temp: 16, feels: 16, reh: 45, rain: 0, wind: 2.0, pm10: 165, pm25: 92, o3: 0.052, uv: 5, action: "[보건관제] 미세먼지 매우나쁨 - 옥외작업 단축 및 방진마스크 지급" }
+    },
+    earthquake: {
+      "경계": { wrn: "지진 긴급재난문자 (규모 4.5 · 계기진도 Ⅳ)", temp: 14.5, feels: 14.0, reh: 50, rain: 0, wind: 2.2, pm10: 32, pm25: 16, o3: 0.035, uv: 3, action: "지진(진도 Ⅳ) - 진동 종료 후 건물·설비 긴급점검 및 대피 준비" },
+      "심각": { wrn: "지진 긴급재난문자 (규모 5.2 · 계기진도 Ⅴ)", temp: 14.5, feels: 14.0, reh: 50, rain: 0, wind: 2.2, pm10: 32, pm25: 16, o3: 0.035, uv: 3, action: "지진(진도 Ⅴ) - 책상 아래 대피, 진동 종료 후 비상계단 대피 및 전기·가스·구조물 긴급점검" }
+    }
   };
 
-  async function runLiveAiDemo() {
-    const siteName = document.getElementById("demoSite").value;
-    const hazardKey = document.getElementById("demoHazard").value;
-    const level = document.getElementById("demoLevel").value;
-    const p = HAZARD_PRESETS[hazardKey];
+  // 재난 유형을 바꾸면 선택 가능한 단계도 맞춰 바꿈 (미세먼지 → 주의 고정)
+  function syncDemoLevelOptions() {
+    const hazard = document.getElementById("demoHazard").value;
+    const sel = document.getElementById("demoLevel");
+    const levels = Object.keys(HAZARD_PRESETS[hazard] || {});
+    const prev = sel.value;
+    const label = { "주의": "2단계 (주의 · 보건관제)", "경계": "3단계 (경계)", "심각": "4단계 (심각)" };
+    sel.innerHTML = levels.map(l => `<option value="${l}">${label[l]}</option>`).join("");
+    if (levels.includes(prev)) sel.value = prev;
+  }
 
-    const btn = document.getElementById("runAiBtn");
-    const contentEl = document.getElementById("scenarioContent");
-    const metaEl = document.getElementById("scenarioMeta");
+  function getSiteProfileText(siteName) {
+    const info = (typeof SITE_EMERGENCY_INFO !== "undefined" && SITE_EMERGENCY_INFO[siteName]) || null;
+    if (!info) return "일반 업무시설";
+    return [
+      info.spec && `시설 유형: ${info.spec}`,
+      info.facility && `주요 방재설비: ${info.facility}`,
+      info.note && `중점 관리사항: ${info.note}`,
+      info.shelter && `지정 대피장소: ${info.shelter}`,
+      info.room && `방재실 연락처: ${info.room}`,
+      info.hospital && `인근 응급의료기관: ${info.hospital}`
+    ].filter(Boolean).join(" / ");
+  }
 
-    btn.disabled = true;
-    btn.textContent = "생성 중...";
-    document.getElementById("scenarioTitle").textContent = `${siteName} AI 도상훈련 시나리오 [${level}]`;
-    metaEl.textContent = `${p.wrn} | 기온 ${p.temp}℃(체감 ${p.feels}℃) · 강수 ${p.rain}mm/h · 풍속 ${p.wind}m/s · PM2.5 ${p.pm25}`;
-    contentEl.textContent = "도상훈련 시나리오를 작성하고 있습니다... (약 5~8초 소요)";
-
-    const prompt = `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 훈련 총괄 전문가입니다.
+  // collect.js 자동 생성과 같은 형식·제약을 쓰는 프롬프트
+  function buildScenarioPrompt({ siteName, level, action, wrn, profile, metrics }) {
+    return `당신은 공공기관(우체국금융개발원) 안전보건관리팀의 재난대응 훈련 총괄 전문가입니다.
 현재 아래 사업장에 재난 위기경보 [${level}] 단계가 발령되었습니다.
-실제 관제 데이터를 바탕으로, 현장에서 직원들이 대본을 읽으며 즉시 실시할 수 있는 [기본 개요 + 실전 도상훈련 진행 대본]을 한국어로 작성해 주세요.
+아래 관제 데이터와 사업장 정보를 바탕으로, 현장에서 직원들이 대본을 읽으며 즉시 실시할 수 있는 [기본 개요 + 실전 도상훈련 진행 대본]을 한국어로 작성해 주세요.
 
 [현재 관제 현황]
 - 사업장: 우체국금융개발원 ${siteName}
-- 위기경보 단계: ${level} (${p.action})
-- 발효 기상특보/재난문자: ${p.wrn}
-- 기상 수치: 기온 ${p.temp}℃ (체감 ${p.feels}℃), 습도 ${p.reh}%, 강수량 ${p.rain}mm/h, 풍속 ${p.wind}m/s
-- 대기/보건: 미세먼지(PM10) ${p.pm10}, 초미세먼지(PM2.5) ${p.pm25}, 오존(O3) ${p.o3}ppm, 자외선 ${p.uv}
+- 사업장 시설·대피 정보: ${profile}
+- 위기경보 단계: ${level} (${action})
+- 발효 기상특보/재난문자: ${wrn}
+- ${metrics}
+
+[작성 원칙 - 반드시 지킬 것]
+1. 사업장 특성(시설 유형, 중점 관리사항)을 상황 부여·돌발 변수·대피 판단에 직접 반영할 것. 다른 사업장에도 그대로 쓸 수 있는 일반론은 피할 것.
+2. 위에 주어지지 않은 정보(층수, 설비 위치·명칭, 사람 이름, 전화번호, 인원수)는 절대 지어내지 말 것. 필요하면 [해당 층], [담당자명], [연락처]처럼 대괄호 빈칸으로 남길 것. 대피장소·방재실·병원 연락처는 위에 주어진 것만 사용할 것.
+3. 위기경보 단계(${level})에 맞는 수위로 작성할 것. 경계는 사전 예방·대비 중심, 심각은 작업 중지·대피·비상근무 중심.
+4. 분량은 전체 약 3,000자 이내로 간결하게 쓰되, 아래 PART 1과 PART 2의 4단계를 빠짐없이 끝까지 작성할 것.
 
 [작성 형식 - 아래 두 파트를 반드시 순서대로 포함]
 
@@ -2908,60 +2946,97 @@
 3. 역할별 임무 카드: 통제관(안전보건담당자) / 시설·방재실(협력업체) / 부서별 대피유도요원 / 전 직원
 
 ■ PART 2. 실전 도상훈련 진행 시나리오 (단계별 상황 부여 및 대응 대본)
-※ 실제 훈련처럼 통제관의 [상황 메시지 부여]와 각 담당자의 [실제 보고·지시·조치 대사] 형식으로 작성할 것.
-※ 모든 대사는 반드시 큰따옴표(" ")를 사용해 실제 말하듯이 자연스러운 구어체 대본으로 작성할 것.
-- [1단계: 상황 접수 및 전파 (T+0분)]
-  · 통제관(상황 부여): 관제 시스템 경보 발령 및 초기 현장 상황 메시지 낭독
-  · 시설·방재실 → 안전보건담당자 보고 대사
-  · 안전보건담당자 전파 및 초동 지시 대사
-- [2단계: 초동대응 및 현장 통제 (T+10분)]
-  · 시설·방재실(협력업체) 현장 방호조치 수행 및 보고 대사
-  · 부서별 대피유도요원 직원 안내 및 점검 대사
-- [3단계: 돌발 복합위기 발생 및 비상대응 (T+20분)]
-  · 통제관(돌발 메시지 부여): 재난 유형에 맞는 현실적인 돌발 변수 1건 부여 (예: 지하 전기실 누수·정전, 옥외작업자 온열질환 쓰러짐, 배관 동파, 지진 여진으로 인한 승강기 갇힘·정전·화재 등)
-  · 현장 담당자 긴급 상황 보고 및 119 신고·응급대응 대사
-  · 안전보건담당자 비상대피 또는 작업중지 명령 및 경영진 보고 대사
-- [4단계: 상황 수습 및 강평 (T+30분)]
-  · 피해 현황 및 인원 점검 결과 보고 대사
-  · 통제관 훈련 종료 선언 및 도상훈련 핵심 토의 과제 3가지 제시
+※ 통제관의 [상황 메시지 부여]와 각 담당자의 [보고·지시·조치 대사] 형식으로, 대사는 큰따옴표(" ")를 쓴 자연스러운 구어체로 작성할 것.
+- [1단계: 상황 접수 및 전파 (T+0분)] 통제관 상황 부여 / 시설·방재실 보고 / 안전보건담당자 전파·초동 지시
+- [2단계: 초동대응 및 현장 통제 (T+10분)] 시설·방재실 방호조치 보고 / 대피유도요원 직원 안내·점검
+- [3단계: 돌발 복합위기 발생 및 비상대응 (T+20분)] 재난 유형과 사업장 특성에 맞는 현실적인 돌발 변수 1건 부여 / 긴급 보고 및 119 신고·응급대응 / 비상대피 또는 작업중지 명령 및 경영진 보고
+- [4단계: 상황 수습 및 강평 (T+30분)] 피해 현황·인원 점검 결과 보고 / 통제관 훈련 종료 선언 및 핵심 토의 과제 3가지
 
-※ 불필요한 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성해 주세요.`;
+※ 인사말이나 마크다운 기호(#, **)를 쓰지 말고, 공문서·훈련 시나리오집 스타일의 깔끔한 텍스트로 작성할 것.
+※ 마지막 줄에 반드시 "— 훈련 종료 —"를 적을 것.`;
+  }
+
+  // Gemini 응답에서 본문만 추출 (여러 조각으로 나뉜 응답·사고 과정 조각 처리)
+  function extractGeminiText(data) {
+    const cand = data?.candidates?.[0];
+    const parts = cand?.content?.parts || [];
+    const text = parts.filter(p => p && typeof p.text === "string" && !p.thought).map(p => p.text).join("");
+    return { text, finish: cand?.finishReason || "" };
+  }
+
+  async function callGemini(contents, onRetry) {
+    let data = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const res = await fetch(AI_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents, generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } })
+      });
+      data = await res.json();
+      const errMsg = data?.error?.message || "";
+      if (extractGeminiText(data).text || !/high demand|overloaded|UNAVAILABLE|503/i.test(errMsg)) break;
+      if (attempt < 3) {
+        if (onRetry) onRetry(attempt);
+        await new Promise(r => setTimeout(r, 2000 * attempt));
+      }
+    }
+    return data;
+  }
+
+  // 길이 제한으로 끊기면 끊긴 지점부터 최대 2회 이어서 생성
+  async function generateFullScenario(prompt, onProgress) {
+    let contents = [{ role: "user", parts: [{ text: prompt }] }];
+    let full = "";
+    for (let round = 0; round < 3; round++) {
+      const data = await callGemini(contents, (a) => onProgress && onProgress(`AI 서버 접속이 많아 자동 재시도 중입니다... (${a}/3)`));
+      const { text, finish } = extractGeminiText(data);
+      if (!text) {
+        if (full) break;
+        throw new Error(data?.error?.message || "AI 응답이 비어 있습니다");
+      }
+      full += text;
+      const looksDone = /훈련 종료\s*—?\s*$/.test(full.trim());
+      if (finish !== "MAX_TOKENS" && (looksDone || round > 0 || full.length > 1500)) break;
+      if (onProgress) onProgress(`${full}\n\n(내용이 길어 이어서 작성 중입니다...)`);
+      contents = contents.concat([
+        { role: "model", parts: [{ text }] },
+        { role: "user", parts: [{ text: "끊긴 부분 바로 다음 글자부터 이어서 끝까지 작성하세요. 앞 내용을 반복하지 마세요." }] }
+      ]);
+    }
+    const complete = /훈련 종료/.test(full.slice(-200));
+    return { text: full.trim(), complete };
+  }
+
+  async function runLiveAiDemo() {
+    const siteName = document.getElementById("demoSite").value;
+    const hazardKey = document.getElementById("demoHazard").value;
+    const level = document.getElementById("demoLevel").value;
+    const p = (HAZARD_PRESETS[hazardKey] || {})[level];
+    if (!p) return;
+
+    const btn = document.getElementById("runAiBtn");
+    const contentEl = document.getElementById("scenarioContent");
+    const metaEl = document.getElementById("scenarioMeta");
+
+    btn.disabled = true;
+    btn.textContent = "생성 중...";
+    document.getElementById("scenarioTitle").textContent = `${siteName} AI 도상훈련 시나리오 [${level}]`;
+    metaEl.textContent = `${p.wrn} | 기온 ${p.temp}℃(체감 ${p.feels}℃) · 강수 ${p.rain}mm/h · 풍속 ${p.wind}m/s · PM2.5 ${p.pm25}`;
+    contentEl.textContent = "도상훈련 시나리오를 작성하고 있습니다... (약 10~20초 소요)";
+
+    const prompt = buildScenarioPrompt({
+      siteName, level, action: p.action, wrn: p.wrn,
+      profile: getSiteProfileText(siteName),
+      metrics: `기상 수치: 기온 ${p.temp}℃ (체감 ${p.feels}℃), 습도 ${p.reh}%, 강수량 ${p.rain}mm/h, 풍속 ${p.wind}m/s / 대기·보건: PM10 ${p.pm10}, PM2.5 ${p.pm25}, 오존 ${p.o3}ppm, 자외선 ${p.uv}`
+    });
 
     try {
-      let data = null;
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        const res = await fetch(AI_PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.4
-            }
-          })
-        });
-        data = await res.json();
-        const errMsg = data?.error?.message || "";
-        if (data?.candidates?.[0]?.content?.parts?.[0]?.text || !errMsg.includes("high demand")) {
-          break;
-        }
-        if (attempt < 3) {
-          contentEl.textContent = `AI 서버 접속이 많아 자동 재시도 중입니다... (${attempt}/3)`;
-          await new Promise(r => setTimeout(r, 2000));
-        }
-      }
-
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (text) {
-        const nowStr = new Date().toLocaleTimeString("ko-KR");
-        metaEl.textContent = `생성 완료 (${nowStr}) | ${siteName} · ${level} · ${p.wrn}`;
-        contentEl.textContent = text.trim();
-      } else {
-        const errMsg = data?.error?.message || JSON.stringify(data, null, 2);
-        contentEl.textContent = `AI 응답 오류:\n${errMsg}`;
-      }
+      const result = await generateFullScenario(prompt, (msg) => { contentEl.textContent = msg; });
+      const nowStr = new Date().toLocaleTimeString("ko-KR");
+      metaEl.textContent = `생성 완료 (${nowStr}) | ${siteName} · ${level} · ${p.wrn}${result.complete ? "" : " · ⚠ 끝부분이 잘렸을 수 있어 다시 생성을 권장합니다"}`;
+      contentEl.textContent = result.text;
     } catch (e) {
-      contentEl.textContent = `AI 서버 연결 실패: ${e.message}\n\n외부 네트워크 환경에서 다시 시도해 주세요.`;
+      contentEl.textContent = `AI 생성 실패: ${e.message}\n\n잠시 후 다시 시도해 주세요.`;
     } finally {
       btn.disabled = false;
       btn.textContent = "시나리오 생성";
@@ -3862,9 +3937,10 @@
         air: s.air,
         living: s.liv,
         scenario: (s.level === "심각" || s.level === "경계") ? {
+          isTemplate: true,
           level: s.level,
           generatedAt: `${nowStr} (${month}월 월별 테마 시연)`,
-          content: `■ 훈련명: [${month}월 안전점검의 날] ${s.name} ${theme.title} 도상훈련\n■ 위기경보 단계: ${s.level} (${s.wrn.join(", ")})\n■ 중점 점검사항: ${theme.checkSummary}\n\n[1단계: 상황 전파]\n- 통제관: "${month}월 테마 '${theme.title}'에 따라 ${s.name} 위기경보 [${s.level}] 단계를 발령합니다."\n[2단계: 현장 조치 및 점검]\n- 현장담당자: "${s.action} 조치를 즉시 착수하고, 사전점검표 제출 및 ${theme.posterLabel} 행동요령 포스터 게시를 완료하겠습니다."`
+          content: `■ 훈련명: [${month}월 안전점검의 날] ${s.name} ${theme.title} 도상훈련\n■ 위기경보 단계: ${s.level} (${s.wrn.join(", ")})\n■ 중점 점검사항: ${theme.checkSummary}\n\n[1단계: 상황 전파]\n- 통제관: "${month}월 테마 '${theme.title}'에 따라 ${s.name} 위기경보 [${s.level}] 단계를 발령합니다."\n[2단계: 현장 조치 및 점검]\n- 현장담당자: "${s.action} 조치를 즉시 착수하고, 사전점검표 제출 및 ${theme.posterLabel} 행동요령 포스터 게시를 완료하겠습니다."\n\n※ 이 내용은 월별 테마 시연용으로 미리 작성한 요약이며 AI가 생성한 것이 아닙니다.\n※ 이 사업장·재난유형의 전체 AI 도상훈련 대본은 상단의 [AI 시나리오] 버튼에서 만들 수 있습니다.`
         } : null
       });
 
