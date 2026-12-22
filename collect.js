@@ -7,6 +7,7 @@ const KMA_API_KEY    = process.env.KMA_API_KEY || "";
 const WRN_API_KEY    = process.env.WRN_API_KEY || "";
 const AIR_API_KEY    = process.env.AIR_API_KEY || "";
 const LIVING_API_KEY = process.env.LIVING_API_KEY || "";
+const KMA_HUB_KEY    = process.env.KMA_HUB_KEY || ""; // 기상청 API허브 인증키 (적설 관측)
 const GEMINI_API_KEY   = process.env.GEMINI_API_KEY || "";
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
@@ -443,6 +444,120 @@ async function fetchKmaWeatherRaw(nx, ny) {
   }
 }
 
+// ===== 기상청 API허브 적설 관측 (kma_snow1.php) =====
+// sd=tot: 현재 쌓여 있는 전체 적설 / sd=day: 오늘 새로 쌓인 일신적설
+// snow=2(모든 지점)로 받아 관측소 위경도로 사업장별 최근접 관측소를 자동 선택
+const SNOW_MAX_DIST_KM = 30; // 이보다 먼 관측소만 있으면 '관측 없음' 처리
+
+function toNum(v) {
+  if (v === undefined || v === null || v === "") return null;
+  const n = Number(String(v).trim());
+  return isNaN(n) || n < 0 ? null : n; // 결측(-9, -99 등)은 null
+}
+
+// API허브 응답(JSON 또는 CSV/공백 구분)을 [{stn, name, lat, lon, val}] 로 통일
+function parseSnowRows(text) {
+  const rows = [];
+  const norm = (k) => String(k).toUpperCase().replace(/[\s_]/g, "");
+  const pick = (obj, keys) => {
+    for (const k of Object.keys(obj)) if (keys.includes(norm(k))) return obj[k];
+    return undefined;
+  };
+  const fromObj = (o) => {
+    const val = pick(o, ["SDTOT", "SD", "SDDAY"]);
+    rows.push({
+      stn: String(pick(o, ["STNID", "STN"]) ?? "").trim(),
+      name: String(pick(o, ["STNKO", "STNNM"]) ?? "").trim(),
+      lat: Number(pick(o, ["LAT"])),
+      lon: Number(pick(o, ["LON"])),
+      val: toNum(val)
+    });
+  };
+
+  // 1) JSON
+  try {
+    const json = JSON.parse(text);
+    const findArr = (x) => {
+      if (Array.isArray(x)) return x;
+      if (x && typeof x === "object") for (const v of Object.values(x)) { const a = findArr(v); if (a) return a; }
+      return null;
+    };
+    const arr = findArr(json) || [];
+    arr.forEach(o => { if (o && typeof o === "object") fromObj(o); });
+    return rows.filter(r => r.stn && !isNaN(r.lat) && !isNaN(r.lon));
+  } catch {}
+
+  // 2) CSV / 등간격 텍스트 (# 주석줄의 헤더가 있으면 사용, 없으면 명세 순서 TM,STN_ID,STN_KO,LON,LAT,STN_SP,SD)
+  const lines = String(text).split(/\r?\n/);
+  let header = null;
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t || t.startsWith("#7777") ) continue;
+    if (t.startsWith("#")) {
+      const cols = t.replace(/^#+/, "").split(/[,\s]+/).filter(Boolean).map(norm);
+      if (cols.includes("TM") && (cols.includes("LAT") || cols.includes("STNID") || cols.includes("STN"))) header = cols;
+      continue;
+    }
+    const cells = t.includes(",") ? t.split(",").map(c => c.trim()) : t.split(/\s+/);
+    const cols = header || ["TM", "STNID", "STNKO", "LON", "LAT", "STNSP", "SD"];
+    const o = {};
+    cols.forEach((c, i) => { o[c] = cells[i]; });
+    // 헤더가 'STN ID'처럼 띄어 쓰여 열이 밀리는 경우 대비: 숫자 위경도로 검증
+    fromObj(o);
+  }
+  return rows.filter(r => r.stn && !isNaN(r.lat) && !isNaN(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180);
+}
+
+async function fetchSnowRows(sd) {
+  const fmt = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}00`;
+  // 정시 자료가 아직 없을 수 있어 이번 정시 → 직전 정시 순으로 시도
+  for (const offsetH of [0, -1]) {
+    const tm = fmt(getKstDate(offsetH * 60 * 60 * 1000));
+    const url = `https://apihub.kma.go.kr/api/typ01/url/kma_snow1.php?sd=${sd}&tm=${tm}&snow=2&disp=1&help=0&authKey=${encodeURIComponent(KMA_HUB_KEY)}`;
+    try {
+      const res = await fetchWithRetry(url, {}, 2, 2000);
+      const text = await res.text();
+      const rows = parseSnowRows(text);
+      if (rows.length > 0) return { tm, rows };
+      console.log(`[적설관측 ${sd} ${tm}] 지점 자료 없음:`, text.slice(0, 160).replace(/\s+/g, " "));
+    } catch (e) {
+      console.error(`[적설관측 ${sd} ${tm}] 조회 실패: ${e.message}`);
+    }
+  }
+  return null;
+}
+
+// 사업장별 최근접 적설 관측소의 현재 적설·오늘 신적설 (실패 시 null → 화면은 예보값만 표시)
+async function fetchSnowObsBySite() {
+  if (!KMA_HUB_KEY) return {};
+  const [tot, day] = await Promise.all([fetchSnowRows("tot"), fetchSnowRows("day")]);
+  if (!tot) return {};
+  const dayMap = {};
+  (day?.rows || []).forEach(r => { dayMap[r.stn] = r.val; });
+
+  const out = {};
+  Object.entries(SITE_LATLNG).forEach(([site, [lat, lon]]) => {
+    let best = null;
+    tot.rows.forEach(r => {
+      if (r.val === null) return;
+      const d = haversineKm(lat, lon, r.lat, r.lon);
+      if (!best || d < best.distKm) best = { ...r, distKm: d };
+    });
+    if (best && best.distKm <= SNOW_MAX_DIST_KM) {
+      out[site] = {
+        depth: best.val,
+        today: dayMap[best.stn] ?? null,
+        stn: best.stn,
+        stnName: best.name || `지점 ${best.stn}`,
+        distKm: best.distKm,
+        tm: tot.tm
+      };
+    }
+  });
+  console.log("[적설관측] 사업장별 최근접 관측소:", Object.entries(out).map(([k, v]) => `${k}→${v.stnName}(${v.distKm}km) ${v.depth}cm`).join(" / ") || "없음");
+  return out;
+}
+
 // 기상청 공식 단기예보(getVilageFcst) 기반 향후 24시간 예측 분석
 function parseKmaAmount(val) {
   val = val === undefined || val === null ? "" : String(val);
@@ -521,6 +636,14 @@ async function fetchKmaForecastRaw(nx, ny) {
       if ((slot.wsd || 0) > maxWind.val) maxWind = { val: slot.wsd, t: slot.hh };
     });
 
+    // 향후 6시간 예상 신적설 합계(cm) - 강수량(물 환산)과 별도로 눈 쌓임 예상치를 카드에 표시
+    const sixKst = getKstDate(6 * 60 * 60 * 1000);
+    const sixKey = `${sixKst.getUTCFullYear()}${String(sixKst.getUTCMonth() + 1).padStart(2, "0")}${String(sixKst.getUTCDate()).padStart(2, "0")}${String(sixKst.getUTCHours()).padStart(2, "0")}00`;
+    const snow6h = Number(Object.keys(byTime)
+      .filter(k => k <= sixKey)
+      .reduce((sum, k) => sum + (byTime[k].snow || 0), 0)
+      .toFixed(1));
+
     // 향후 24시간 시간별 예측 배열 생성 (그래프 연결용)
     const series = Object.keys(byTime).sort().map(key => {
       const slot = byTime[key];
@@ -548,14 +671,16 @@ async function fetchKmaForecastRaw(nx, ny) {
       return {
         cls: isDanger ? "fc-danger" : "fc-warn",
         text: `기상청 24h 예보: ${alerts.slice(0, 2).join(" · ")} 예고`,
-        series
+        series,
+        snow6h
       };
     }
-    if (minFeels.val === 99) return { cls: "fc-safe", text: "기상청 24h 예보: 특이 기상 없음", series };
+    if (minFeels.val === 99) return { cls: "fc-safe", text: "기상청 24h 예보: 특이 기상 없음", series, snow6h };
     return {
       cls: "fc-safe",
       text: `기상청 24h 예보: 특이 기상 없음 (체감 ${minFeels.val.toFixed(0)}℃ ~ ${maxFeels.val.toFixed(0)}℃)`,
-      series
+      series,
+      snow6h
     };
   } catch (e) {
     console.error("기상청 단기예보 API 오류:", e.message);
@@ -1096,10 +1221,11 @@ async function main() {
   }
 
   // 기상특보 + 지진정보 + 태풍정보 병렬 조회
-  const [wrnText, earthquake, typhoon] = await Promise.all([
+  const [wrnText, earthquake, typhoon, snowObsBySite] = await Promise.all([
     fetchWeatherWarnings(),
     fetchLatestEarthquake(),
-    fetchActiveTyphoon()
+    fetchActiveTyphoon(),
+    fetchSnowObsBySite().catch(e => { console.error("[적설관측] 오류:", e.message); return {}; })
   ]);
 
   const results = [];
@@ -1198,6 +1324,7 @@ async function main() {
       risk,
       scenario,
       forecast,
+      snowObs: snowObsBySite[site.name] || null,
       eqStatus
     });
   }
@@ -1450,6 +1577,10 @@ function updateAnnualStats(results, prevResults = [], elapsedHours = 0.5) {
     }
     if (typeof a.pm25 === "number" && a.pm25 > s.extremes.maxPm25.val) {
       s.extremes.maxPm25 = { val: a.pm25, at: timeLabel };
+    }
+    if (!s.extremes.maxSnow) s.extremes.maxSnow = { val: 0, at: "", stn: "" };
+    if (typeof r.snowObs?.depth === "number" && r.snowObs.depth > s.extremes.maxSnow.val) {
+      s.extremes.maxSnow = { val: r.snowObs.depth, at: timeLabel, stn: r.snowObs.stnName };
     }
     if (!s.extremes.maxO3) s.extremes.maxO3 = { val: 0, at: "" };
     if (typeof a.o3 === "number" && a.o3 > s.extremes.maxO3.val) {
