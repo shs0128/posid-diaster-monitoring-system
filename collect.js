@@ -610,11 +610,15 @@ function parseSnowRows(text) {
   return rows.filter(r => r.stn && !isNaN(r.lat) && !isNaN(r.lon) && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180);
 }
 
+// API허브가 해외 경로에서 시간 초과되면 같은 회차의 남은 적설 조회는 건너뜀(수집 시간 절약)
+let HUB_DOWN = false;
+
 async function fetchSnowRows(sd) {
   const fmt = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}00`;
   // snow=0: 기상청이 '적설이 있는 지점만' 반환 → 응답이 정상이면 목록에 없는 곳은 적설 없음(0cm)
   // 정시 자료가 아직 없을 수 있어 이번 정시 → 직전 정시 순으로 시도
   for (const offsetH of [0, -1]) {
+    if (HUB_DOWN) return null;
     const tm = fmt(getKstDate(offsetH * 60 * 60 * 1000));
     const url = `https://apihub.kma.go.kr/api/typ01/url/kma_snow1.php?sd=${sd}&tm=${tm}&snow=0&disp=1&help=0&authKey=${encodeURIComponent(KMA_HUB_KEY)}`;
     try {
@@ -636,9 +640,32 @@ async function fetchSnowRows(sd) {
       console.log(`[적설관측 ${sd} ${tm}] 해석할 수 없는 응답:`, trimmed.slice(0, 200).replace(/\s+/g, " "));
     } catch (e) {
       console.error(`[적설관측 ${sd} ${tm}] 조회 실패: ${e.message}`);
+      if (/timeout|abort|fetch failed|UND_ERR|우회/i.test(e.message)) {
+        HUB_DOWN = true;
+        console.log("[적설관측] API허브 접속 불가로 이번 회차 적설 조회를 중단합니다 (직전 관측값 최대 3시간 유지)");
+      }
     }
   }
   return null;
+}
+
+// 적설 조회 실패 시 직전 관측값을 최대 3시간 유지 (적설은 천천히 변해 짧은 공백은 직전값이 더 정확)
+const SNOW_HOLD_HOURS = 3;
+function pickSnowObs(current, prevSite, prevUpdatedAt) {
+  if (current) return current;
+  const prev = prevSite && prevSite.snowObs;
+  if (!prev || typeof prev.depth !== "number") return null;
+  // heldFrom = 마지막으로 실제 관측에 성공한 수집 시각
+  const since = prev.heldFrom || prevUpdatedAt || null;
+  if (!since) return null;
+  {
+    const m = String(since).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+    if (m) {
+      const baseMs = Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`);
+      if (Date.now() - baseMs > SNOW_HOLD_HOURS * 3600 * 1000) return null;
+    }
+  }
+  return { ...prev, heldFrom: since };
 }
 
 // 사업장별 적설: 반경 30km 내 '적설 있는' 최근접 관측소 값, 없으면 0cm(적설 없음)
@@ -1463,7 +1490,7 @@ async function main() {
       risk,
       scenario,
       forecast,
-      snowObs: snowObsBySite[site.name] || null,
+      snowObs: pickSnowObs(snowObsBySite[site.name], prevSite, prevData.updatedAt),
       eqStatus
     });
   }
