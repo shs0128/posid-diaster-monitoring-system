@@ -90,23 +90,71 @@ function describeFetchError(e) {
   return code ? `${e.message} (${code}${c?.message ? `: ${c.message}` : ""})` : e.message;
 }
 
-// 공공데이터포털 일시적 통신 장애(fetch failed) 대비 최대 3회 자동 재시도
+// ===== Cloudflare Worker 우회 호출 (해외 GitHub에서 국내 정부망 접속이 막힐 때) =====
+const KR_API_RE = /^https:\/\/(apis\.data\.go\.kr|apihub\.kma\.go\.kr)\//;
+const PROXY_AVAILABLE = Boolean(PUSH_ADMIN_KEY);
+let VIA_PROXY = false;          // 사전 점검에서 직접 접속 불가·우회 가능 판정 시 true
+const proxyStats = { tried: 0, ok: 0, colo: "" };
+
+async function proxyFetch(url) {
+  proxyStats.tried++;
+  const res = await fetch(`${PUSH_SERVER_URL}/kma-proxy?url=${encodeURIComponent(url)}`, {
+    headers: { Authorization: `Bearer ${PUSH_ADMIN_KEY}` },
+    signal: AbortSignal.timeout(25000)
+  });
+  proxyStats.colo = res.headers.get("x-proxy-colo") || proxyStats.colo;
+  if (res.headers.get("x-proxy-upstream") === "fail") {
+    const body = await res.text().catch(() => "");
+    throw new Error(`우회 호출도 실패(Worker ${proxyStats.colo}): ${body.slice(0, 120)}`);
+  }
+  if (!res.ok) throw new Error(`우회 호출 HTTP ${res.status}`);
+  proxyStats.ok++;
+  return res;
+}
+
+// 공공데이터포털 일시적 통신 장애(fetch failed) 대비 최대 3회 자동 재시도 + 실패 시 Worker 우회 1회
 async function fetchWithRetry(url, options = {}, retries = 3, delayMs = 2000) {
-  // 사전 점검에서 공공데이터포털 접속 불가로 판정되면 즉시 실패 처리 (9분씩 낭비하지 않도록)
+  const isKr = KR_API_RE.test(String(url));
+  const canProxy = isKr && PROXY_AVAILABLE && (!options.method || options.method === "GET");
+
+  // 사전 점검에서 '직접 불가·우회 가능'으로 판정된 회차는 처음부터 우회
+  if (canProxy && VIA_PROXY) {
+    let lastErr;
+    for (let i = 0; i < 2; i++) {
+      try { return await proxyFetch(url); }
+      catch (e) { lastErr = e; await new Promise(r => setTimeout(r, delayMs)); }
+    }
+    throw lastErr;
+  }
+  // 사전 점검에서 직접·우회 모두 불가로 판정되면 즉시 실패 (시간 낭비 방지)
   if (DATA_GO_DOWN && String(url).includes(DATA_GO_HOST)) {
     throw new Error("공공데이터포털 접속 불가(사전 점검) - 호출 생략");
   }
+
+  let lastErr;
   for (let i = 0; i < retries; i++) {
     try {
       const res = await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
       if (res.ok) return res;
       throw new Error(`HTTP ${res.status}`);
     } catch (e) {
-      if (i === retries - 1) throw new Error(describeFetchError(e));
+      lastErr = new Error(describeFetchError(e));
+      if (i === retries - 1) break;
       const sockErr = /SOCKET|ECONNRESET|other side closed/i.test(describeFetchError(e));
       await new Promise(r => setTimeout(r, sockErr ? delayMs * (i + 2) : delayMs));
     }
   }
+  // 직접 호출이 끝내 실패하면 Worker 경유로 한 번 더
+  if (canProxy) {
+    try {
+      const res = await proxyFetch(url);
+      console.log(`[우회 성공] Worker(${proxyStats.colo}) 경유: ${String(url).split("?")[0]}`);
+      return res;
+    } catch (e) {
+      throw new Error(`${lastErr.message} → ${e.message}`);
+    }
+  }
+  throw lastErr;
 }
 
 // 수집 시작 전 공공데이터포털 접속 사전 점검: 실패 시 대기 후 재점검(최대 3회)
@@ -119,9 +167,26 @@ async function probeDataGo() {
       if (attempt > 1) console.log(`[사전 점검] 공공데이터포털 접속 복구 (${attempt}회차)`);
       return true;
     } catch (e) {
-      console.error(`[사전 점검] 공공데이터포털 접속 실패 ${attempt}/3: ${describeFetchError(e)}`);
-      if (attempt < 3) await new Promise(r => setTimeout(r, waitMs));
+      console.error(`[사전 점검] 공공데이터포털 직접 접속 실패 ${attempt}/3: ${describeFetchError(e)}`);
     }
+    // 직접 접속이 안 되면 기다리기 전에 Worker 우회 경로부터 확인
+    if (PROXY_AVAILABLE) {
+      try {
+        await proxyFetch(`https://${DATA_GO_HOST}/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst`);
+        VIA_PROXY = true;
+        console.log(`[사전 점검] Worker 우회 경로 정상(${proxyStats.colo}) → 이번 회차는 우회 호출로 수집`);
+        return true;
+      } catch (e) {
+        // 404·오류코드 등 '응답'은 받았다면 경로 자체는 살아 있음
+        if (/HTTP \d+/.test(e.message) && !/HTTP 5\d\d/.test(e.message)) {
+          VIA_PROXY = true;
+          console.log(`[사전 점검] Worker 우회 경로 응답 확인(${proxyStats.colo}) → 우회 호출로 수집`);
+          return true;
+        }
+        console.error(`[사전 점검] Worker 우회도 실패: ${e.message}`);
+      }
+    }
+    if (attempt < 3) await new Promise(r => setTimeout(r, waitMs));
   }
   return false;
 }
@@ -1495,6 +1560,9 @@ async function main() {
   fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history, alertCooldowns, alertReleaseTrack }, null, 2), "utf8");
   updateAnnualStats(results, prevData.results || [], elapsedHours);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
+  if (proxyStats.tried > 0) {
+    console.log(`[우회 통계] Worker 경유 ${proxyStats.ok}/${proxyStats.tried}건 성공 · 실행 위치(colo): ${proxyStats.colo || "알 수 없음"}`);
+  }
   console.log(`수집 완료: ${updatedAt} (경과 ${elapsedHours}h)`);
 }
 
