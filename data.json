@@ -1,26 +1,26 @@
 {
-  "updatedAt": "2026-12-22 14:40 (KST)",
+  "updatedAt": "2026-12-22 14:47 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
     {
       "name": "당산(본사)",
-      "dataOk": true,
-      "kmaFailStreak": 1,
-      "airFailStreak": 1,
+      "dataOk": false,
+      "kmaFailStreak": 2,
+      "airFailStreak": 2,
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 6.9,
-        "reh": 46,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 6,
+        "wind": 0,
+        "feelsLike": "-",
         "sky": 1,
         "pty": 0,
-        "dataOk": true,
-        "source": "prev",
-        "observedAt": "2026-12-22 14:32 (KST)"
+        "dataOk": false,
+        "source": "none",
+        "observedAt": null
       },
       "air": {
         "pm10": "-",
@@ -33,10 +33,10 @@
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "level": "수집실패",
+        "color": "#64748b",
+        "badge": "bg-stale",
+        "action": "기상청 데이터 수집 실패 - 일시적 통신 장애 (공식 기상포털 확인 필요)",
         "checklist": ""
       },
       "scenario": null,
@@ -49,68 +49,22 @@
     },
     {
       "name": "영등포",
-      "dataOk": true,
-      "kmaFailStreak": 1,
-      "airFailStreak": 1,
+      "dataOk": false,
+      "kmaFailStreak": 2,
+      "airFailStreak": 2,
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 6.9,
-        "reh": 46,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1.6,
-        "feelsLike": 6,
+        "wind": 0,
+        "feelsLike": "-",
         "sky": 1,
         "pty": 0,
-        "dataOk": true,
-        "source": "prev",
-        "observedAt": "2026-12-22 14:32 (KST)"
-      },
-      "air": {
-        "pm10": 46,
-        "pm25": 35,
-        "o3": 0.027,
-        "fallbackStation": null,
-        "stationName": "영등포구",
-        "heldFrom": "2026-12-22 14:32 (KST)"
-      },
-      "living": {
-        "uv": "-"
-      },
-      "warnings": [],
-      "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
-        "checklist": ""
-      },
-      "scenario": null,
-      "forecast": {
-        "cls": "fc-safe",
-        "text": "기상청 24h 예보: 일시 조회 지연"
-      },
-      "snowObs": null,
-      "eqStatus": null
-    },
-    {
-      "name": "부산지사",
-      "dataOk": true,
-      "kmaFailStreak": 1,
-      "airFailStreak": 1,
-      "lastValidLevel": "관심",
-      "lastValidScenario": null,
-      "weather": {
-        "temp": 6.4,
-        "reh": 40,
-        "rain": 0,
-        "wind": 1.9,
-        "feelsLike": 5.1,
-        "sky": 4,
-        "pty": 0,
-        "dataOk": true,
-        "source": "prev",
-        "observedAt": "2026-12-22 14:32 (KST)"
+        "dataOk": false,
+        "source": "none",
+        "observedAt": null
       },
       "air": {
         "pm10": "-",
@@ -123,10 +77,54 @@
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "level": "수집실패",
+        "color": "#64748b",
+        "badge": "bg-stale",
+        "action": "기상청 데이터 수집 실패 - 일시적 통신 장애 (공식 기상포털 확인 필요)",
+        "checklist": ""
+      },
+      "scenario": null,
+      "forecast": {
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
+      },
+      "snowObs": null,
+      "eqStatus": null
+    },
+    {
+      "name": "부산지사",
+      "dataOk": false,
+      "kmaFailStreak": 2,
+      "airFailStreak": 2,
+      "lastValidLevel": "관심",
+      "lastValidScenario": null,
+      "weather": {
+        "temp": "-",
+        "reh": "-",
+        "rain": 0,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
+        "pty": 0,
+        "dataOk": false,
+        "source": "none",
+        "observedAt": null
+      },
+      "air": {
+        "pm10": "-",
+        "pm25": "-",
+        "o3": "-",
+        "fallbackStation": null
+      },
+      "living": {
+        "uv": "-"
+      },
+      "warnings": [],
+      "risk": {
+        "level": "수집실패",
+        "color": "#64748b",
+        "badge": "bg-stale",
+        "action": "기상청 데이터 수집 실패 - 일시적 통신 장애 (공식 기상포털 확인 필요)",
         "checklist": ""
       },
       "scenario": null,
@@ -139,40 +137,38 @@
     },
     {
       "name": "대구지사",
-      "dataOk": true,
-      "kmaFailStreak": 1,
-      "airFailStreak": 1,
+      "dataOk": false,
+      "kmaFailStreak": 2,
+      "airFailStreak": 2,
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 8,
-        "reh": 40,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1,
-        "feelsLike": 7.9,
-        "sky": 3,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
         "pty": 0,
-        "dataOk": true,
-        "source": "prev",
-        "observedAt": "2026-12-22 14:32 (KST)"
+        "dataOk": false,
+        "source": "none",
+        "observedAt": null
       },
       "air": {
-        "pm10": 40,
-        "pm25": 25,
-        "o3": 0.044,
-        "fallbackStation": null,
-        "stationName": "대명동",
-        "heldFrom": "2026-12-22 14:32 (KST)"
+        "pm10": "-",
+        "pm25": "-",
+        "o3": "-",
+        "fallbackStation": null
       },
       "living": {
         "uv": "-"
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "level": "수집실패",
+        "color": "#64748b",
+        "badge": "bg-stale",
+        "action": "기상청 데이터 수집 실패 - 일시적 통신 장애 (공식 기상포털 확인 필요)",
         "checklist": ""
       },
       "scenario": null,
@@ -185,40 +181,38 @@
     },
     {
       "name": "광주지사",
-      "dataOk": true,
-      "kmaFailStreak": 1,
-      "airFailStreak": 1,
+      "dataOk": false,
+      "kmaFailStreak": 2,
+      "airFailStreak": 2,
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 7.1,
-        "reh": 50,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 0.8,
-        "feelsLike": 7.5,
-        "sky": 3,
+        "wind": 0,
+        "feelsLike": "-",
+        "sky": 1,
         "pty": 0,
-        "dataOk": true,
-        "source": "prev",
-        "observedAt": "2026-12-22 14:32 (KST)"
+        "dataOk": false,
+        "source": "none",
+        "observedAt": null
       },
       "air": {
-        "pm10": 48,
-        "pm25": 27,
-        "o3": 0.024,
-        "fallbackStation": null,
-        "stationName": "농성동",
-        "heldFrom": "2026-12-22 14:32 (KST)"
+        "pm10": "-",
+        "pm25": "-",
+        "o3": "-",
+        "fallbackStation": null
       },
       "living": {
         "uv": "-"
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "level": "수집실패",
+        "color": "#64748b",
+        "badge": "bg-stale",
+        "action": "기상청 데이터 수집 실패 - 일시적 통신 장애 (공식 기상포털 확인 필요)",
         "checklist": ""
       },
       "scenario": null,
@@ -710,6 +704,17 @@
         "pm10": null,
         "pm25": null,
         "o3": null
+      },
+      {
+        "t": "12/22 14:47",
+        "src": "gap",
+        "temp": null,
+        "feels": null,
+        "rain": null,
+        "wind": null,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "영등포": [
@@ -1183,6 +1188,17 @@
       },
       {
         "t": "12/22 14:40",
+        "src": "gap",
+        "temp": null,
+        "feels": null,
+        "rain": null,
+        "wind": null,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
+      },
+      {
+        "t": "12/22 14:47",
         "src": "gap",
         "temp": null,
         "feels": null,
@@ -1672,6 +1688,17 @@
         "pm10": null,
         "pm25": null,
         "o3": null
+      },
+      {
+        "t": "12/22 14:47",
+        "src": "gap",
+        "temp": null,
+        "feels": null,
+        "rain": null,
+        "wind": null,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "대구지사": [
@@ -2153,6 +2180,17 @@
         "pm10": null,
         "pm25": null,
         "o3": null
+      },
+      {
+        "t": "12/22 14:47",
+        "src": "gap",
+        "temp": null,
+        "feels": null,
+        "rain": null,
+        "wind": null,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "광주지사": [
@@ -2626,6 +2664,17 @@
       },
       {
         "t": "12/22 14:40",
+        "src": "gap",
+        "temp": null,
+        "feels": null,
+        "rain": null,
+        "wind": null,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
+      },
+      {
+        "t": "12/22 14:47",
         "src": "gap",
         "temp": null,
         "feels": null,
