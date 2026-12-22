@@ -1295,6 +1295,49 @@
   @media (max-width: 640px) {
     .trend-chart-wrap { height: 260px; padding: 10px; }
   }
+  /* ===== 재난 대응 조치 현황 ===== */
+  .act-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .act-kpi { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .act-kpi .k-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  .act-kpi .k-val { font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+  .act-kpi .k-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .act-rule { font-size: 12px; color: var(--text-muted); margin: -4px 0 12px; line-height: 1.6; word-break: keep-all; }
+  .act-list { display: flex; flex-direction: column; gap: 8px; }
+  .act-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--border); border-left: 5px solid var(--act-color, #94a3b8); border-radius: 10px; padding: 10px 14px; background: var(--surface); }
+  .act-row.is-closed { opacity: 0.85; background: var(--surface-sub); }
+  .act-site { font-weight: 800; color: var(--text-main); font-size: 14px; }
+  .act-site small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .act-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; word-break: keep-all; }
+  .act-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .act-step { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-muted); background: var(--surface-sub); }
+  .act-step.done { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .act-step.due { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+  .act-step.over { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  [data-theme="dark"] .act-step.done { background: rgba(22, 101, 52, 0.35); color: #bbf7d0; border-color: #166534; }
+  [data-theme="dark"] .act-step.due { background: rgba(133, 77, 14, 0.35); color: #fde68a; border-color: #854d0e; }
+  [data-theme="dark"] .act-step.over { background: rgba(153, 27, 27, 0.35); color: #fecaca; border-color: #991b1b; }
+  .act-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .act-btn { font-size: 12px; font-weight: 800; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-main); cursor: pointer; white-space: nowrap; }
+  .act-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .act-btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .act-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 14px; border: 1px dashed var(--border-strong); border-radius: 10px; }
+  .act-history { margin-top: 6px; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .act-history b { color: var(--text-sub); }
+  .card-act-chip { display: inline-block; margin: 0 0 8px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 8px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; cursor: pointer; }
+  [data-theme="dark"] .card-act-chip { background: rgba(153, 27, 27, 0.35); color: #fecaca; border-color: #991b1b; }
+  .act-form label { display: block; font-size: 13px; font-weight: 700; color: var(--text-main); margin: 12px 0 6px; }
+  .act-form input[type=text], .act-form input[type=password], .act-form textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-main); font-size: 14px; font-family: inherit; }
+  .act-form textarea { min-height: 70px; resize: vertical; }
+  .act-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .act-checks label, .act-radio label { display: flex; align-items: center; gap: 6px; font-weight: 600; margin: 0; font-size: 13px; color: var(--text-sub); }
+  .act-radio { display: flex; gap: 16px; flex-wrap: wrap; }
+  .act-msg { font-size: 13px; margin-top: 10px; min-height: 18px; color: #dc2626; font-weight: 700; }
+  @media (max-width: 768px) {
+    .act-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .act-row { grid-template-columns: 1fr; }
+    .act-btns { justify-content: flex-start; }
+    .act-checks { grid-template-columns: 1fr; }
+  }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1394,6 +1437,20 @@
 
   <!-- 5개 사업장 카드 -->
   <div class="grid" id="siteGrid"></div>
+
+  <!-- 재난 대응 조치 현황 -->
+  <div class="panel" id="actions">
+    <div class="panel-header">
+      <h3>재난 대응 조치 현황 <span id="actOpenCount" style="font-size:14px; color:var(--text-muted); font-weight:600;"></span></h3>
+      <div class="controls">
+        <button class="action-btn" onclick="toggleActClosed()" id="actClosedToggle">지난 사건 보기</button>
+        <button class="action-btn csv-btn" onclick="downloadActionsCSV()">조치 이력 CSV</button>
+      </div>
+    </div>
+    <div class="act-kpis" id="actKpis"></div>
+    <p class="act-rule">기록 대상: <b>주의(자연재난)</b> 확인만(12시간 이내) · <b>경계</b> 확인 30분·조치기록 2시간 · <b>심각</b> 확인 15분·조치기록 2시간·경보 종료 후 종료보고. 미세먼지·오존·자외선 주의는 자동 기록만 하며, 경보가 이어지는 동안은 사건 1건으로 묶입니다.</p>
+    <div class="act-list" id="actList"></div>
+  </div>
 
   <!-- 공식 포털 바로가기 -->
   <div class="panel hide-in-kiosk">
@@ -1640,6 +1697,43 @@
 </div>
 
 <!-- 갱신 완료 토스트 -->
+<div class="modal-overlay" id="actModal" onclick="closeActModal(event)">
+  <div class="modal-box" style="max-width:560px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="actModalTitle">조치 기록</h2>
+      <button class="modal-close" onclick="closeActModal()" title="닫기">&times;</button>
+    </div>
+    <div style="padding:6px 22px 16px; overflow-y:auto;" class="act-form">
+      <div id="actModalInfo" class="act-desc" style="margin-top:10px;"></div>
+      <div id="actChecksWrap">
+        <label>실시한 조치 (해당 항목 체크)</label>
+        <div class="act-checks" id="actChecks"></div>
+      </div>
+      <div id="actDamageWrap" style="display:none;">
+        <label>피해 여부</label>
+        <div class="act-radio">
+          <label><input type="radio" name="actDamage" value="no" checked> 피해 없음</label>
+          <label><input type="radio" name="actDamage" value="yes"> 피해 있음 (메모에 내용 기재)</label>
+        </div>
+      </div>
+      <label for="actBy">담당자 (부서·직위)</label>
+      <input type="text" id="actBy" maxlength="30" placeholder="예: 부산지사 시설담당 과장">
+      <div id="actMemoWrap">
+        <label for="actMemo">메모 (선택)</label>
+        <textarea id="actMemo" maxlength="400" placeholder="특이사항, 추가 조치, 피해 내용 등"></textarea>
+      </div>
+      <label for="actPin">조치 입력 코드</label>
+      <input type="password" id="actPin" maxlength="40" autocomplete="off" placeholder="안전보건관리팀에서 받은 코드">
+      <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:12px; color:var(--text-muted);"><input type="checkbox" id="actRemember" checked> 이 기기에서 담당자·코드 기억</label>
+      <div class="act-msg" id="actMsg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn" onclick="closeActModal()">취소</button>
+      <button class="action-btn" style="background:#2563eb; color:#fff; border-color:#2563eb;" id="actSubmitBtn" onclick="submitAction()">저장</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="refreshToast">최신 관제 데이터로 갱신되었습니다.</div>
 
 <script>
@@ -2577,6 +2671,7 @@
         <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button></h2>
             <span class="badge ${displayBadge}">${normLevel}</span>
           </div>
+          ${isMonthlySim ? "" : getSiteActionChip(r.name)}
           <div class="wrn-box">${wrnHtml}</div>
           ${msgHtml}
                     ${getForecastHtml(r.name)}
@@ -3169,6 +3264,264 @@
     URL.revokeObjectURL(url);
   }
 
+  // ===== 재난 대응 조치 기록 =====
+  const ACTION_API_URL = "https://posid-push.shs87567850.workers.dev";
+  const ACT_TIER_LABEL = { ack: "확인", record: "조치기록", report: "종료보고" };
+  const ACT_ACK_MIN = { ack: 12 * 60, record: 30, report: 15 };
+  const ACT_RECORD_MIN = 120;
+  const ACT_KIND_LABEL = { RAIN_WIND: "호우·강풍", HEAT: "폭염", COLD: "한파", SNOW: "대설", EQ: "지진", EMERGENCY: "복합·기타" };
+  const ACT_CHECKLISTS = {
+    RAIN_WIND: ["배수구·우수관 점검", "차수판 설치·확인", "지하층(주차장·기계실) 침수 확인", "옥외 시설물·간판 고정", "유리창·출입문 점검", "직원 공지"],
+    HEAT: ["옥외작업 시간 조정", "휴게·음료 제공", "온열질환 취약자 확인", "냉방설비 점검", "직원 공지"],
+    COLD: ["배관·소화설비 동파 점검", "출입구·계단 결빙 제거", "난방설비 점검", "옥외작업 단축", "직원 공지"],
+    SNOW: ["제설·제설제 살포", "출입구·주차장 결빙 확인", "지붕·캐노피 적설 확인", "차량 운행 자제 공지", "직원 공지"],
+    EQ: ["인원 안전 확인", "건물 균열·낙하물 점검", "가스·전기 설비 확인", "승강기 갇힘 확인", "대피 필요성 판단", "직원 공지"],
+    EMERGENCY: ["비상연락망 가동", "방재실 상황 공유", "취약 시설 점검", "옥외활동 중지", "직원 공지"]
+  };
+  let cachedIncidents = [];
+  let liveActions = {};
+  let actShowClosed = false;
+  let actModalCtx = null;
+
+  function actStore(key, val) {
+    try {
+      if (val === undefined) return localStorage.getItem(key);
+      if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val);
+    } catch {}
+    return null;
+  }
+
+  function escHtml(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function fmtKstMs(ms) {
+    if (!Number.isFinite(ms)) return "-";
+    const d = new Date(ms + 9 * 3600 * 1000);
+    const p = n => String(n).padStart(2, "0");
+    return `${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+  }
+
+  // 수집 때 반영된 값(incidents.json)과 실시간 조치 기록(Worker)을 합쳐 사건 상태 계산
+  function getIncidentState(inc) {
+    const entries = liveActions[inc.id] || [];
+    const first = (types, fallback) => {
+      const ts = entries.filter(e => types.includes(e.type)).map(e => e.at).filter(Number.isFinite);
+      const cands = ts.concat(Number.isFinite(fallback) ? [fallback] : []);
+      return cands.length ? Math.min(...cands) : null;
+    };
+    const ackMs = first(["ack", "action", "close"], inc.ackMs);
+    const recordMs = first(["action", "close"], inc.recordMs);
+    const reportMs = first(["close"], inc.reportMs);
+    const now = Date.now();
+    const base = inc.tierMs || inc.startedMs;
+    const step = (doneMs, deadlineMs) => {
+      if (doneMs) return { cls: "done", txt: `완료 ${fmtKstMs(doneMs)}`, late: doneMs > deadlineMs };
+      return now > deadlineMs ? { cls: "over", txt: "기한 경과" } : { cls: "due", txt: `~${fmtKstMs(deadlineMs)}까지` };
+    };
+    const steps = [];
+    steps.push({ key: "ack", label: "확인", ...step(ackMs, base + ACT_ACK_MIN[inc.tier] * 60000) });
+    if (inc.tier !== "ack") steps.push({ key: "action", label: "조치기록", ...step(recordMs, base + ACT_RECORD_MIN * 60000) });
+    if (inc.tier === "report") {
+      if (inc.endedMs) steps.push({ key: "close", label: "종료보고", ...step(reportMs, inc.endedMs + ACT_RECORD_MIN * 60000) });
+      else steps.push({ key: "close", label: "종료보고", cls: reportMs ? "done" : "", txt: reportMs ? `완료 ${fmtKstMs(reportMs)}` : "경보 종료 후" });
+    }
+    const pending = steps.some(st => st.cls === "over" || st.cls === "due");
+    return { entries, ackMs, recordMs, reportMs, steps, pending };
+  }
+
+  async function loadIncidents() {
+    try {
+      const j = await fetchGitHubJson("incidents.json");
+      cachedIncidents = Array.isArray(j.incidents) ? j.incidents : [];
+    } catch {
+      cachedIncidents = [];
+    }
+    const recent = cachedIncidents.filter(i => i.status === "open" || Date.now() - (i.startedMs || 0) <= 7 * 24 * 3600 * 1000).slice(0, 60);
+    if (recent.length > 0) {
+      try {
+        const pin = actStore("posid_act_pin");
+        const res = await fetch(`${ACTION_API_URL}/actions?ids=${encodeURIComponent(recent.map(i => i.id).join(","))}`, {
+          headers: pin ? { "X-Action-Pin": pin } : {}
+        });
+        if (res.ok) liveActions = await res.json();
+      } catch {}
+    }
+    renderActionPanel();
+  }
+
+  function renderActionPanel() {
+    const listEl = document.getElementById("actList");
+    if (!listEl) return;
+    const open = cachedIncidents.filter(i => i.status === "open");
+    const closed = cachedIncidents.filter(i => i.status !== "open").slice(0, 15);
+    const shown = actShowClosed ? open.concat(closed) : open.concat(closed.filter(i => getIncidentState(i).pending));
+    document.getElementById("actOpenCount").textContent = open.length ? `(진행 중 ${open.length}건)` : "";
+    document.getElementById("actClosedToggle").textContent = actShowClosed ? "지난 사건 숨기기" : "지난 사건 보기";
+
+    listEl.innerHTML = shown.length === 0
+      ? `<div class="act-empty">${actShowClosed ? "기록된 사건이 없습니다." : "처리할 조치가 없습니다. (진행 중인 기록 대상 경보 없음)"}</div>`
+      : shown.map(inc => {
+          const st = getIncidentState(inc);
+          const color = { "주의": "#eab308", "경계": "#f97316", "심각": "#ef4444" }[inc.level] || "#94a3b8";
+          const stepsHtml = st.steps.map(x => `<span class="act-step ${x.cls}">${x.label} · ${x.txt}${x.late ? " (기한 후)" : ""}</span>`).join("");
+          const btns = [];
+          if (!st.ackMs) btns.push(`<button class="act-btn primary" onclick="openActModal('${inc.id}','ack')">확인</button>`);
+          if (inc.tier !== "ack" || st.ackMs) btns.push(`<button class="act-btn" onclick="openActModal('${inc.id}','action')">조치 기록</button>`);
+          if (inc.tier === "report" && inc.status !== "open" && !st.reportMs) btns.push(`<button class="act-btn danger" onclick="openActModal('${inc.id}','close')">종료 보고</button>`);
+          const hist = st.entries.slice(-3).map(e => {
+            const tl = { ack: "확인", action: "조치", close: "종료보고" }[e.type] || e.type;
+            const extra = [e.by ? `<b>${escHtml(e.by)}</b>` : "", (e.items || []).map(escHtml).join(", "), e.damage === "yes" ? "피해 있음" : "", e.memo ? escHtml(e.memo) : ""].filter(Boolean).join(" · ");
+            return `${fmtKstMs(e.at)} ${tl}${extra ? " — " + extra : ""}`;
+          }).join("<br>");
+          return `
+            <div class="act-row ${inc.status !== "open" ? "is-closed" : ""}" style="--act-color:${color};">
+              <div class="act-site">${escHtml(inc.site)}<small>${escHtml(inc.level)} · ${ACT_KIND_LABEL[inc.kind] || ""}</small></div>
+              <div>
+                <div class="act-desc">${escHtml(inc.action || "")}</div>
+                <div class="act-steps">
+                  <span class="act-step">${inc.status === "open" ? "진행 중" : "종료 " + fmtKstMs(inc.endedMs)} · 발령 ${fmtKstMs(inc.startedMs)}</span>
+                  ${stepsHtml}
+                </div>
+                ${hist ? `<div class="act-history">${hist}</div>` : ""}
+              </div>
+              <div class="act-btns">${btns.join("")}</div>
+            </div>`;
+        }).join("");
+    renderActionKpis();
+  }
+
+  // 올해 경계 이상 사건 기준 대응 지표 (경영평가·보고용)
+  function renderActionKpis() {
+    const el = document.getElementById("actKpis");
+    if (!el) return;
+    const year = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
+    const inYear = cachedIncidents.filter(i => new Date((i.startedMs || 0) + 9 * 3600 * 1000).getUTCFullYear() === year);
+    const major = inYear.filter(i => i.tier !== "ack");
+    const minor = inYear.filter(i => i.tier === "ack");
+    const now = Date.now();
+    let acked = 0, ackInTime = 0, ackMinSum = 0, recDue = 0, recDone = 0;
+    major.forEach(i => {
+      const st = getIncidentState(i);
+      const base = i.tierMs || i.startedMs;
+      if (st.ackMs) {
+        acked++;
+        const m = Math.max(0, (st.ackMs - base) / 60000);
+        ackMinSum += m;
+        if (m <= ACT_ACK_MIN[i.tier]) ackInTime++;
+      }
+      if (st.recordMs || now > base + ACT_RECORD_MIN * 60000) {
+        recDue++;
+        if (st.recordMs) recDone++;
+      }
+    });
+    const minorAck = minor.filter(i => getIncidentState(i).ackMs).length;
+    const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : "-";
+    el.innerHTML = [
+      ["경계 이상 경보", `${major.length}건`, `${year}년 누적`],
+      ["확인율", pct(acked, major.length), `기한 내 ${pct(ackInTime, major.length)}`],
+      ["평균 확인 시간", acked ? `${Math.round(ackMinSum / acked)}분` : "-", "경계 30분·심각 15분 기준"],
+      ["조치기록 완료율", pct(recDone, recDue), `기한 도래 ${recDue}건 중 ${recDone}건`],
+      ["주의(자연재난) 확인", pct(minorAck, minor.length), `${minor.length}건 중 ${minorAck}건`]
+    ].map(([l, v, sub]) => `<div class="act-kpi"><div class="k-label">${l}</div><div class="k-val">${v}</div><div class="k-sub">${sub}</div></div>`).join("");
+  }
+
+  function toggleActClosed() {
+    actShowClosed = !actShowClosed;
+    renderActionPanel();
+  }
+
+  function focusActions() {
+    const el = document.getElementById("actions");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function getSiteActionChip(siteName) {
+    const inc = cachedIncidents.find(i => i.site === siteName && i.status === "open");
+    if (!inc) return "";
+    const st = getIncidentState(inc);
+    const next = st.steps.find(x => x.cls === "over" || x.cls === "due");
+    if (!next) return "";
+    return `<div class="card-act-chip" onclick="focusActions()">📝 ${next.label} 필요${next.cls === "over" ? " · 기한 경과" : ""} ›</div>`;
+  }
+
+  function openActModal(id, type) {
+    const inc = cachedIncidents.find(i => i.id === id);
+    if (!inc) return;
+    actModalCtx = { inc, type };
+    const title = { ack: "경보 확인", action: "조치 기록", close: "종료 보고" }[type];
+    document.getElementById("actModalTitle").textContent = `${inc.site} · ${title}`;
+    document.getElementById("actModalInfo").innerHTML = `<b>${escHtml(inc.level)}</b> · 발령 ${fmtKstMs(inc.startedMs)}<br>${escHtml(inc.action || "")}`;
+    const items = ACT_CHECKLISTS[inc.kind] || ACT_CHECKLISTS.EMERGENCY;
+    document.getElementById("actChecks").innerHTML = items.map(t => `<label><input type="checkbox" value="${escHtml(t)}"> ${escHtml(t)}</label>`).join("");
+    document.getElementById("actChecksWrap").style.display = type === "action" ? "" : "none";
+    document.getElementById("actDamageWrap").style.display = type === "close" ? "" : "none";
+    document.getElementById("actMemoWrap").style.display = type === "ack" ? "none" : "";
+    document.getElementById("actMemo").value = "";
+    document.getElementById("actBy").value = actStore("posid_act_by") || "";
+    document.getElementById("actPin").value = actStore("posid_act_pin") || "";
+    document.getElementById("actMsg").textContent = "";
+    document.getElementById("actSubmitBtn").disabled = false;
+    document.getElementById("actModal").classList.add("open");
+  }
+
+  function closeActModal(e) {
+    if (e && e.target && e.target.id !== "actModal") return;
+    document.getElementById("actModal").classList.remove("open");
+  }
+
+  async function submitAction() {
+    if (!actModalCtx) return;
+    const msg = document.getElementById("actMsg");
+    const by = document.getElementById("actBy").value.trim();
+    const pin = document.getElementById("actPin").value.trim();
+    if (!by) { msg.textContent = "담당자(부서·직위)를 입력해 주세요."; return; }
+    if (!pin) { msg.textContent = "조치 입력 코드를 입력해 주세요."; return; }
+    const items = [...document.querySelectorAll("#actChecks input:checked")].map(x => x.value);
+    const memo = document.getElementById("actMemo").value.trim();
+    if (actModalCtx.type === "action" && items.length === 0 && !memo) { msg.textContent = "조치 항목을 하나 이상 체크하거나 메모를 입력해 주세요."; return; }
+    const damageEl = document.querySelector('input[name="actDamage"]:checked');
+    const btn = document.getElementById("actSubmitBtn");
+    btn.disabled = true;
+    msg.textContent = "";
+    try {
+      const res = await fetch(`${ACTION_API_URL}/actions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Action-Pin": pin },
+        body: JSON.stringify({ id: actModalCtx.inc.id, type: actModalCtx.type, by, items, memo, damage: damageEl ? damageEl.value : "no" })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+      if (document.getElementById("actRemember").checked) { actStore("posid_act_by", by); actStore("posid_act_pin", pin); }
+      else { actStore("posid_act_by", null); actStore("posid_act_pin", null); }
+      (liveActions[actModalCtx.inc.id] = liveActions[actModalCtx.inc.id] || []).push(j.entry);
+      document.getElementById("actModal").classList.remove("open");
+      renderActionPanel();
+      renderSiteCards();
+      showToast("조치 기록이 저장되었습니다.");
+    } catch (e) {
+      msg.textContent = `저장 실패: ${e.message}`;
+      btn.disabled = false;
+    }
+  }
+
+  function downloadActionsCSV() {
+    if (cachedIncidents.length === 0) { alert("다운로드할 조치 이력이 없습니다."); return; }
+    const headers = ["사건ID", "사업장", "최고 단계", "유형", "발령", "종료", "필요 조치", "확인", "조치기록", "종료보고", "기록 내용"];
+    const rows = cachedIncidents.map(i => {
+      const st = getIncidentState(i);
+      const detail = st.entries.map(e => `${fmtKstMs(e.at)} ${e.type}${e.by ? " " + e.by : ""}${(e.items || []).length ? " [" + e.items.join("/") + "]" : ""}${e.damage === "yes" ? " 피해있음" : ""}${e.memo ? " " + e.memo : ""}`).join(" | ");
+      return [i.id, i.site, i.level, ACT_KIND_LABEL[i.kind] || "", i.startedAt, i.endedAt || "진행 중", ACT_TIER_LABEL[i.tier], fmtKstMs(st.ackMs), fmtKstMs(st.recordMs), i.tier === "report" ? fmtKstMs(st.reportMs) : "해당없음", detail];
+    });
+    const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `PoSID_재난대응_조치이력_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function fetchGitHubJson(filename) {
     const ts = Date.now();
     // 1순위: GitHub Pages (호출 한도 없음 + 사내 방화벽 통과)
@@ -3263,6 +3616,7 @@
       renderSiteCards();
       updateSummaryUI();
       renderLogsTable();
+      loadIncidents().then(() => renderSiteCards());
 
       if (isManual) {
         const elapsed = Date.now() - startTime;
