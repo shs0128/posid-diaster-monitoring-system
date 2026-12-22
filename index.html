@@ -440,6 +440,23 @@
   [data-theme="dark"] .bg-yellow { background: #713f12; color: #fde047; }
   [data-theme="dark"] .bg-orange { background: #7c2d12; color: #fdba74; }
   [data-theme="dark"] .bg-red { background: #7f1d1d; color: #fca5a5; }
+  .bg-stale { background: #e2e8f0; color: #475569; }
+  [data-theme="dark"] .bg-stale { background: #334155; color: #cbd5e1; }
+  .bg-release { background: #dcfce7; color: #15803d; }
+  [data-theme="dark"] .bg-release { background: #14532d; color: #86efac; }
+  .audio-unlock-btn {
+    display: none;
+    background: #f59e0b;
+    color: #ffffff;
+    border: none;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    animation: pulse 1.8s infinite;
+  }
+  .audio-unlock-btn.show { display: inline-flex; align-items: center; gap: 4px; }
 
   .wrn-box { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; margin-bottom: 14px; }
   .wrn-tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
@@ -1337,6 +1354,7 @@
         <button class="sim-quick-btn" onclick="copyMonthlyNotice()">전파 안내문 복사</button>
         <button class="sim-quick-btn exit" onclick="exitSimMode()">시연 종료</button>
       </div>
+      <button class="audio-unlock-btn" id="audioUnlockBtn" onclick="unlockAudioContext()">클릭해서 알림음 활성화</button>
       <button class="banner-reset" id="filterResetBtn" onclick="clearLevelFilter()">전체 보기</button>
       <button class="criteria-btn hide-in-kiosk" onclick="openCriteriaModal()" title="위기경보 발령 기준표 보기">발령 기준 ?</button>
     </div>
@@ -1509,7 +1527,7 @@
             <tr><td><strong>미세먼지 (PM10 · 보건)</strong></td><td>81 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>초미세 (PM2.5 · 보건)</strong></td><td>36 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>자외선 지수 (보건)</strong></td><td>8 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
-            <tr><td><strong>식중독 지수 (보건)</strong></td><td>71 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
+            <tr><td><strong>식중독 지수 (자체 추정 · 보건)</strong></td><td>71 이상 (주의 안내)</td><td colspan="2" style="color:var(--text-muted);">생활·보건 관제 (경계·심각 푸시 미발송)</td></tr>
             <tr><td><strong>지진 (계기진도)</strong></td><td>진도 Ⅲ</td><td>진도 Ⅳ</td><td>진도 Ⅴ 이상</td></tr>
           </tbody>
         </table>
@@ -1686,10 +1704,54 @@
   }
   updateSoundBtn();
 
+  let sharedAudioCtx = null;
+
+  function getAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    return sharedAudioCtx;
+  }
+
+  function checkAudioAutoplayLock() {
+    const btn = document.getElementById("audioUnlockBtn");
+    if (!btn) return;
+    if (!soundEnabled) {
+      btn.classList.remove("show");
+      return;
+    }
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === "suspended") {
+      btn.classList.add("show");
+    } else {
+      btn.classList.remove("show");
+    }
+  }
+
+  function unlockAudioContext() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    ctx.resume().then(() => {
+      checkAudioAutoplayLock();
+      showToast("관제 알림음이 활성화되었습니다.");
+    }).catch(() => {});
+  }
+
+  // 페이지 첫 클릭 시 자동 잠금 해제
+  document.addEventListener("click", () => {
+    if (soundEnabled && sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().then(checkAudioAutoplayLock).catch(() => {});
+    }
+  }, { passive: true });
+
   function playAlertChime(isTest = false) {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+        checkAudioAutoplayLock();
+      }
       const notes = isTest ? [660, 880] : [880, 660, 880];
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
@@ -1711,12 +1773,17 @@
     localStorage.setItem("posid_sound", soundEnabled ? "on" : "off");
     updateSoundBtn();
     if (soundEnabled) {
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
       playAlertChime(true);
+      checkAudioAutoplayLock();
       showToast("관제 알림음이 켜졌습니다.");
     } else {
+      checkAudioAutoplayLock();
       showToast("관제 알림음이 꺼졌습니다.");
     }
   }
+  setTimeout(checkAudioAutoplayLock, 500);
 
   let activeSimMonth = null;
   const REFRESH_INTERVAL_SEC = 15 * 60;
@@ -1751,8 +1818,9 @@
   }
   updateClockAndTimer();
   setInterval(updateClockAndTimer, 1000);
+  let loadFailed = false;
   setInterval(() => {
-    if (lastUpdatedAtStr && (typeof activeSimMonth === "undefined" || activeSimMonth === null)) {
+    if (!loadFailed && lastUpdatedAtStr && (typeof activeSimMonth === "undefined" || activeSimMonth === null)) {
       updateStatusBanner(cachedResults);
     }
   }, 60000);
@@ -2273,25 +2341,38 @@
   function updateStatusBanner(results) {
     const banner = document.getElementById("statusBanner");
     const textEl = document.getElementById("statusBannerText");
-    const priority = { "심각": 4, "경계": 3, "주의": 2, "관심": 1, "정상": 1 };
+    const priority = { "심각": 4, "경계": 3, "주의": 2, "관심": 1, "정상": 1, "수집실패": 0 };
 
     const alerted = results
       .map(r => ({ ...r, normLevel: r.risk.level === "정상" ? "관심" : r.risk.level }))
-      .filter(r => priority[r.normLevel] >= 2)
-      .sort((a, b) => priority[b.normLevel] - priority[a.normLevel]);
+      .filter(r => (priority[r.normLevel] || 0) >= 2)
+      .sort((a, b) => (priority[b.normLevel] || 0) - (priority[a.normLevel] || 0));
+
+    const failedSites = results.filter(r => r.risk?.level === "수집실패" || r.dataOk === false);
 
     banner.classList.remove("status-normal", "status-yellow", "status-orange", "status-red", "status-stale");
 
+    let statusSummary = `✓ 전 사업장(${results.length}개소) 특이사항 없음 · 정상 관제 중`;
+    if (alerted.length > 0) {
+      const top = alerted[0];
+      const extra = alerted.length > 1 ? ` 외 ${alerted.length - 1}개소 주의 이상 감지` : "";
+      statusSummary = `[${top.name}] ${top.normLevel} 단계 발효 (${top.risk.action})${extra}`;
+    } else if (failedSites.length > 0) {
+      statusSummary = `기상청 데이터 수집 실패 ${failedSites.length}개소 (${failedSites.map(s => s.name).join(", ")})`;
+    }
+
     if (updateFreshnessIndicator()) {
       const diffMin = getStaleMinutes();
-      banner.classList.add("status-stale");
-      textEl.textContent = `⚠️ 데이터 수집이 지연되고 있습니다 (마지막 수집: ${lastUpdatedAtStr} · ${diffMin}분 경과)`;
+      if (alerted.length > 0 && alerted[0].normLevel === "심각") banner.classList.add("status-red");
+      else if (alerted.length > 0 && alerted[0].normLevel === "경계") banner.classList.add("status-orange");
+      else banner.classList.add("status-stale");
+      textEl.textContent = `⚠️ 데이터 수집 지연 (${diffMin}분 경과 · 마지막: ${lastUpdatedAtStr}) | 직전 상태: ${statusSummary}`;
       return;
     }
 
     if (alerted.length === 0) {
-      banner.classList.add("status-normal");
-      textEl.textContent = `✓ 전 사업장(${results.length}개소) 특이사항 없음 · 정상 관제 중`;
+      banner.classList.add(failedSites.length > 0 ? "status-stale" : "status-normal");
+      textEl.textContent = failedSites.length > 0 ? `⚠️ ${statusSummary}` : statusSummary;
       return;
     }
 
@@ -2299,9 +2380,7 @@
     if (top.normLevel === "심각") banner.classList.add("status-red");
     else if (top.normLevel === "경계") banner.classList.add("status-orange");
     else banner.classList.add("status-yellow");
-
-    const extra = alerted.length > 1 ? ` 외 ${alerted.length - 1}개소 주의 이상 감지` : "";
-    textEl.textContent = `⚠️ [${top.name}] ${top.normLevel} 단계 발효 (${top.risk.action})${extra}`;
+    textEl.textContent = `⚠️ ${statusSummary}`;
   }
 
   function renderSiteCards() {
@@ -2332,7 +2411,7 @@
 
       const btnHtml = checkUrl
         ? `<a href="${checkUrl}" target="_blank" class="btn-check">${checkLabel}</a>`
-        : `<div class="normal-txt">특이사항 없음</div>`;
+        : `<div class="normal-txt">${normLevel === "수집실패" ? "기상 데이터 수집 실패 (포털 확인)" : "특이사항 없음"}</div>`;
 
       const aiBtnHtml = (r.scenario && r.scenario.content)
         ? `<button class="btn-ai-card" onclick="openSiteScenario(${idx})">AI 도상훈련 시나리오 보기</button>`
@@ -2394,8 +2473,8 @@
               <strong class="${getLevelClass(r.air.pm25, 36, 76)}">${r.air.pm25}</strong>
               <div class="metric-bar ${getBarClass(r.air.pm25, 16, 36, 76)}"></div>
             </div>
-            <div class="metric-cell" data-tooltip="주의 55~70 · 경고 71~85 · 위험 86+">
-              <span class="m-label">식중독</span>
+            <div class="metric-cell" data-tooltip="자체 추정치(기온·습도) · 주의 55~70 · 경고 71~85 · 위험 86+">
+              <span class="m-label">식중독(추정)</span>
               <strong class="${getLevelClass(r.living.food, 55, 71)}">${r.living.food}</strong>
               <div class="metric-bar ${getBarClass(r.living.food, 55, 71, 86)}"></div>
             </div>
@@ -2846,6 +2925,7 @@
     if (level === "심각") return "bg-red";
     if (level === "경계") return "bg-orange";
     if (level === "주의") return "bg-yellow";
+    if (level === "해제") return "bg-release";
     return "bg-blue";
   }
 
@@ -2912,6 +2992,7 @@
         fetchGitHubJson("logs.json").catch(() => []),
         fetchGitHubJson("disaster_msgs.json").catch(() => ({ bySite: {} }))
       ]);
+      loadFailed = false;
       cachedLogs = logs;
       cachedDisasterMsgs = disasterData.bySite || {};
       lastUpdatedAtStr = data.updatedAt || "";
@@ -2928,7 +3009,7 @@
       cachedResults.forEach(r => {
         const lvl = r.risk.level === "정상" ? "관심" : r.risk.level;
         if (counts[lvl] !== undefined) counts[lvl]++;
-        if (Object.keys(prevAlertMap).length > 0 && lvl !== "관심" && prevAlertMap[r.name] !== lvl) {
+        if (Object.keys(prevAlertMap).length > 0 && lvl !== "관심" && lvl !== "수집실패" && prevAlertMap[r.name] !== lvl) {
           hasNewAlert = true;
         }
         prevAlertMap[r.name] = lvl;
@@ -2958,6 +3039,7 @@
         showToast("최신 관제 데이터로 갱신되었습니다.");
       }
     } catch (e) {
+      loadFailed = true;
       document.getElementById("updatedTime").textContent = "데이터 연결 실패";
       document.getElementById("statusBannerText").textContent = "데이터 연결에 실패했습니다. 네트워크 상태를 확인해 주세요.";
       document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">관제 데이터를 불러오지 못했습니다. (${e.message})</div>`;
@@ -3377,6 +3459,8 @@
       });
       sitesSummary[name] = {
         alertDays: alertDaysCount,
+        levelCounts: s.levelCounts || {},
+        durationHours: s.durationHours || {},
         hazardDays: hazardDaysCount,
         extremes: s.extremes
       };
@@ -3427,7 +3511,7 @@
 
 [필수 포함 목차 및 작성 지침]
 ■ 1. 연간 자연재난 관제 총괄 현황
-- 5개 사업장(당산 본사, 영등포, 부산지사, 대구지사, 광주지사)의 연간 경보(주의·경계·심각) 총괄 요약
+- 5개 사업장(당산 본사, 영등포, 부산지사, 대구지사, 광주지사)의 연간 경보(주의·경계·심각) 총괄 요약 (반드시 발생 일수 alertDays와 발령 건수 levelCounts·지속 시간 durationHours 기준으로 정확히 작성)
 - 전년도 데이터가 있는 경우 전년 대비 증감 추이 및 증감률(%)을 반드시 구체적 수치로 비교 제시
 
 ■ 2. 사업장별 최다·최고 위험요소 분석 (핵심)
