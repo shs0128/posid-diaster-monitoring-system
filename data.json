@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 10:01 (KST)",
+  "updatedAt": "2026-12-22 10:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -19,9 +19,9 @@
         "dataOk": true
       },
       "air": {
-        "pm10": 57,
-        "pm25": 39,
-        "o3": 0.001,
+        "pm10": 59,
+        "pm25": 41,
+        "o3": 0.003,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -223,7 +223,7 @@
     {
       "name": "영등포",
       "dataOk": true,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
         "temp": 3.3,
@@ -236,10 +236,9 @@
         "dataOk": true
       },
       "air": {
-        "pm10": 57,
-        "pm25": 39,
-        "o3": 0.001,
-        "stationName": "영등포구",
+        "pm10": "-",
+        "pm25": "-",
+        "o3": "-",
         "fallbackStation": null
       },
       "living": {
@@ -247,11 +246,11 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "[보건관제] 미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
@@ -453,9 +452,9 @@
         "dataOk": true
       },
       "air": {
-        "pm10": 27,
-        "pm25": 20,
-        "o3": 0.035,
+        "pm10": 23,
+        "pm25": 19,
+        "o3": 0.04,
         "stationName": "광복동",
         "fallbackStation": null
       },
@@ -656,23 +655,23 @@
     },
     {
       "name": "대구지사",
-      "dataOk": true,
-      "lastValidLevel": "관심",
+      "dataOk": false,
+      "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": -0.2,
-        "reh": 74,
+        "temp": "-",
+        "reh": "-",
         "rain": 0,
-        "wind": 1.4,
-        "feelsLike": -1.8,
+        "wind": 0,
+        "feelsLike": "-",
         "sky": 1,
         "pty": 0,
-        "dataOk": true
+        "dataOk": false
       },
       "air": {
-        "pm10": 35,
-        "pm25": 28,
-        "o3": 0.005,
+        "pm10": 50,
+        "pm25": 40,
+        "o3": 0.01,
         "stationName": "대명동",
         "fallbackStation": null
       },
@@ -681,11 +680,11 @@
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
-        "checklist": ""
+        "level": "주의",
+        "color": "#eab308",
+        "badge": "bg-yellow",
+        "action": "[보건관제] 미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고",
+        "checklist": "https://naver.me/x2YpG3Bq"
       },
       "scenario": null,
       "forecast": {
@@ -887,9 +886,9 @@
         "dataOk": true
       },
       "air": {
-        "pm10": 27,
-        "pm25": 20,
-        "o3": 0.003,
+        "pm10": 41,
+        "pm25": 26,
+        "o3": 0.005,
         "stationName": "농성동",
         "fallbackStation": null
       },
@@ -1433,6 +1432,16 @@
         "pm10": 57,
         "pm25": 39,
         "o3": 0.001
+      },
+      {
+        "t": "12/22 10:31",
+        "temp": 3.3,
+        "feels": 4.6,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": 59,
+        "pm25": 41,
+        "o3": 0.003
       }
     ],
     "영등포": [
@@ -1778,6 +1787,16 @@
         "pm10": 57,
         "pm25": 39,
         "o3": 0.001
+      },
+      {
+        "t": "12/22 10:31",
+        "temp": 3.3,
+        "feels": 4.6,
+        "rain": 0,
+        "wind": 0.8,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "부산지사": [
@@ -2123,6 +2142,16 @@
         "pm10": 27,
         "pm25": 20,
         "o3": 0.035
+      },
+      {
+        "t": "12/22 10:31",
+        "temp": 4.1,
+        "feels": 4.5,
+        "rain": 0,
+        "wind": 1,
+        "pm10": 23,
+        "pm25": 19,
+        "o3": 0.04
       }
     ],
     "대구지사": [
@@ -2468,6 +2497,16 @@
         "pm10": 35,
         "pm25": 28,
         "o3": 0.005
+      },
+      {
+        "t": "12/22 10:31",
+        "temp": null,
+        "feels": null,
+        "rain": 0,
+        "wind": 0,
+        "pm10": 50,
+        "pm25": 40,
+        "o3": 0.01
       }
     ],
     "광주지사": [
@@ -2813,6 +2852,16 @@
         "pm10": 27,
         "pm25": 20,
         "o3": 0.003
+      },
+      {
+        "t": "12/22 10:31",
+        "temp": 0.6,
+        "feels": 2.5,
+        "rain": 0,
+        "wind": 0.1,
+        "pm10": 41,
+        "pm25": 26,
+        "o3": 0.005
       }
     ]
   },
