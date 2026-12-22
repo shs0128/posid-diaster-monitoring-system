@@ -1714,6 +1714,7 @@
     }
   }
 
+  let activeSimMonth = null;
   const REFRESH_INTERVAL_SEC = 15 * 60;
   let remainingSec = REFRESH_INTERVAL_SEC;
 
@@ -2939,7 +2940,6 @@
   }
 
   // ===== 월별 테마 모의시연 모드 (1~12월 · 전 사업장 주의 이상 차등 점검) =====
-  let activeSimMonth = null;
   let realResultsBackup = [];
   let realDeltasBackup = {};
   let realMsgsBackup = {};
