@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 19:01 (KST)",
+  "updatedAt": "2026-12-22 19:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -20,12 +20,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 19:01 (KST)"
+        "observedAt": "2026-12-22 19:31 (KST)"
       },
       "air": {
-        "pm10": 36,
-        "pm25": 22,
-        "o3": 0.037,
+        "pm10": 37,
+        "pm25": 25,
+        "o3": 0.035,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -251,12 +251,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 19:01 (KST)"
+        "observedAt": "2026-12-22 19:31 (KST)"
       },
       "air": {
-        "pm10": 36,
-        "pm25": 22,
-        "o3": 0.037,
+        "pm10": 37,
+        "pm25": 25,
+        "o3": 0.035,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -482,12 +482,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 19:01 (KST)"
+        "observedAt": "2026-12-22 19:31 (KST)"
       },
       "air": {
-        "pm10": 29,
-        "pm25": 27,
-        "o3": 0.035,
+        "pm10": 37,
+        "pm25": 26,
+        "o3": 0.016,
         "stationName": "광복동",
         "fallbackStation": null
       },
@@ -713,12 +713,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 19:01 (KST)"
+        "observedAt": "2026-12-22 19:31 (KST)"
       },
       "air": {
-        "pm10": 39,
-        "pm25": 26,
-        "o3": 0.027,
+        "pm10": 52,
+        "pm25": 28,
+        "o3": 0.006,
         "stationName": "대명동",
         "fallbackStation": null
       },
@@ -944,12 +944,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-22 19:01 (KST)"
+        "observedAt": "2026-12-22 19:31 (KST)"
       },
       "air": {
-        "pm10": 38,
-        "pm25": 25,
-        "o3": 0.028,
+        "pm10": 41,
+        "pm25": 22,
+        "o3": 0.007,
         "stationName": "농성동",
         "fallbackStation": null
       },
@@ -1804,6 +1804,17 @@
         "pm10": 36,
         "pm25": 22,
         "o3": 0.037
+      },
+      {
+        "t": "12/22 19:31",
+        "src": "ncst",
+        "temp": 6.4,
+        "feels": 6.8,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 37,
+        "pm25": 25,
+        "o3": 0.035
       }
     ],
     "영등포": [
@@ -2450,6 +2461,17 @@
         "pm10": 36,
         "pm25": 22,
         "o3": 0.037
+      },
+      {
+        "t": "12/22 19:31",
+        "src": "ncst",
+        "temp": 6.4,
+        "feels": 6.8,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 37,
+        "pm25": 25,
+        "o3": 0.035
       }
     ],
     "부산지사": [
@@ -3096,6 +3118,17 @@
         "pm10": 29,
         "pm25": 27,
         "o3": 0.035
+      },
+      {
+        "t": "12/22 19:31",
+        "src": "ncst",
+        "temp": 5.7,
+        "feels": 6.1,
+        "rain": 0,
+        "wind": 0.5,
+        "pm10": 37,
+        "pm25": 26,
+        "o3": 0.016
       }
     ],
     "대구지사": [
@@ -3742,6 +3775,17 @@
         "pm10": 39,
         "pm25": 26,
         "o3": 0.027
+      },
+      {
+        "t": "12/22 19:31",
+        "src": "ncst",
+        "temp": 5.6,
+        "feels": 6.1,
+        "rain": 0,
+        "wind": 0.3,
+        "pm10": 52,
+        "pm25": 28,
+        "o3": 0.006
       }
     ],
     "광주지사": [
@@ -4388,6 +4432,17 @@
         "pm10": 38,
         "pm25": 25,
         "o3": 0.028
+      },
+      {
+        "t": "12/22 19:31",
+        "src": "ncst",
+        "temp": 4.5,
+        "feels": 5.8,
+        "rain": 0,
+        "wind": 0.2,
+        "pm10": 41,
+        "pm25": 22,
+        "o3": 0.007
       }
     ]
   },
