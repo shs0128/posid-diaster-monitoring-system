@@ -1585,10 +1585,173 @@ async function main() {
   fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history, alertCooldowns, alertReleaseTrack }, null, 2), "utf8");
   updateAnnualStats(results, prevData.results || [], elapsedHours);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
+
+  // 조치 기록 사건 갱신 → Worker 조치 기록 동기화 → 기한 경과 재알림
+  try {
+    const incStore = updateIncidents(loadIncidents(), results, updatedAt, nowMs);
+    const synced = await syncIncidentActions(incStore, nowMs);
+    if (synced) await sendSimplePush(collectIncidentReminders(incStore, nowMs));
+    incStore.updatedAt = updatedAt;
+    fs.writeFileSync(INCIDENT_FILE, JSON.stringify(incStore, null, 2), "utf8");
+  } catch (e) {
+    console.log(`[조치] 사건 처리 오류: ${e.message}`);
+  }
+
   if (proxyStats.tried > 0) {
     console.log(`[우회 통계] Worker 경유 ${proxyStats.ok}/${proxyStats.tried}건 성공 · 실행 위치(colo): ${proxyStats.colo || "알 수 없음"}`);
   }
   console.log(`수집 완료: ${updatedAt} (경과 ${elapsedHours}h)`);
+}
+
+// ===== 조치 기록(사건) 관리 =====
+// 기록 의무: 주의(보건지표)=없음 · 주의(자연재난)=확인만 · 경계=확인+조치기록 · 심각=확인+조치기록+종료보고
+// 같은 사업장의 경보가 이어지는 동안은 사건 1건으로 묶고, 비대상 단계가 2회 연속(1시간)이면 종료
+const INCIDENT_FILE = "incidents.json";
+const TIER_RANK = { ack: 1, record: 2, report: 3 };
+const TIER_LABEL = { ack: "확인", record: "조치기록", report: "종료보고" };
+const ACK_DEADLINE_MIN = { ack: 12 * 60, record: 30, report: 15 };
+const RECORD_DEADLINE_MIN = 120;
+const SITE_CODE = { "당산(본사)": "DS", "영등포": "YD", "부산지사": "BS", "대구지사": "DG", "광주지사": "GJ" };
+
+function classifyIncident(risk) {
+  if (!risk) return null;
+  const lv = risk.level;
+  if (lv !== "주의" && lv !== "경계" && lv !== "심각") return null;
+  const act = String(risk.action || "");
+  if (lv === "주의" && act.startsWith("[보건관제]")) return null; // 미세먼지·오존·자외선은 자동 기록만
+  const tier = lv === "심각" ? "report" : (lv === "경계" ? "record" : "ack");
+  let kind = "EMERGENCY";
+  if (/지진/.test(act)) kind = "EQ";
+  else if (/대설|폭설/.test(act)) kind = "SNOW";
+  else if (/폭염|온열/.test(act)) kind = "HEAT";
+  else if (/한파|동파|결빙/.test(act)) kind = "COLD";
+  else if (/호우|강풍|태풍|풍랑|침수|배수/.test(act)) kind = "RAIN_WIND";
+  return { tier, kind };
+}
+
+function loadIncidents() {
+  try {
+    const j = JSON.parse(fs.readFileSync(INCIDENT_FILE, "utf8"));
+    return Array.isArray(j.incidents) ? j : { incidents: [] };
+  } catch {
+    return { incidents: [] };
+  }
+}
+
+function updateIncidents(store, results, updatedAt, nowMs) {
+  const list = store.incidents;
+  const stamp = String(updatedAt).replace(/[^0-9]/g, "").slice(0, 12);
+  results.forEach(r => {
+    if (!SITE_CODE[r.name]) return;
+    if (r.risk.level === "수집실패" || r.dataOk === false) return; // 판단 보류(사건 유지)
+    const cls = classifyIncident(r.risk);
+    const open = list.find(i => i.site === r.name && i.status === "open");
+    if (cls) {
+      if (!open) {
+        list.unshift({
+          id: `${SITE_CODE[r.name]}-${stamp}`,
+          site: r.name, kind: cls.kind, tier: cls.tier, level: r.risk.level, action: r.risk.action,
+          startedAt: updatedAt, startedMs: nowMs, tierAt: updatedAt, tierMs: nowMs,
+          status: "open", calmStreak: 0, ackMs: null, recordMs: null, reportMs: null, reminded: {}
+        });
+        console.log(`[조치] ${r.name} 사건 생성 · ${r.risk.level} · 필요 조치: ${TIER_LABEL[cls.tier]}`);
+      } else {
+        open.calmStreak = 0;
+        if (TIER_RANK[cls.tier] > TIER_RANK[open.tier]) {
+          Object.assign(open, { tier: cls.tier, kind: cls.kind, level: r.risk.level, action: r.risk.action, tierAt: updatedAt, tierMs: nowMs, reminded: {} });
+          console.log(`[조치] ${r.name} 사건 격상 · ${r.risk.level} · 필요 조치: ${TIER_LABEL[cls.tier]}`);
+        }
+      }
+    } else if (open) {
+      open.calmStreak = (open.calmStreak || 0) + 1;
+      if (open.calmStreak >= 2) {
+        open.status = "closed";
+        open.endedAt = updatedAt;
+        open.endedMs = nowMs;
+        console.log(`[조치] ${r.name} 사건 종료 (${open.id})`);
+      }
+    }
+  });
+  // 400일 지난 사건 정리 (전년도 비교용으로 1년 이상 보관)
+  store.incidents = list.filter(i => nowMs - (i.startedMs || 0) <= 400 * 24 * 3600 * 1000);
+  return store;
+}
+
+// Worker에 저장된 조치 기록을 사건에 반영(최근 7일·진행 중 사건)
+async function syncIncidentActions(store, nowMs) {
+  if (!PUSH_ADMIN_KEY) return false;
+  const targets = store.incidents.filter(i => i.status === "open" || nowMs - (i.startedMs || 0) <= 7 * 24 * 3600 * 1000);
+  if (targets.length === 0) return true;
+  try {
+    const ids = targets.map(i => i.id).slice(0, 60).join(",");
+    const res = await fetch(`${PUSH_SERVER_URL}/actions?ids=${encodeURIComponent(ids)}`, {
+      headers: { Authorization: `Bearer ${PUSH_ADMIN_KEY}` },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const map = await res.json();
+    targets.forEach(inc => {
+      const entries = Array.isArray(map[inc.id]) ? map[inc.id] : [];
+      const firstAt = (types) => {
+        const ts = entries.filter(e => types.includes(e.type)).map(e => e.at).filter(Number.isFinite);
+        return ts.length ? Math.min(...ts) : null;
+      };
+      inc.ackMs = firstAt(["ack", "action", "close"]);
+      inc.recordMs = firstAt(["action", "close"]);
+      inc.reportMs = firstAt(["close"]);
+      inc.entryCount = entries.length;
+    });
+    return true;
+  } catch (e) {
+    console.log(`[조치] 조치 기록 조회 실패(알림 판단 생략): ${e.message}`);
+    return false;
+  }
+}
+
+// 기한이 지난 미확인·미기록 사건만 1회씩 재알림 (주의-자연재난은 알림 없음)
+function collectIncidentReminders(store, nowMs) {
+  const out = [];
+  const min = (ms) => (nowMs - ms) / 60000;
+  store.incidents.forEach(inc => {
+    if (inc.tier === "ack") return;
+    inc.reminded = inc.reminded || {};
+    if (inc.status === "open") {
+      if (!inc.ackMs && !inc.reminded.ack && min(inc.tierMs) >= ACK_DEADLINE_MIN[inc.tier]) {
+        inc.reminded.ack = true;
+        out.push({ inc, title: `[조치 확인 요청] ${inc.site} '${inc.level}' 경보`, body: `경보 발령 후 ${ACK_DEADLINE_MIN[inc.tier]}분이 지났지만 확인 기록이 없습니다. 대시보드에서 '확인'을 눌러 주세요.` });
+      } else if (!inc.recordMs && !inc.reminded.record && min(inc.tierMs) >= RECORD_DEADLINE_MIN) {
+        inc.reminded.record = true;
+        out.push({ inc, title: `[조치 기록 요청] ${inc.site} '${inc.level}' 경보`, body: `발령 후 2시간이 지났습니다. 실시한 조치를 대시보드에 기록해 주세요.` });
+      }
+    } else if (inc.tier === "report" && !inc.reportMs && !inc.reminded.report && inc.endedMs && min(inc.endedMs) >= RECORD_DEADLINE_MIN && min(inc.endedMs) <= 3 * 24 * 60) {
+      inc.reminded.report = true;
+      out.push({ inc, title: `[종료 보고 요청] ${inc.site} 심각 경보 종료`, body: `경보가 종료되었습니다. 피해 유무 등 종료 보고를 대시보드에 남겨 주세요.` });
+    }
+  });
+  return out;
+}
+
+async function sendSimplePush(messages) {
+  if (messages.length === 0) return;
+  if (!webpush || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !PUSH_ADMIN_KEY) {
+    messages.forEach(m => console.log(`[조치 알림 생략(푸시 미설정)] ${m.title}`));
+    return;
+  }
+  try {
+    webpush.setVapidDetails("mailto:shs87567850@gmail.com", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    const listRes = await fetch(`${PUSH_SERVER_URL}/list`, { headers: { Authorization: `Bearer ${PUSH_ADMIN_KEY}` }, signal: AbortSignal.timeout(10000) });
+    const subs = await listRes.json();
+    if (!Array.isArray(subs) || subs.length === 0) return;
+    for (const m of messages) {
+      const payload = JSON.stringify({ title: m.title, body: m.body, url: "https://shs0128.github.io/posid-diaster-monitoring-system/#actions" });
+      for (const sub of subs) {
+        try { await webpush.sendNotification(sub, payload); } catch {}
+      }
+      console.log(`[조치 알림] ${m.title} (대상 ${subs.length}대)`);
+    }
+  } catch (e) {
+    console.log(`[조치 알림] 발송 실패: ${e.message}`);
+  }
 }
 
 function calcElapsedHours(prevUpdatedAtStr, nowMs) {
