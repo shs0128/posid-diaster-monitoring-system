@@ -858,7 +858,13 @@ function parseSiteWarnings(wrnText, site) {
   return matched;
 }
 
+// 같은 시도·측정소(당산·영등포 = 서울/영등포구)는 한 번만 호출해 함께 사용 (호출 수·실패 기회 절감)
 async function fetchAirQuality(sido, station) {
+  const r = await cachedCall(`air_${sido}_${station}`, () => fetchAirQualityRaw(sido, station));
+  return { ...r }; // 사업장별로 직전값 유지 등 후처리를 하므로 복사본 반환
+}
+
+async function fetchAirQualityRaw(sido, station) {
   if (!AIR_API_KEY) return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
   const url = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty`
     + `?serviceKey=${svcKey(AIR_API_KEY)}`
@@ -892,7 +898,13 @@ async function fetchAirQuality(sido, station) {
   }
 }
 
+// 같은 지역코드(당산·영등포 = 영등포구)는 한 번만 호출
 async function fetchLivingIndex(areaNo) {
+  const r = await cachedCall(`uv_${areaNo}`, () => fetchLivingIndexRaw(areaNo));
+  return { ...r };
+}
+
+async function fetchLivingIndexRaw(areaNo) {
   if (!LIVING_API_KEY) return { uv: "-" };
   const tryDates = [
     getKstDate(),
