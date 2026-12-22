@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 07:01 (KST)",
+  "updatedAt": "2026-12-23 07:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -20,10 +20,10 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:01 (KST)"
+        "observedAt": "2026-12-23 07:31 (KST)"
       },
       "air": {
-        "pm10": 49,
+        "pm10": 51,
         "pm25": 38,
         "o3": 0.001,
         "stationName": "영등포구",
@@ -251,10 +251,10 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:01 (KST)"
+        "observedAt": "2026-12-23 07:31 (KST)"
       },
       "air": {
-        "pm10": 49,
+        "pm10": 51,
         "pm25": 38,
         "o3": 0.001,
         "stationName": "영등포구",
@@ -482,12 +482,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:01 (KST)"
+        "observedAt": "2026-12-23 07:31 (KST)"
       },
       "air": {
-        "pm10": 35,
-        "pm25": 29,
-        "o3": 0.031,
+        "pm10": 36,
+        "pm25": 31,
+        "o3": 0.035,
         "stationName": "광복동",
         "fallbackStation": null
       },
@@ -700,7 +700,7 @@
       "name": "대구지사",
       "dataOk": true,
       "kmaFailStreak": 0,
-      "airFailStreak": 1,
+      "airFailStreak": 0,
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
@@ -713,15 +713,14 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:01 (KST)"
+        "observedAt": "2026-12-23 07:31 (KST)"
       },
       "air": {
-        "pm10": 62,
-        "pm25": 47,
+        "pm10": 58,
+        "pm25": 46,
         "o3": 0.003,
-        "fallbackStation": null,
         "stationName": "대명동",
-        "heldFrom": "2026-12-23 06:31 (KST)"
+        "fallbackStation": null
       },
       "living": {
         "uv": 0
@@ -945,11 +944,11 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 07:01 (KST)"
+        "observedAt": "2026-12-23 07:31 (KST)"
       },
       "air": {
-        "pm10": 36,
-        "pm25": 30,
+        "pm10": 42,
+        "pm25": 34,
         "o3": 0.003,
         "stationName": "농성동",
         "fallbackStation": null
@@ -2069,6 +2068,17 @@
         "pm10": 49,
         "pm25": 38,
         "o3": 0.001
+      },
+      {
+        "t": "12/23 07:31",
+        "src": "ncst",
+        "temp": 4.6,
+        "feels": 5.9,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 51,
+        "pm25": 38,
+        "o3": 0.001
       }
     ],
     "영등포": [
@@ -2977,6 +2987,17 @@
         "rain": 0,
         "wind": 0.7,
         "pm10": 49,
+        "pm25": 38,
+        "o3": 0.001
+      },
+      {
+        "t": "12/23 07:31",
+        "src": "ncst",
+        "temp": 4.6,
+        "feels": 5.9,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 51,
         "pm25": 38,
         "o3": 0.001
       }
@@ -3889,6 +3910,17 @@
         "pm10": 35,
         "pm25": 29,
         "o3": 0.031
+      },
+      {
+        "t": "12/23 07:31",
+        "src": "ncst",
+        "temp": 4.8,
+        "feels": 2.9,
+        "rain": 0,
+        "wind": 2.2,
+        "pm10": 36,
+        "pm25": 31,
+        "o3": 0.035
       }
     ],
     "대구지사": [
@@ -4799,6 +4831,17 @@
         "pm10": null,
         "pm25": null,
         "o3": null
+      },
+      {
+        "t": "12/23 07:31",
+        "src": "ncst",
+        "temp": 1.2,
+        "feels": 3,
+        "rain": 0,
+        "wind": 1,
+        "pm10": 58,
+        "pm25": 46,
+        "o3": 0.003
       }
     ],
     "광주지사": [
@@ -5708,6 +5751,17 @@
         "wind": 0.3,
         "pm10": 36,
         "pm25": 30,
+        "o3": 0.003
+      },
+      {
+        "t": "12/23 07:31",
+        "src": "ncst",
+        "temp": 0.7,
+        "feels": 2.9,
+        "rain": 0,
+        "wind": 0.3,
+        "pm10": 42,
+        "pm25": 34,
         "o3": 0.003
       }
     ]
