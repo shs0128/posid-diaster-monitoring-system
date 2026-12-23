@@ -1973,7 +1973,16 @@
 
   let activeSimMonth = null;
   const REFRESH_INTERVAL_SEC = 15 * 60;
-  let remainingSec = REFRESH_INTERVAL_SEC;
+  // 1초마다 숫자를 1씩 줄이는 방식은 창이 뒤에 있거나 절전 중이면 브라우저가 타이머를 늦춰서
+  // 15분이 몇 시간으로 늘어남 → '실제 시각' 기준으로 다음 갱신 시각을 정해 판단
+  let nextRefreshAt = Date.now() + REFRESH_INTERVAL_SEC * 1000;
+  let lastLoadAttemptAt = Date.now();
+  function triggerAutoRefresh(reason) {
+    nextRefreshAt = Date.now() + REFRESH_INTERVAL_SEC * 1000;
+    lastLoadAttemptAt = Date.now();
+    if (reason) console.log(`[자동 갱신] ${reason}`);
+    loadDashboard(false);
+  }
 
   function updateClockAndTimer() {
     const now = new Date();
@@ -1992,12 +2001,8 @@
       return;
     }
 
-    if (remainingSec <= 0) {
-      remainingSec = REFRESH_INTERVAL_SEC;
-      loadDashboard(false);
-    } else {
-      remainingSec--;
-    }
+    if (Date.now() >= nextRefreshAt) triggerAutoRefresh();
+    const remainingSec = Math.max(0, Math.round((nextRefreshAt - Date.now()) / 1000));
     const rMin = String(Math.floor(remainingSec / 60)).padStart(2, "0");
     const rSec = String(remainingSec % 60).padStart(2, "0");
     document.getElementById("nextRefreshTimer").textContent = `다음 자동 갱신 ${rMin}:${rSec}`;
@@ -2008,8 +2013,22 @@
   setInterval(() => {
     if (!loadFailed && lastUpdatedAtStr && (typeof activeSimMonth === "undefined" || activeSimMonth === null)) {
       updateStatusBanner(cachedResults);
+      // 화면상 데이터가 지연 상태면 15분을 기다리지 않고 2분마다 새 데이터를 확인
+      if (getStaleMinutes() >= STALE_THRESHOLD_MIN && Date.now() - lastLoadAttemptAt >= 2 * 60 * 1000) {
+        triggerAutoRefresh("지연 감지 → 새 데이터 확인");
+      }
     }
   }, 60000);
+
+  // 다른 창을 보다가 돌아오거나 절전에서 깨어나면, 마지막 확인 후 3분이 지났을 때 바로 갱신
+  function refreshIfBackFromAway() {
+    if (document.visibilityState !== "visible") return;
+    if (typeof activeSimMonth !== "undefined" && activeSimMonth !== null) return;
+    if (Date.now() - lastLoadAttemptAt >= 3 * 60 * 1000) triggerAutoRefresh("화면 복귀 → 최신 데이터 확인");
+  }
+  document.addEventListener("visibilitychange", refreshIfBackFromAway);
+  window.addEventListener("focus", refreshIfBackFromAway);
+  window.addEventListener("online", () => triggerAutoRefresh("네트워크 재연결"));
 
   let cachedResults = [];
   let cachedLogs = [];
@@ -3695,7 +3714,8 @@
     const overlay = document.getElementById("refreshOverlay");
     const refreshBtn = document.getElementById("refreshBtn");
     const startTime = Date.now();
-    remainingSec = REFRESH_INTERVAL_SEC;
+    nextRefreshAt = Date.now() + REFRESH_INTERVAL_SEC * 1000;
+    lastLoadAttemptAt = Date.now();
 
     if (isManual) {
       overlay.classList.add("open");
