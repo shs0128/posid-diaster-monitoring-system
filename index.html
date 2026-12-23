@@ -1350,6 +1350,113 @@
   #appSplash .splash-bar { width: 140px; height: 3px; margin: 22px auto 0; background: rgba(148, 163, 184, 0.25); border-radius: 3px; overflow: hidden; }
   #appSplash .splash-bar span { display: block; width: 0; height: 100%; background: #38bdf8; border-radius: 3px; transition: width 1.6s cubic-bezier(0.25, 0.8, 0.4, 1); }
   #appSplash .splash-bar span.is-done { transition: width 0.35s ease-out; }
+  /* ===================== 디자인 업그레이드 ===================== */
+  /* 단계 아이콘 (색 + 모양 + 글자로 구분 → 색각이상 접근성) */
+  .lv-ico { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; margin-right: 4px; flex-shrink: 0; }
+  .summary-label .lv-ico { width: 14px; height: 14px; margin-right: 6px; }
+
+  /* 1) 한눈 상황판 */
+  .overview-board { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; margin-bottom: 16px; }
+  .overview-board > * { min-width: 0; }
+  .overview-board:empty { display: none; }
+  .ov-hero { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 20px; color: #fff; background: linear-gradient(135deg, var(--ov-c1, #2563eb), var(--ov-c2, #1e3a8a)); box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; justify-content: space-between; min-height: 150px; }
+  .ov-hero::after { content: ""; position: absolute; right: -30px; bottom: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+  .ov-hero .ov-cap { font-size: 12.5px; font-weight: 700; opacity: 0.85; letter-spacing: 0.2px; }
+  .ov-hero .ov-level { display: flex; align-items: center; gap: 10px; font-size: 34px; font-weight: 900; letter-spacing: -0.5px; margin: 6px 0 4px; }
+  .ov-hero .ov-level .lv-ico { width: 30px; height: 30px; margin: 0; }
+  .ov-hero .ov-step { font-size: 13px; font-weight: 700; opacity: 0.9; }
+  .ov-hero .ov-msg { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.95; word-break: keep-all; position: relative; z-index: 1; }
+  .ov-right { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .ov-right-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; color: var(--text-main); }
+  .ov-fresh { font-size: 12px; font-weight: 700; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+  .ov-fresh i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+  .ov-fresh.is-stale i { background: #f59e0b; }
+  .ov-sites { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; flex: 1; }
+  .ov-site { border-radius: 12px; padding: 10px 10px 9px; background: var(--surface-sub); border: 1px solid var(--border); border-top: 4px solid var(--lv, #3b82f6); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; text-align: left; font-family: inherit; }
+  .ov-site:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1); }
+  .ov-site .s-name { font-size: 13px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-site .s-lv { display: flex; align-items: center; font-size: 13px; font-weight: 800; color: var(--lv, #3b82f6); margin-top: 4px; }
+  .ov-site .s-wx { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 900px) {
+    .overview-board { grid-template-columns: 1fr; }
+    .ov-hero { min-height: 0; }
+    .ov-sites { grid-template-columns: repeat(5, minmax(116px, 1fr)); overflow-x: auto; scrollbar-width: none; }
+    .ov-sites::-webkit-scrollbar { display: none; }
+  }
+
+  /* 3) 카드: 최근 6시간 기온 미니 추이선 */
+  .spark-wrap { display: flex; align-items: center; gap: 10px; margin: -4px 0 12px; padding: 6px 10px; border-radius: 10px; background: var(--surface-sub); border: 1px solid var(--border); }
+  .spark-wrap svg { flex: 1; height: 30px; display: block; }
+  .spark-meta { font-size: 11px; color: var(--text-muted); line-height: 1.35; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .spark-meta b { color: var(--text-sub); font-weight: 800; }
+  .spark-trend-up { color: #dc2626; }
+  .spark-trend-down { color: #2563eb; }
+
+  /* 5) 불러오는 중 자리 표시(스켈레톤) */
+  .sk { position: relative; overflow: hidden; background: var(--surface-sub); border-radius: 10px; }
+  .sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.18), transparent); animation: skShine 1.3s infinite; }
+  @keyframes skShine { to { transform: translateX(100%); } }
+  .sk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .sk-line { height: 14px; }
+  .sk-block { height: 74px; }
+  .sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sk-grid .sk { height: 52px; }
+
+  /* 2) 모바일 하단 탭 */
+  .m-tabbar { display: none; }
+  @media (max-width: 768px) {
+    body:not(.kiosk-mode) { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+    .m-tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: var(--surface); border-top: 1px solid var(--border-strong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08); }
+    body.kiosk-mode .m-tabbar { display: none; }
+    .m-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; border: 0; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 800; font-family: inherit; border-radius: 12px; cursor: pointer; position: relative; }
+    .m-tab svg { width: 22px; height: 22px; }
+    .m-tab.active { color: #2563eb; background: rgba(37, 99, 235, 0.08); }
+    .m-tab .m-dot { position: absolute; top: 3px; right: calc(50% - 18px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ef4444; color: #fff; font-size: 10px; line-height: 16px; display: none; }
+    .m-tab .m-dot.show { display: block; }
+    .ai-fab { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+    /* 모바일: 상단 기능 버튼을 가로로 밀어 보는 한 줄로 줄여 첫 화면에 상황판이 바로 보이게 */
+    body:not(.kiosk-mode) .header .controls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 6px; padding-bottom: 2px; }
+    body:not(.kiosk-mode) .header .controls::-webkit-scrollbar { display: none; }
+    body:not(.kiosk-mode) .header .controls .action-btn { flex-shrink: 0; font-size: 12.5px; padding: 8px 12px; white-space: nowrap; }
+    body:not(.kiosk-mode) .header .controls .icon-btn-group { flex-shrink: 0; }
+    .ov-hero { padding: 16px 18px; }
+    .ov-hero .ov-level { font-size: 28px; }
+    .ov-hero .ov-level .lv-ico { width: 24px; height: 24px; }
+    .ov-hero::after { width: 120px; height: 120px; }
+  }
+
+  /* 4) 관제실 모니터 모드 강화 */
+  body.kiosk-mode .overview-board { grid-template-columns: minmax(300px, 380px) 1fr; }
+  body.kiosk-mode .ov-hero { min-height: 190px; padding: 24px 26px; }
+  body.kiosk-mode .ov-hero .ov-level { font-size: 48px; }
+  body.kiosk-mode .ov-hero .ov-level .lv-ico { width: 42px; height: 42px; }
+  body.kiosk-mode .ov-hero .ov-msg { font-size: 15px; }
+  body.kiosk-mode .ov-site { padding: 14px; }
+  body.kiosk-mode .ov-site .s-name { font-size: 17px; }
+  body.kiosk-mode .ov-site .s-lv { font-size: 17px; }
+  body.kiosk-mode .ov-site .s-wx { font-size: 14px; }
+  body.kiosk-mode .ov-site.is-alert { animation: ovPulse 1.6s ease-in-out infinite; }
+  @keyframes ovPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--lv) 35%, transparent); } }
+  body.kiosk-mode .ov-hero.is-alert { animation: heroPulse 2s ease-in-out infinite; }
+  @keyframes heroPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ov-site.is-alert, .ov-hero.is-alert, .sk::after { animation: none !important; }
+  }
+  /* ===== 공통 확인 창 (브라우저 기본 confirm 대체) ===== */
+  .cdlg-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity 0.18s ease; }
+  .cdlg-overlay.show { opacity: 1; }
+  .cdlg-box { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); padding: 24px 22px 18px; text-align: center; transform: translateY(8px) scale(0.98); transition: transform 0.18s ease; }
+  .cdlg-overlay.show .cdlg-box { transform: none; }
+  .cdlg-icon { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(59, 130, 246, 0.12); }
+  .cdlg-box.is-danger .cdlg-icon { background: rgba(239, 68, 68, 0.12); }
+  .cdlg-title { font-size: 17px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+  .cdlg-msg { font-size: 14px; line-height: 1.6; color: var(--text-sub); word-break: keep-all; }
+  .cdlg-btns { display: flex; gap: 8px; margin-top: 20px; }
+  .cdlg-btns button { flex: 1; padding: 12px 0; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface-sub); color: var(--text-main); }
+  .cdlg-btns .cdlg-ok { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .cdlg-btns button:focus { outline: none; }
+  .cdlg-btns button:focus-visible { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); }
+  .cdlg-box.is-danger .cdlg-ok { background: #dc2626; border-color: #dc2626; }
 </style>
   <!-- PWA 웹앱 설정 -->
   <link rel="manifest" href="./manifest.json">
@@ -1469,26 +1576,29 @@
     </div>
   </div>
 
+  <!-- 한눈 상황판 -->
+  <div class="overview-board" id="overviewBoard"></div>
+
   <!-- 4단계 위기경보 요약 바 -->
   <div class="summary-bar">
     <div class="summary-item" data-level="관심" onclick="toggleLevelFilter('관심')" title="관심 단계 사업장 보기">
-      <span class="summary-label"><span class="dot dot-blue"></span>관심 (1단계)</span>
+      <span class="summary-label"><svg class="lv-ico" viewBox="0 0 16 16" data-lv="관심"></svg>관심 (1단계)</span>
       <div class="summary-count" id="cntBlue">0<span>개소</span></div>
     </div>
     <div class="summary-item" data-level="주의" onclick="toggleLevelFilter('주의')" title="주의 단계 사업장 보기">
-      <span class="summary-label"><span class="dot dot-yellow"></span>주의 (2단계)</span>
+      <span class="summary-label"><svg class="lv-ico" viewBox="0 0 16 16" data-lv="주의"></svg>주의 (2단계)</span>
       <div class="summary-count" id="cntYellow">0<span>개소</span></div>
     </div>
     <div class="summary-item" data-level="경계" onclick="toggleLevelFilter('경계')" title="경계 단계 사업장 보기">
-      <span class="summary-label"><span class="dot dot-orange"></span>경계 (3단계)</span>
+      <span class="summary-label"><svg class="lv-ico" viewBox="0 0 16 16" data-lv="경계"></svg>경계 (3단계)</span>
       <div class="summary-count" id="cntOrange">0<span>개소</span></div>
     </div>
     <div class="summary-item" data-level="심각" onclick="toggleLevelFilter('심각')" title="심각 단계 사업장 보기">
-      <span class="summary-label"><span class="dot dot-red"></span>심각 (4단계)</span>
+      <span class="summary-label"><svg class="lv-ico" viewBox="0 0 16 16" data-lv="심각"></svg>심각 (4단계)</span>
       <div class="summary-count" id="cntRed">0<span>개소</span></div>
     </div>
     <div class="summary-item stale-item" id="summaryStaleItem" data-level="수집실패" onclick="toggleLevelFilter('수집실패')" title="수집 실패 사업장 보기">
-      <span class="summary-label"><span class="dot dot-stale"></span>수집실패</span>
+      <span class="summary-label"><svg class="lv-ico" viewBox="0 0 16 16" data-lv="수집실패"></svg>수집실패</span>
       <div class="summary-count" id="cntStale">0<span>개소</span></div>
     </div>
   </div>
@@ -1532,7 +1642,7 @@
   </div>
 
   <!-- 위험 감지 이력 -->
-  <div class="panel hide-in-kiosk">
+  <div class="panel hide-in-kiosk" id="logsPanel">
     <div class="panel-header">
       <h3>24시간 위험 감지 이력 <span id="logCount" style="font-size:14px; color:var(--text-muted); font-weight:600;"></span></h3>
       <div class="controls">
@@ -1791,6 +1901,26 @@
     </div>
   </div>
 </div>
+
+<!-- 모바일 하단 탭 (768px 이하 화면에서만 표시) -->
+<nav class="m-tabbar" aria-label="모바일 메뉴">
+  <button type="button" class="m-tab active" data-tab="home" onclick="mTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>현황
+  </button>
+  <button type="button" class="m-tab" data-tab="map" onclick="mTab('map')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>지도
+  </button>
+  <button type="button" class="m-tab" data-tab="trend" onclick="mTab('trend')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>추이
+  </button>
+  <button type="button" class="m-tab" data-tab="actions" onclick="mTab('actions')">
+    <span class="m-dot" id="mTabActDot"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>조치
+  </button>
+  <button type="button" class="m-tab" data-tab="logs" onclick="mTab('logs')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>이력
+  </button>
+</nav>
 
 <div class="toast" id="refreshToast">최신 관제 데이터로 갱신되었습니다.</div>
 
@@ -2709,6 +2839,7 @@
 
     if (filtered.length === 0) {
       grid.innerHTML = `<div class="empty-filter">현재 [${selectedLevel}] 단계에 해당하는 사업장이 없습니다.</div>`;
+      renderOverviewBoard();
       return;
     }
 
@@ -2747,7 +2878,7 @@
         <div class="card ${glowClass}" data-site="${r.name}" style="border-top: 5px solid ${displayColor};">
           <div class="card-header">
         <h2>${r.name} <button type="button" onclick="openSiteInfo('${r.name}')" style="font-size:11px; padding:3px 7px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-sub); color:var(--text-sub); cursor:pointer; font-weight:700; margin-left:4px; vertical-align:middle;">비상·시설</button></h2>
-            <span class="badge ${displayBadge}">${normLevel}</span>
+            <span class="badge ${displayBadge}">${levelIcon(normLevel, "currentColor")}${normLevel}</span>
           </div>
           ${isMonthlySim ? "" : getSiteActionChip(r.name)}
           <div class="wrn-box">${wrnHtml}</div>
@@ -2766,6 +2897,7 @@
             </div>
             <div class="hero-temp-feels">체감온도<br><strong>${r.weather.feelsLike}℃</strong></div>
           </div>
+          ${isMonthlySim ? "" : getTempSparkHtml(r.name)}
           <div class="metric-grid">
             <div class="metric-cell" data-tooltip="주의 10mm · 경계 30mm · 심각 50mm (눈은 물 환산량)">
               <span class="m-label">강수량</span>
@@ -2803,6 +2935,8 @@
         </div>
       `;
     }).join("");
+    renderOverviewBoard();
+    updateMobileTabBadges();
   }
 
   function setLogSiteFilter(site) {
@@ -3132,9 +3266,9 @@
     const text = document.getElementById("scenarioContent").textContent;
     try {
       await navigator.clipboard.writeText(text);
-      alert("도상훈련 시나리오가 클립보드에 복사되었습니다.");
+      uiAlert("도상훈련 시나리오가 클립보드에 복사되었습니다.");
     } catch {
-      alert("복사에 실패했습니다. 본문을 직접 드래그해 복사해 주세요.");
+      uiAlert("복사에 실패했습니다. 본문을 직접 드래그해 복사해 주세요.");
     }
   }
 
@@ -3252,7 +3386,7 @@
 
   function downloadCurrentPoster() {
     if (!currentPosterImgUrl) {
-      alert("다운로드할 포스터 이미지가 아직 불러와지지 않았습니다.");
+      uiAlert("다운로드할 포스터 이미지가 아직 불러와지지 않았습니다.");
       return;
     }
     const p = POSTERS.find(item => item.id === currentPosterId) || POSTERS[0];
@@ -3407,7 +3541,7 @@
   }
 
   function downloadLogsCSV() {
-    if (cachedLogs.length === 0) { alert("다운로드할 위험 감지 이력이 없습니다."); return; }
+    if (cachedLogs.length === 0) { uiAlert("다운로드할 위험 감지 이력이 없습니다."); return; }
     const headers = ["감지 시각", "사업장", "위기경보", "기상·특보·미세먼지·생활지수", "조치 권고"];
     const rows = cachedLogs.map(l => [l.time, l.site, l.level, l.metrics, l.action]);
     const csvContent = "\uFEFF" + [headers, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -3662,7 +3796,7 @@
   }
 
   function downloadActionsCSV() {
-    if (cachedIncidents.length === 0) { alert("다운로드할 조치 이력이 없습니다."); return; }
+    if (cachedIncidents.length === 0) { uiAlert("다운로드할 조치 이력이 없습니다."); return; }
     const headers = ["사건ID", "사업장", "최고 단계", "유형", "발령", "종료", "필요 조치", "확인", "조치기록", "종료보고", "기록 내용"];
     const rows = cachedIncidents.map(i => {
       const st = getIncidentState(i);
@@ -3676,6 +3810,164 @@
     a.download = `PoSID_재난대응_조치이력_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  // ===================== 디자인 업그레이드 =====================
+  // 단계별 색·모양: 관심=원 / 주의=삼각형 / 경계=마름모 / 심각=팔각형 / 수집실패=점선 원
+  const LEVEL_META = {
+    "관심": { color: "#3b82f6", c2: "#1e40af", step: "1단계", shape: '<circle cx="8" cy="8" r="6.2"/>' },
+    "주의": { color: "#eab308", c2: "#a16207", step: "2단계", shape: '<path d="M8 1.6 L15 14 H1 Z"/>' },
+    "경계": { color: "#f97316", c2: "#c2410c", step: "3단계", shape: '<path d="M8 0.8 L15.2 8 L8 15.2 L0.8 8 Z"/>' },
+    "심각": { color: "#ef4444", c2: "#991b1b", step: "4단계", shape: '<path d="M5.1 1 H10.9 L15 5.1 V10.9 L10.9 15 H5.1 L1 10.9 V5.1 Z"/>' },
+    "수집실패": { color: "#94a3b8", c2: "#475569", step: "판단 보류", shape: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2"/>' }
+  };
+  function normLevelOf(level) { return level === "정상" ? "관심" : (LEVEL_META[level] ? level : "관심"); }
+  function levelIcon(level, color) {
+    const m = LEVEL_META[normLevelOf(level)];
+    return `<svg class="lv-ico" viewBox="0 0 16 16" fill="${color || m.color}" style="color:${color || m.color}" aria-hidden="true">${m.shape}</svg>`;
+  }
+
+  // 1) 한눈 상황판
+  function renderOverviewBoard() {
+    const el = document.getElementById("overviewBoard");
+    if (!el || !cachedResults || cachedResults.length === 0) return;
+    const rank = { "관심": 1, "주의": 2, "경계": 3, "심각": 4, "수집실패": 0 };
+    const items = sortSites(cachedResults).map(r => ({ r, lv: normLevelOf(r.risk.level) }));
+    const top = items.reduce((a, b) => (rank[b.lv] > rank[a.lv] ? b : a), items[0]);
+    const alerted = items.filter(x => rank[x.lv] >= 2).sort((a, b) => rank[b.lv] - rank[a.lv]);
+    const failed = items.filter(x => x.lv === "수집실패");
+    const heroLv = alerted.length ? alerted[0].lv : (failed.length === items.length ? "수집실패" : "관심");
+    const m = LEVEL_META[heroLv];
+    const msg = alerted.length
+      ? `${alerted.map(x => `${x.r.name} ${x.lv}`).join(" · ")}<br>${String(alerted[0].r.risk.action || "").replace(/^\[보건관제\]\s*/, "")}`
+      : (failed.length ? `전 사업장 특이사항 없음 · ${failed.length}개소 데이터 확인 중` : `전 사업장(${items.length}개소) 특이사항 없음 · 정상 관제 중`);
+    const stale = typeof getStaleMinutes === "function" && lastUpdatedAtStr ? getStaleMinutes() >= STALE_THRESHOLD_MIN : false;
+    const isSim = typeof activeSimMonth !== "undefined" && activeSimMonth !== null;
+    const updatedLabel = isSim ? "모의시연 데이터" : (lastUpdatedAtStr ? `${String(lastUpdatedAtStr).replace(/\s*\(KST\)/, "").slice(5)} 수집` : "불러오는 중");
+
+    el.innerHTML = `
+      <div class="ov-hero ${rank[heroLv] >= 3 ? "is-alert" : ""}" style="--ov-c1:${m.color}; --ov-c2:${m.c2};">
+        <div>
+          <div class="ov-cap">전사 위기경보 현황</div>
+          <div class="ov-level">${levelIcon(heroLv, "#fff")}${heroLv}</div>
+          <div class="ov-step">${m.step}${alerted.length ? ` · 주의 이상 ${alerted.length}개소` : ""}</div>
+        </div>
+        <div class="ov-msg">${msg}</div>
+      </div>
+      <div class="ov-right">
+        <div class="ov-right-head">
+          <span>사업장별 상태</span>
+          <span class="ov-fresh ${stale ? "is-stale" : ""}"><i></i>${stale ? "수집 지연 · " : ""}${updatedLabel}</span>
+        </div>
+        <div class="ov-sites">
+          ${items.map(({ r, lv }) => `
+            <button type="button" class="ov-site ${rank[lv] >= 3 ? "is-alert" : ""}" style="--lv:${LEVEL_META[lv].color};" onclick="focusSiteCard('${r.name}')">
+              <div class="s-name">${r.name}</div>
+              <div class="s-lv">${levelIcon(lv)}${lv}</div>
+              <div class="s-wx">${r.weather?.temp ?? "-"}℃ · ${r.weather?.wind ?? "-"}m/s</div>
+            </button>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function focusSiteCard(name) {
+    const card = document.querySelector(`.card[data-site="${CSS.escape(name)}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.animate([{ boxShadow: "0 0 0 0 rgba(37,99,235,0)" }, { boxShadow: "0 0 0 6px rgba(37,99,235,0.35)" }, { boxShadow: "0 0 0 0 rgba(37,99,235,0)" }], { duration: 1200 });
+  }
+
+  // 3) 카드용 최근 6시간 기온 미니 추이선
+  function getTempSparkHtml(name) {
+    const hist = Array.isArray(cachedHistory?.[name]) ? cachedHistory[name].slice(-12) : [];
+    const pts = hist.map((h, i) => ({ i, v: typeof h.temp === "number" ? h.temp : null }));
+    const vals = pts.filter(p => p.v !== null);
+    if (vals.length < 3) return "";
+    const W = 200, H = 30, P = 3;
+    const min = Math.min(...vals.map(p => p.v)), max = Math.max(...vals.map(p => p.v));
+    const span = Math.max(0.5, max - min);
+    const x = i => P + (i / Math.max(1, hist.length - 1)) * (W - P * 2);
+    const y = v => H - P - ((v - min) / span) * (H - P * 2);
+    let d = "", pen = false;
+    pts.forEach(p => {
+      if (p.v === null) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${x(p.i).toFixed(1)} ${y(p.v).toFixed(1)} `;
+      pen = true;
+    });
+    const first = vals[0].v, last = vals[vals.length - 1];
+    const diff = Math.round((last.v - first) * 10) / 10;
+    const trendCls = diff > 0.4 ? "spark-trend-up" : (diff < -0.4 ? "spark-trend-down" : "");
+    const color = diff > 0.4 ? "#ef4444" : (diff < -0.4 ? "#3b82f6" : "#64748b");
+    return `
+      <div class="spark-wrap" title="최근 6시간 기온 변화 (30분 간격)">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <circle cx="${x(last.i).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="2.6" fill="${color}"/>
+        </svg>
+        <div class="spark-meta">6시간 기온<br><b class="${trendCls}">${diff > 0 ? "▲" : diff < 0 ? "▼" : "−"} ${Math.abs(diff)}℃</b></div>
+      </div>`;
+  }
+
+  // 5) 불러오는 중 자리 표시
+  function renderSkeletons() {
+    const grid = document.getElementById("siteGrid");
+    if (grid && !grid.children.length) {
+      grid.innerHTML = Array.from({ length: 5 }, () => `
+        <div class="sk-card" aria-hidden="true">
+          <div class="sk sk-line" style="width:45%"></div>
+          <div class="sk sk-line" style="width:70%"></div>
+          <div class="sk sk-block"></div>
+          <div class="sk-grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+          <div class="sk sk-line" style="width:90%"></div>
+        </div>`).join("");
+    }
+    const ov = document.getElementById("overviewBoard");
+    if (ov && !ov.children.length) {
+      ov.innerHTML = `<div class="sk" style="height:150px; border-radius:18px;"></div><div class="sk" style="height:150px; border-radius:18px;"></div>`;
+    }
+  }
+  renderSkeletons();
+  document.querySelectorAll('svg.lv-ico[data-lv]').forEach(svg => {
+    const m = LEVEL_META[svg.dataset.lv];
+    if (m) { svg.setAttribute("fill", m.color); svg.style.color = m.color; svg.innerHTML = m.shape; }
+  });
+
+  // 5) 브라우저 기본 경고창 대신 대시보드 디자인의 안내 창
+  function uiAlert(message, title = "안내") {
+    if (typeof showConfirmDialog !== "function") { window.alert(message); return Promise.resolve(); }
+    const ok = /실패|오류|없습니다|거부|먼저/.test(String(message));
+    return showConfirmDialog({ icon: ok ? "⚠️" : "✅", title, message: String(message), okText: "확인", cancelText: "", single: true });
+  }
+
+  // 2) 모바일 하단 탭
+  function mTab(name) {
+    document.querySelectorAll(".m-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    if (name === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+    else if (name === "map") { if (typeof openMapModal === "function") openMapModal(); }
+    else if (name === "trend") { if (typeof openTrendModal === "function") openTrendModal(); }
+    else {
+      const target = document.getElementById(name === "actions" ? "actions" : "logsPanel");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (name === "map" || name === "trend") setTimeout(() => mTabSyncByScroll(), 400);
+  }
+  function mTabSyncByScroll() {
+    const tabs = document.querySelectorAll(".m-tab");
+    if (!tabs.length) return;
+    const y = window.scrollY + window.innerHeight * 0.35;
+    const pos = id => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().top + window.scrollY : Infinity; };
+    let cur = "home";
+    if (y >= pos("actions")) cur = "actions";
+    if (y >= pos("logsPanel")) cur = "logs";
+    tabs.forEach(b => b.classList.toggle("active", b.dataset.tab === cur));
+  }
+  window.addEventListener("scroll", () => { clearTimeout(window.__mTabT); window.__mTabT = setTimeout(mTabSyncByScroll, 80); }, { passive: true });
+  function updateMobileTabBadges() {
+    const dot = document.getElementById("mTabActDot");
+    if (!dot || typeof cachedIncidents === "undefined" || typeof getIncidentState !== "function") return;
+    const n = cachedIncidents.filter(i => i.status === "open" || getIncidentState(i).pending).filter(i => getIncidentState(i).pending).length;
+    dot.textContent = n;
+    dot.classList.toggle("show", n > 0);
   }
 
   async function fetchGitHubJson(filename) {
@@ -3785,6 +4077,10 @@
       document.getElementById("updatedTime").textContent = "데이터 연결 실패";
       document.getElementById("statusBannerText").textContent = "데이터 연결에 실패했습니다. 네트워크 상태를 확인해 주세요.";
       document.getElementById("siteGrid").innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">관제 데이터를 불러오지 못했습니다. (${e.message})</div>`;
+      if (!cachedResults || cachedResults.length === 0) {
+        const ov = document.getElementById("overviewBoard");
+        if (ov) ov.innerHTML = "";
+      }
       if (isManual) showToast("데이터 갱신에 실패했습니다.");
     } finally {
       if (isManual) {
@@ -4084,7 +4380,7 @@
       await navigator.clipboard.writeText(notice);
       showToast(`${theme.month}월 전파 안내문이 클립보드에 복사되었습니다.`);
     } catch {
-      alert(notice);
+      uiAlert(notice);
     }
   }
 
@@ -4299,17 +4595,17 @@
 
   function copyAnnualReport() {
     if (!lastGeneratedAnnualReport) {
-      alert("먼저 AI 보고서를 생성해 주세요.");
+      uiAlert("먼저 AI 보고서를 생성해 주세요.");
       return;
     }
     navigator.clipboard.writeText(lastGeneratedAnnualReport)
-      .then(() => showToast ? showToast("연간 사후분석 보고서가 클립보드에 복사되었습니다.") : alert("복사 완료!"))
-      .catch(() => alert("복사에 실패했습니다."));
+      .then(() => showToast ? showToast("연간 사후분석 보고서가 클립보드에 복사되었습니다.") : uiAlert("복사 완료!"))
+      .catch(() => uiAlert("복사에 실패했습니다."));
   }
 
   function printAnnualReport() {
     if (!lastGeneratedAnnualReport) {
-      alert("먼저 AI 보고서를 생성해 주세요.");
+      uiAlert("먼저 AI 보고서를 생성해 주세요.");
       return;
     }
     const year = document.getElementById("annualYearSelect").value;
@@ -4912,13 +5208,13 @@ ${POSID_MANUAL}
 
   async function subscribeWebPush() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      alert("이 브라우저는 백그라운드 푸시 알림을 지원하지 않습니다.\n(아이폰은 Safari에서 '홈 화면에 추가' 후 앱에서 실행해 주세요.)");
+      uiAlert("이 브라우저는 백그라운드 푸시 알림을 지원하지 않습니다.\n(아이폰은 Safari에서 '홈 화면에 추가' 후 앱에서 실행해 주세요.)");
       return;
     }
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        alert("알림 권한이 거부되었습니다. 브라우저 설정에서 알림을 허용해 주세요.");
+        uiAlert("알림 권한이 거부되었습니다. 브라우저 설정에서 알림을 허용해 주세요.");
         return;
       }
       const reg = await navigator.serviceWorker.ready;
@@ -4938,8 +5234,46 @@ ${POSID_MANUAL}
       updatePushBtnState(true);
       showToast("백그라운드 푸시 알림이 등록되었습니다!");
     } catch (e) {
-      alert(`푸시 알림 등록 오류: ${e.message}`);
+      uiAlert(`푸시 알림 등록 오류: ${e.message}`);
     }
+  }
+
+  // 대시보드 디자인에 맞춘 확인 창 (Promise<boolean>)
+  function showConfirmDialog({ icon = "❔", title = "확인", message = "", okText = "확인", cancelText = "취소", danger = false, single = false } = {}) {
+    return new Promise(resolve => {
+      const overlay = document.createElement("div");
+      overlay.className = "cdlg-overlay";
+      overlay.innerHTML = `
+        <div class="cdlg-box ${danger ? "is-danger" : ""}" role="dialog" aria-modal="true">
+          <div class="cdlg-icon">${icon}</div>
+          <div class="cdlg-title"></div>
+          <div class="cdlg-msg"></div>
+          <div class="cdlg-btns">
+            <button type="button" class="cdlg-cancel"></button>
+            <button type="button" class="cdlg-ok"></button>
+          </div>
+        </div>`;
+      overlay.querySelector(".cdlg-title").textContent = title;
+      overlay.querySelector(".cdlg-msg").textContent = message;
+      overlay.querySelector(".cdlg-cancel").textContent = cancelText;
+      if (single) overlay.querySelector(".cdlg-cancel").style.display = "none";
+      overlay.querySelector(".cdlg-msg").style.whiteSpace = "pre-line";
+      overlay.querySelector(".cdlg-ok").textContent = okText;
+      const close = (val) => {
+        overlay.classList.remove("show");
+        document.removeEventListener("keydown", onKey);
+        setTimeout(() => overlay.remove(), 180);
+        resolve(val);
+      };
+      const onKey = (e) => { if (e.key === "Escape") close(false); };
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) close(false); });
+      overlay.querySelector(".cdlg-cancel").onclick = () => close(false);
+      overlay.querySelector(".cdlg-ok").onclick = () => close(true);
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => overlay.classList.add("show"));
+      (single ? overlay.querySelector(".cdlg-ok") : overlay.querySelector(".cdlg-cancel")).focus();
+    });
   }
 
   // 버튼 한 개로 켜기/끄기 전환
@@ -4956,12 +5290,20 @@ ${POSID_MANUAL}
         subscribeWebPush();
         return;
       }
-      if (!confirm("이 기기의 재난경보 푸시 알림을 끄시겠습니까?\n(다시 누르면 언제든 다시 켤 수 있습니다)")) return;
+      const ok = await showConfirmDialog({
+        icon: "🔕",
+        title: "푸시 알림을 끌까요?",
+        message: "이 기기에서 재난경보 알림을 더 이상 받지 않습니다. 버튼을 다시 누르면 언제든 다시 켤 수 있어요.",
+        okText: "알림 끄기",
+        cancelText: "계속 받기",
+        danger: true
+      });
+      if (!ok) return;
       await sub.unsubscribe();
       updatePushBtnState(false);
       showToast("이 기기의 푸시 알림을 껐습니다.");
     } catch (e) {
-      alert(`푸시 알림 설정 오류: ${e.message}`);
+      uiAlert(`푸시 알림 설정 오류: ${e.message}`);
     }
   }
 
