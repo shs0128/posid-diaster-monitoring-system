@@ -1439,7 +1439,7 @@
       <button class="action-btn hide-in-kiosk" style="background:#0f172a; color:#fff; border-color:#0f172a;" onclick="openQuickActionModal()">즉시 초동조치</button>
       <button class="action-btn ai-btn hide-in-kiosk" onclick="openLiveDemoModal()">AI 시나리오</button>
       <button class="action-btn poster-btn hide-in-kiosk" onclick="openPosterModal()">행동요령 포스터</button>
-      <button class="action-btn hide-in-kiosk" id="pushSubBtn" onclick="subscribeWebPush()">푸시 알림 받기</button>
+      <button class="action-btn hide-in-kiosk" id="pushSubBtn" onclick="togglePushSubscription()">푸시 알림 받기</button>
       <button class="action-btn kiosk-exit-btn" onclick="toggleKioskMode()">관제모드 종료</button>
       <div class="icon-btn-group">
         <button class="icon-btn hide-in-kiosk" id="soundBtn" onclick="toggleSound()" title="알림음 OFF" aria-label="알림음 전환"></button>
@@ -4939,6 +4939,29 @@ ${POSID_MANUAL}
       showToast("백그라운드 푸시 알림이 등록되었습니다!");
     } catch (e) {
       alert(`푸시 알림 등록 오류: ${e.message}`);
+    }
+  }
+
+  // 버튼 한 개로 켜기/끄기 전환
+  // 끄기: 이 기기의 구독만 해지 → 서버 목록에 남은 주소는 다음 발송 때 '만료'로 자동 삭제됨
+  async function togglePushSubscription() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      subscribeWebPush();
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        subscribeWebPush();
+        return;
+      }
+      if (!confirm("이 기기의 재난경보 푸시 알림을 끄시겠습니까?\n(다시 누르면 언제든 다시 켤 수 있습니다)")) return;
+      await sub.unsubscribe();
+      updatePushBtnState(false);
+      showToast("이 기기의 푸시 알림을 껐습니다.");
+    } catch (e) {
+      alert(`푸시 알림 설정 오류: ${e.message}`);
     }
   }
 
