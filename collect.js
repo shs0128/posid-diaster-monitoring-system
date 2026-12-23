@@ -103,6 +103,9 @@ async function proxyFetch(url) {
     signal: AbortSignal.timeout(25000)
   });
   proxyStats.colo = res.headers.get("x-proxy-colo") || proxyStats.colo;
+  // 배치(Placement)가 켜져 있으면 Cloudflare가 cf-placement 헤더로 실제 처리 위치를 알려 줌
+  //   remote-ICN = 서울로 옮겨 실행 / local-EWR = 옮기지 않고 요청이 들어온 곳에서 실행
+  proxyStats.placement = res.headers.get("cf-placement") || proxyStats.placement || "";
   if (res.headers.get("x-proxy-upstream") === "fail") {
     const body = await res.text().catch(() => "");
     throw new Error(`우회 호출도 실패(Worker ${proxyStats.colo}): ${body.slice(0, 120)}`);
@@ -1642,7 +1645,11 @@ async function main() {
   }
 
   if (proxyStats.tried > 0) {
-    console.log(`[우회 통계] Worker 경유 ${proxyStats.ok}/${proxyStats.tried}건 성공 · 실행 위치(colo): ${proxyStats.colo || "알 수 없음"}`);
+    const pl = proxyStats.placement;
+    const execAt = pl ? pl.replace(/^(remote|local)-/, "") : "";
+    console.log(`[우회 통계] Worker 경유 ${proxyStats.ok}/${proxyStats.tried}건 성공 · ` +
+      (pl ? `실행 위치: ${execAt} (${pl.startsWith("remote") ? "배치 적용" : "배치 미적용"}) · 요청 진입: ${proxyStats.colo || "-"}`
+          : `요청 진입(colo): ${proxyStats.colo || "알 수 없음"} · 배치 정보 없음(배치 설정 꺼짐)`));
   }
   console.log(`수집 완료: ${updatedAt} (경과 ${elapsedHours}h)`);
 }
