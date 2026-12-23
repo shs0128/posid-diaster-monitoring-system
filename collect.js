@@ -1404,7 +1404,59 @@ async function sendWebPushAlerts(newResults, prevResults = [], cooldowns = {}, r
   }
 }
 
+// ===== 푸시 알림 테스트 (Actions에서 '푸시 테스트'를 체크하고 수동 실행할 때만) =====
+// 데이터 수집·저장은 하지 않고, 등록된 모든 기기에 시험 알림 1건만 보냄
+async function runPushTest() {
+  console.log("[푸시 테스트] 시험 알림 발송을 시작합니다 (데이터 수집은 하지 않음)");
+  if (!webpush || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY || !PUSH_ADMIN_KEY) {
+    console.log("[푸시 테스트] 실패: VAPID 키 또는 PUSH_ADMIN_KEY가 설정되지 않았습니다");
+    process.exitCode = 1;
+    return;
+  }
+  webpush.setVapidDetails("mailto:shs87567850@gmail.com", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  const listRes = await fetch(`${PUSH_SERVER_URL}/list`, { headers: { Authorization: `Bearer ${PUSH_ADMIN_KEY}` }, signal: AbortSignal.timeout(15000) });
+  const subs = await listRes.json();
+  if (!Array.isArray(subs) || subs.length === 0) {
+    console.log("[푸시 테스트] 등록된 기기가 없습니다. 휴대폰 앱에서 '푸시 알림 받기'를 먼저 눌러 주세요.");
+    return;
+  }
+  const kst = getKstDate();
+  const hhmm = `${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")}`;
+  const payload = JSON.stringify({
+    title: "[PoSID 재난관제] 푸시 알림 테스트",
+    body: `${hhmm} 시험 발송입니다. 이 알림이 보이면 경보 알림을 정상적으로 받을 수 있습니다.`,
+    url: "https://shs0128.github.io/posid-diaster-monitoring-system/"
+  });
+  let ok = 0, expired = 0, failed = 0;
+  for (const sub of subs) {
+    const host = (() => { try { return new URL(sub.endpoint).host; } catch { return "알 수 없음"; } })();
+    try {
+      await webpush.sendNotification(sub, payload);
+      ok++;
+      console.log(`  ✓ 발송 성공 (${host})`);
+    } catch (err) {
+      if (err.statusCode === 404 || err.statusCode === 410) {
+        expired++;
+        console.log(`  - 만료된 구독 삭제 (${host})`);
+        await fetch(`${PUSH_SERVER_URL}/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${PUSH_ADMIN_KEY}` },
+          body: JSON.stringify({ endpoint: sub.endpoint })
+        }).catch(() => {});
+      } else {
+        failed++;
+        console.log(`  ✗ 발송 실패 (${host}): ${err.statusCode || ""} ${err.message}`);
+      }
+    }
+  }
+  console.log(`[푸시 테스트] 등록 ${subs.length}대 · 성공 ${ok} · 만료 정리 ${expired} · 실패 ${failed}`);
+}
+
 async function main() {
+  if (process.env.TEST_PUSH === "true") {
+    await runPushTest();
+    return;
+  }
   const kst = getKstDate();
   const updatedAt = `${kst.getUTCFullYear()}-${String(kst.getUTCMonth() + 1).padStart(2, "0")}-${String(kst.getUTCDate()).padStart(2, "0")} ${String(kst.getUTCHours()).padStart(2, "0")}:${String(kst.getUTCMinutes()).padStart(2, "0")} (KST)`;
 
