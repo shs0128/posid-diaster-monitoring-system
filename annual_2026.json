@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-23 18:01 KST",
+  "updatedAt": "2026-12-23 18:02 KST",
   "totalCycles": 346,
   "monthlyAlerts": {
     "12": {
@@ -45,7 +45,7 @@
         },
         "maxFeelsLike": {
           "val": 9.3,
-          "at": "2026-12-23 18:01 KST"
+          "at": "2026-12-23 18:02 KST"
         },
         "maxRain": {
           "val": 2,
@@ -114,7 +114,7 @@
         },
         "maxFeelsLike": {
           "val": 9.3,
-          "at": "2026-12-23 18:01 KST"
+          "at": "2026-12-23 18:02 KST"
         },
         "maxRain": {
           "val": 2,
