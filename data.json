@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 10:01 (KST)",
+  "updatedAt": "2026-12-23 10:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -7,7 +7,7 @@
       "name": "당산(본사)",
       "dataOk": true,
       "kmaFailStreak": 0,
-      "airFailStreak": 0,
+      "airFailStreak": 1,
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
@@ -20,14 +20,15 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 10:01 (KST)"
+        "observedAt": "2026-12-23 10:31 (KST)"
       },
       "air": {
         "pm10": 53,
         "pm25": 38,
         "o3": 0.001,
+        "fallbackStation": null,
         "stationName": "영등포구",
-        "fallbackStation": null
+        "heldFrom": "2026-12-23 10:01 (KST)"
       },
       "living": {
         "uv": 1
@@ -238,7 +239,7 @@
       "name": "영등포",
       "dataOk": true,
       "kmaFailStreak": 0,
-      "airFailStreak": 0,
+      "airFailStreak": 1,
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
@@ -251,14 +252,15 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 10:01 (KST)"
+        "observedAt": "2026-12-23 10:31 (KST)"
       },
       "air": {
         "pm10": 53,
         "pm25": 38,
         "o3": 0.001,
+        "fallbackStation": null,
         "stationName": "영등포구",
-        "fallbackStation": null
+        "heldFrom": "2026-12-23 10:01 (KST)"
       },
       "living": {
         "uv": 1
@@ -482,12 +484,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 10:01 (KST)"
+        "observedAt": "2026-12-23 10:31 (KST)"
       },
       "air": {
-        "pm10": 33,
-        "pm25": 30,
-        "o3": 0.015,
+        "pm10": 71,
+        "pm25": 32,
+        "o3": 0.011,
         "stationName": "광복동",
         "fallbackStation": null
       },
@@ -709,16 +711,16 @@
         "rain": 0,
         "wind": 0.7,
         "feelsLike": 3.6,
-        "sky": 1,
+        "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 10:01 (KST)"
+        "observedAt": "2026-12-23 10:31 (KST)"
       },
       "air": {
-        "pm10": 59,
-        "pm25": 43,
-        "o3": 0.004,
+        "pm10": 70,
+        "pm25": 52,
+        "o3": 0.005,
         "stationName": "대명동",
         "fallbackStation": null
       },
@@ -944,12 +946,12 @@
         "pty": 0,
         "dataOk": true,
         "source": "ncst",
-        "observedAt": "2026-12-23 10:01 (KST)"
+        "observedAt": "2026-12-23 10:31 (KST)"
       },
       "air": {
-        "pm10": 48,
-        "pm25": 31,
-        "o3": 0.003,
+        "pm10": 49,
+        "pm25": 35,
+        "o3": 0.006,
         "stationName": "농성동",
         "fallbackStation": null
       },
@@ -1161,15 +1163,6 @@
   ],
   "history": {
     "당산(본사)": [
-      {
-        "t": "12/21 14:39",
-        "temp": 1.5,
-        "feels": 2.3,
-        "rain": 0,
-        "wind": 1.1,
-        "pm10": 40,
-        "pm25": 26
-      },
       {
         "t": "12/21 16:16",
         "temp": 2.1,
@@ -2134,18 +2127,20 @@
         "pm10": 53,
         "pm25": 38,
         "o3": 0.001
+      },
+      {
+        "t": "12/23 10:31",
+        "src": "ncst",
+        "temp": 5.2,
+        "feels": 3.8,
+        "rain": 0,
+        "wind": 1.8,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "영등포": [
-      {
-        "t": "12/21 14:39",
-        "temp": 1.5,
-        "feels": 2.3,
-        "rain": 0,
-        "wind": 1.1,
-        "pm10": 40,
-        "pm25": 26
-      },
       {
         "t": "12/21 16:16",
         "temp": 2.1,
@@ -3110,18 +3105,20 @@
         "pm10": 53,
         "pm25": 38,
         "o3": 0.001
+      },
+      {
+        "t": "12/23 10:31",
+        "src": "ncst",
+        "temp": 5.2,
+        "feels": 3.8,
+        "rain": 0,
+        "wind": 1.8,
+        "pm10": null,
+        "pm25": null,
+        "o3": null
       }
     ],
     "부산지사": [
-      {
-        "t": "12/21 14:39",
-        "temp": 7.5,
-        "feels": 6.4,
-        "rain": 0,
-        "wind": 1.9,
-        "pm10": 16,
-        "pm25": 8
-      },
       {
         "t": "12/21 16:16",
         "temp": 8.6,
@@ -4086,18 +4083,20 @@
         "pm10": 33,
         "pm25": 30,
         "o3": 0.015
+      },
+      {
+        "t": "12/23 10:31",
+        "src": "ncst",
+        "temp": 5.1,
+        "feels": 5.8,
+        "rain": 0,
+        "wind": 0.2,
+        "pm10": 71,
+        "pm25": 32,
+        "o3": 0.011
       }
     ],
     "대구지사": [
-      {
-        "t": "12/21 14:39",
-        "temp": 5.7,
-        "feels": 3.1,
-        "rain": 0,
-        "wind": 3.4,
-        "pm10": 16,
-        "pm25": 11
-      },
       {
         "t": "12/21 16:16",
         "temp": 6.3,
@@ -5062,18 +5061,20 @@
         "pm10": 59,
         "pm25": 43,
         "o3": 0.004
+      },
+      {
+        "t": "12/23 10:31",
+        "src": "ncst",
+        "temp": 1.8,
+        "feels": 3.6,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 70,
+        "pm25": 52,
+        "o3": 0.005
       }
     ],
     "광주지사": [
-      {
-        "t": "12/21 14:39",
-        "temp": 6.8,
-        "feels": 5.5,
-        "rain": 0,
-        "wind": 2,
-        "pm10": 20,
-        "pm25": 13
-      },
       {
         "t": "12/21 16:16",
         "temp": 6.5,
@@ -6038,6 +6039,17 @@
         "pm10": 48,
         "pm25": 31,
         "o3": 0.003
+      },
+      {
+        "t": "12/23 10:31",
+        "src": "ncst",
+        "temp": 2.2,
+        "feels": 4.3,
+        "rain": 0,
+        "wind": 0.1,
+        "pm10": 49,
+        "pm25": 35,
+        "o3": 0.006
       }
     ]
   },
