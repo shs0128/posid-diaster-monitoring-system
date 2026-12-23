@@ -666,6 +666,108 @@ async function fetchSnowRows(sd) {
   return null;
 }
 
+// ===== 기상청 API허브 AWS 매분 관측 (기온·습도·풍속·1시간 강수) =====
+// 초단기실황은 1시간에 한 번(정시 관측, 40분 이후 제공)이라 화면 값이 1~2시간 묵음
+// → 수집 시점 몇 분 전의 실제 관측값으로 덮어씀. 실패하면 기존 초단기실황 값을 그대로 사용
+// 사업장별 관측소: 앞 번호부터 시도 (510 영등포 AWS → 108 서울 / 159 부산 / 143 대구 / 156 광주)
+const AWS_STATIONS = {
+  "당산(본사)": [510, 108],
+  "영등포": [510, 108],
+  "부산지사": [159],
+  "대구지사": [143],
+  "광주지사": [156]
+};
+const AWS_DEFAULT_COLS = ["YYMMDDHHMI", "STN", "WD1", "WS1", "WDS", "WSS", "WD10", "WS10", "TA", "RE", "RN-15m", "RN-60m", "RN-12H", "RN-DAY", "HM", "PA", "PS", "TD"];
+
+function parseAwsMinute(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  let cols = null;
+  for (const line of lines) {
+    if (!line.startsWith("#")) continue;
+    const toks = line.replace(/^#+/, "").trim().split(/[\s,]+/).filter(Boolean);
+    if (toks.includes("STN") && toks.includes("TA")) cols = toks;
+  }
+  cols = cols || AWS_DEFAULT_COLS;
+  const idx = (name) => cols.findIndex(c => c.toUpperCase() === name.toUpperCase());
+  const iT = idx("YYMMDDHHMI") >= 0 ? idx("YYMMDDHHMI") : 0;
+  const iS = idx("STN"), iTA = idx("TA"), iHM = idx("HM"), iWS = idx("WS10"), iRN = idx("RN-60m");
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n > -50 ? n : null; }; // -99 등 결측값 제외
+  const map = {};
+  for (const line of lines) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    const f = line.split(/[\s,]+/).map(x => x.trim()).filter(x => x !== "");
+    if (f.length <= iTA) continue;
+    const stn = Number(f[iS]);
+    if (!Number.isFinite(stn)) continue;
+    map[stn] = {
+      tm: f[iT],
+      ta: num(f[iTA]),
+      hm: iHM >= 0 ? num(f[iHM]) : null,
+      ws: iWS >= 0 ? num(f[iWS]) : null,
+      rn60: iRN >= 0 ? num(f[iRN]) : null
+    };
+  }
+  return map;
+}
+
+async function fetchAwsMinute() {
+  if (!KMA_HUB_KEY) return null;
+  const fmt = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  // 관측 직후 1~2분은 아직 안 올라올 수 있어 2분 전 → 5분 전 → 10분 전 순으로 시도
+  for (const backMin of [2, 5, 10]) {
+    if (HUB_DOWN) return null;
+    const tm = fmt(getKstDate(-backMin * 60 * 1000));
+    const url = `https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min?tm2=${tm}&stn=0&disp=1&help=1&authKey=${encodeURIComponent(KMA_HUB_KEY)}`;
+    try {
+      const res = await fetchWithRetry(url, {}, 2);
+      const text = await res.text();
+      if (/인증|unauthori|invalid key|error/i.test(text.slice(0, 300)) && !/STN/.test(text.slice(0, 2000))) {
+        console.log(`[AWS 관측] 인증 또는 요청 오류: ${text.slice(0, 120).replace(/\s+/g, " ")}`);
+        return null;
+      }
+      const map = parseAwsMinute(text);
+      const valid = Object.values(map).filter(v => v.ta !== null).length;
+      if (valid > 0) return { tm, map };
+    } catch (e) {
+      console.log(`[AWS 관측] ${tm} 조회 실패: ${e.message}`);
+      if (/timeout|abort|fetch failed|UND_ERR|우회/i.test(e.message)) { HUB_DOWN = true; return null; }
+    }
+  }
+  return null;
+}
+
+function pickAwsForSite(aws, siteName) {
+  if (!aws) return null;
+  for (const stn of (AWS_STATIONS[siteName] || [])) {
+    const v = aws.map[stn];
+    if (v && v.ta !== null) return { stn, ...v };
+  }
+  return null;
+}
+
+// 초단기실황 값 위에 AWS 매분 관측을 덮어씀 (하늘상태·강수형태는 기상청 실황/예보 값 유지)
+function mergeAwsWeather(rawW, a) {
+  if (!a) return rawW;
+  const temp = a.ta;
+  const reh = a.hm !== null ? a.hm : (typeof rawW.reh === "number" ? rawW.reh : null);
+  const wind = a.ws !== null ? a.ws : (typeof rawW.wind === "number" ? rawW.wind : 0);
+  const rain = a.rn60 !== null ? a.rn60 : (typeof rawW.rain === "number" ? rawW.rain : 0);
+  let pty = Number(rawW.pty || 0);
+  if (!rawW.dataOk) pty = rain > 0 ? (temp <= 0 ? 3 : 1) : 0;
+  const tmStr = String(a.tm || "");
+  const obsHHMM = tmStr.length >= 12 ? `${tmStr.slice(8, 10)}:${tmStr.slice(10, 12)}` : "";
+  return {
+    ...rawW,
+    temp, reh: reh ?? "-", wind, rain, pty,
+    feelsLike: calcFeelsLike(temp, reh ?? 50, wind),
+    dataOk: true,
+    source: "aws",
+    awsStn: a.stn,
+    awsObsTime: obsHHMM,
+    hourlyTemp: typeof rawW.temp === "number" ? rawW.temp : null
+  };
+}
+
 // 적설 조회 실패 시 직전 관측값을 최대 3시간 유지 (적설은 천천히 변해 짧은 공백은 직전값이 더 정확)
 const SNOW_HOLD_HOURS = 3;
 function pickSnowObs(current, prevSite, prevUpdatedAt) {
@@ -1478,12 +1580,22 @@ async function main() {
   }
 
   // 기상특보 + 지진정보 + 태풍정보 병렬 조회
-  const [wrnText, earthquake, typhoon, snowObsBySite] = await Promise.all([
+  const [wrnText, earthquake, typhoon, snowObsBySite, awsMinute] = await Promise.all([
     fetchWeatherWarnings(),
     fetchLatestEarthquake(),
     fetchActiveTyphoon(),
-    fetchSnowObsBySite().catch(e => { console.error("[적설관측] 오류:", e.message); return {}; })
+    fetchSnowObsBySite().catch(e => { console.error("[적설관측] 오류:", e.message); return {}; }),
+    fetchAwsMinute().catch(e => { console.error("[AWS 관측] 오류:", e.message); return null; })
   ]);
+  if (awsMinute) {
+    const summary = SITES.map(s => {
+      const a = pickAwsForSite(awsMinute, s.name);
+      return a ? `${s.name} ${a.stn}번 ${a.ta}℃·${a.ws ?? "-"}m/s·${a.rn60 ?? "-"}mm` : `${s.name} 없음`;
+    }).join(" / ");
+    console.log(`[AWS 관측] ${awsMinute.tm} 기준 · ${summary}`);
+  } else {
+    console.log("[AWS 관측] 매분 관측 미수신 → 초단기실황(정시) 값 사용");
+  }
 
   const results = [];
   const levelPriority = { "정상": 1, "관심": 1, "주의": 2, "경계": 3, "심각": 4 };
@@ -1498,9 +1610,11 @@ async function main() {
 
     // [대체 2단계] 실황·초단기예보 모두 실패한 경우: 1회차는 직전 값 유지, 2회 연속 실패 시에만 '수집실패' 표시
     const prevSiteForWx = (prevData.results || []).find(p => p.name === site.name);
-    let w = { ...rawW, observedAt: rawW.dataOk ? updatedAt : null };
+    const awsSite = pickAwsForSite(awsMinute, site.name);
+    const mergedW = mergeAwsWeather(rawW, awsSite);
+    let w = { ...mergedW, observedAt: mergedW.dataOk ? updatedAt : null };
     let kmaFailStreak = 0;
-    if (!rawW.dataOk) {
+    if (!w.dataOk) {
       kmaFailStreak = (prevSiteForWx?.kmaFailStreak || 0) + 1;
       const prevW = prevSiteForWx?.weather;
       const prevUsable = prevW && typeof prevW.temp === "number" && prevW.dataOk !== false;
