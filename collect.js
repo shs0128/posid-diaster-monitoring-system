@@ -729,8 +729,13 @@ async function fetchAwsMinute() {
       const valid = Object.values(map).filter(v => v.ta !== null).length;
       if (valid > 0) return { tm, map };
     } catch (e) {
+      // 401·403 = 인증키에 이 API 사용 권한이 없음(활용신청 필요) → 재시도 무의미, 적설 조회에는 영향 주지 않음
+      if (/HTTP 40[13]/.test(e.message)) {
+        console.log("[AWS 관측] 접근 거부(HTTP 403): 기상청 API허브에서 'AWS 매분자료' 활용신청이 필요합니다");
+        return null;
+      }
       console.log(`[AWS 관측] ${tm} 조회 실패: ${e.message}`);
-      if (/timeout|abort|fetch failed|UND_ERR|우회/i.test(e.message)) { HUB_DOWN = true; return null; }
+      if (/timeout|abort|fetch failed|UND_ERR/i.test(e.message)) { HUB_DOWN = true; return null; }
     }
   }
   return null;
