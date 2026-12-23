@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-23 22:34 KST",
-  "totalCycles": 355,
+  "updatedAt": "2026-12-23 23:02 KST",
+  "totalCycles": 356,
   "monthlyAlerts": {
     "12": {
       "주의": 47,
@@ -273,7 +273,7 @@
         }
       },
       "durationHours": {
-        "주의": 16.32,
+        "주의": 16.84,
         "경계": 0,
         "심각": 0
       }
