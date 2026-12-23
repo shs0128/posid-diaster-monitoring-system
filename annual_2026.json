@@ -1,7 +1,7 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-23 15:33 KST",
-  "totalCycles": 340,
+  "updatedAt": "2026-12-23 16:03 KST",
+  "totalCycles": 341,
   "monthlyAlerts": {
     "12": {
       "주의": 46,
@@ -36,8 +36,8 @@
       },
       "extremes": {
         "maxTemp": {
-          "val": 8.9,
-          "at": "2026-12-14 15:34 KST"
+          "val": 9,
+          "at": "2026-12-23 16:03 KST"
         },
         "minTemp": {
           "val": -4,
@@ -105,8 +105,8 @@
       },
       "extremes": {
         "maxTemp": {
-          "val": 8.9,
-          "at": "2026-12-14 15:34 KST"
+          "val": 9,
+          "at": "2026-12-23 16:03 KST"
         },
         "minTemp": {
           "val": -4,
@@ -273,7 +273,7 @@
         }
       },
       "durationHours": {
-        "주의": 13.14,
+        "주의": 13.68,
         "경계": 0,
         "심각": 0
       }
