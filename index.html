@@ -1339,8 +1339,10 @@
     .act-checks { grid-template-columns: 1fr; }
   }
   /* ===== 설치형 앱 시작 화면 ===== */
-  #appSplash { position: fixed; inset: 0; z-index: 99999; background: #0f172a; display: flex; align-items: center; justify-content: center; transition: opacity 0.4s ease; }
+  #appSplash { position: fixed; inset: 0; z-index: 99999; background: #0f172a; display: flex; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
   #appSplash.is-hiding { opacity: 0; pointer-events: none; }
+  #appSplash .splash-inner { animation: splashIn 0.5s ease both; }
+  @keyframes splashIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   #appSplash .splash-inner { text-align: center; color: #e2e8f0; padding: 24px; }
   #appSplash .splash-mark { width: 96px; height: 96px; margin: 0 auto 18px; border-radius: 24px; background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35); display: flex; align-items: center; justify-content: center; }
   #appSplash .splash-title { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
@@ -1356,7 +1358,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PoSID 재난관제">
-  <link rel="apple-touch-icon" href="./기관%20로고.jpg">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <!-- Leaflet.js 실시간 관제 지도 (무료 오픈소스) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1372,6 +1375,7 @@
         <path d="M32 6 L54 14 V30 C54 44 44 54 32 58 C20 54 10 44 10 30 V14 Z"/>
         <path d="M20 34 C24 30 28 30 32 34 C36 38 40 38 44 34"/>
         <path d="M20 26 C24 22 28 22 32 26 C36 30 40 30 44 26" opacity="0.55"/>
+        <circle cx="32" cy="46" r="2.6" fill="#f97316" stroke="none"/>
       </svg>
     </div>
     <div class="splash-title">PoSID 재난관제</div>
@@ -1384,11 +1388,18 @@
     var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
     if (!standalone) { var el = document.getElementById("appSplash"); if (el) el.remove(); }
   })();
+  // 데이터가 빨리 와도 최소 1.2초는 보여 준 뒤 천천히 사라지게 해서 '번쩍' 지나가는 느낌을 없앰
+  var APP_SPLASH_START = Date.now();
+  var APP_SPLASH_MIN_MS = 1200;
   function hideAppSplash() {
     var el = document.getElementById("appSplash");
-    if (!el || el.classList.contains("is-hiding")) return;
-    el.classList.add("is-hiding");
-    setTimeout(function () { el.remove(); }, 450);
+    if (!el || el.classList.contains("is-hiding") || el.dataset.pending) return;
+    var wait = Math.max(0, APP_SPLASH_MIN_MS - (Date.now() - APP_SPLASH_START));
+    el.dataset.pending = "1";
+    setTimeout(function () {
+      el.classList.add("is-hiding");
+      setTimeout(function () { el.remove(); }, 650);
+    }, wait);
   }
   setTimeout(hideAppSplash, 8000); // 네트워크가 느려도 8초 뒤에는 화면을 보여 줌
 </script>
@@ -3796,11 +3807,11 @@
       checkSummary: "해빙기 외벽·지반 균열 점검, 공조기 필터 점검 및 옥외작업자 KF94 마스크 지급",
       msgType: "미세먼지",
       sites: [
-        { name: "당산(본사)", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.4, feelsLike: 10.5, rain: 0, wind: 3.1, sky: 3, pty: 0 }, air: { pm10: 178, pm25: 89 , o3: 0.042 }, liv: { uv: 4 }, action: "미세먼지 경계 - 옥외작업 중지, 공조기 필터 가동 및 해빙기 외벽·지반 균열 점검", msg: "서울권역 초미세먼지 경보 발령. 옥외작업을 중지하고 KF94 마스크를 착용하시기 바랍니다." },
-        { name: "영등포", level: "경계", wrn: ["미세먼지 경보"], w: { temp: 11.2, feelsLike: 10.3, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 172, pm25: 86 , o3: 0.041 }, liv: { uv: 4 }, action: "미세먼지 경계 - 창문 밀폐·공기청정기 가동 및 해빙기 주차장 옹벽·배수로 점검", msg: "서울권역 미세먼지 매우나쁨. 실내 환기를 자제하고 옥외 근무자 보호조치 바랍니다." },
-        { name: "광주지사", level: "경계", wrn: ["미세먼지 주의보"], w: { temp: 13.1, feelsLike: 12.6, rain: 0, wind: 2.8, sky: 3, pty: 0 }, air: { pm10: 158, pm25: 79 , o3: 0.045 }, liv: { uv: 5 }, action: "미세먼지 경계 - 옥외 근무자 방진마스크 지급 및 해빙기 지상 주차장 지반 점검", msg: "광주권역 고농도 미세먼지 유입. 야외활동 자제 및 보건용 마스크 착용 바랍니다." },
-        { name: "대구지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 13.8, feelsLike: 13.2, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 124, pm25: 58 , o3: 0.044 }, liv: { uv: 5 }, action: "미세먼지·해빙기 주의 - 옥외작업자 KF94 착용 및 건물 외벽 타일 들뜸 점검", msg: "대구권역 미세먼지 주의보 발령. 호흡기 보호 및 해빙기 시설물 예찰 바랍니다." },
-        { name: "부산지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 14.2, feelsLike: 13.5, rain: 0, wind: 3.6, sky: 3, pty: 0 }, air: { pm10: 108, pm25: 49 , o3: 0.048 }, liv: { uv: 5 }, action: "미세먼지·해빙기 주의 - 공조기 필터 상태 점검 및 옥상 방수층 균열 확인", msg: "부산권역 미세먼지 나쁨 단계. 옥외작업 시 마스크 착용을 준수해 주시기 바랍니다." }
+        { name: "당산(본사)", level: "주의", wrn: ["초미세먼지 경보"], w: { temp: 11.4, feelsLike: 10.5, rain: 0, wind: 3.1, sky: 3, pty: 0 }, air: { pm10: 178, pm25: 89 , o3: 0.042 }, liv: { uv: 4 }, action: "[보건관제] 미세먼지(PM10 178·PM2.5 89) 매우나쁨 - 옥외작업 단축 및 방진마스크 지급 / 해빙기 외벽·지반 균열 점검", msg: "서울권역 초미세먼지 경보 발령. 옥외작업을 중지하고 KF94 마스크를 착용하시기 바랍니다." },
+        { name: "영등포", level: "주의", wrn: ["초미세먼지 경보"], w: { temp: 11.2, feelsLike: 10.3, rain: 0, wind: 3.0, sky: 3, pty: 0 }, air: { pm10: 172, pm25: 86 , o3: 0.041 }, liv: { uv: 4 }, action: "[보건관제] 미세먼지(PM10 172·PM2.5 86) 매우나쁨 - 창문 밀폐·공기청정기 가동 / 해빙기 주차장 옹벽·배수로 점검", msg: "서울권역 미세먼지 매우나쁨. 실내 환기를 자제하고 옥외 근무자 보호조치 바랍니다." },
+        { name: "광주지사", level: "주의", wrn: ["미세먼지 경보"], w: { temp: 13.1, feelsLike: 12.6, rain: 0, wind: 2.8, sky: 3, pty: 0 }, air: { pm10: 158, pm25: 79 , o3: 0.045 }, liv: { uv: 5 }, action: "[보건관제] 미세먼지(PM10 158·PM2.5 79) 매우나쁨 - 옥외 근무자 방진마스크 지급 / 해빙기 지상 주차장 지반 점검", msg: "광주권역 고농도 미세먼지 유입. 야외활동 자제 및 보건용 마스크 착용 바랍니다." },
+        { name: "대구지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 13.8, feelsLike: 13.2, rain: 0, wind: 2.5, sky: 3, pty: 0 }, air: { pm10: 124, pm25: 58 , o3: 0.044 }, liv: { uv: 5 }, action: "[보건관제] 미세먼지(PM10 124·PM2.5 58) 나쁨 - 옥외작업자 KF94 착용 / 해빙기 건물 외벽 타일 들뜸 점검", msg: "대구권역 미세먼지 주의보 발령. 호흡기 보호 및 해빙기 시설물 예찰 바랍니다." },
+        { name: "부산지사", level: "주의", wrn: ["미세먼지 주의보"], w: { temp: 14.2, feelsLike: 13.5, rain: 0, wind: 3.6, sky: 3, pty: 0 }, air: { pm10: 108, pm25: 49 , o3: 0.048 }, liv: { uv: 5 }, action: "[보건관제] 미세먼지(PM10 108·PM2.5 49) 나쁨 - 공조기 필터 상태 점검 / 해빙기 옥상 방수층 균열 확인", msg: "부산권역 미세먼지 나쁨 단계. 옥외작업 시 마스크 착용을 준수해 주시기 바랍니다." }
       ]
     },
     {
