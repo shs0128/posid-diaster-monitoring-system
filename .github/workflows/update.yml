@@ -2,6 +2,11 @@ name: 30분 주기 재난·보건 데이터 자동 수집
 
 on:
   workflow_dispatch: # Cloudflare Cron(30분 주기) 및 수동 실행
+    inputs:
+      test_push:
+        description: "푸시 알림 테스트만 보내기 (데이터 수집 안 함)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,9 +48,11 @@ jobs:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           SITE_EMAILS: ${{ secrets.SITE_EMAILS }}
+          TEST_PUSH: ${{ inputs.test_push }}
         run: node collect.js
 
       - name: 변경된 데이터(data.json, logs.json) 자동 저장
+        if: ${{ inputs.test_push != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
