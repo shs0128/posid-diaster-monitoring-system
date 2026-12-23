@@ -242,6 +242,15 @@ const ROMAN_TO_MMI = {
   "Ⅰ": 1, "Ⅱ": 2, "Ⅲ": 3, "Ⅳ": 4, "Ⅴ": 5, "Ⅵ": 6, "Ⅶ": 7, "Ⅷ": 8, "Ⅸ": 9, "Ⅹ": 10,
   "I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10
 };
+// 어떤 항목이 기준을 넘었는지 문구에 수치와 함께 표시 (예: "초미세먼지(PM2.5 38)")
+function dustLabel(air, pm10Lim, pm25Lim) {
+  const over10 = typeof air.pm10 === "number" && air.pm10 >= pm10Lim;
+  const over25 = typeof air.pm25 === "number" && air.pm25 >= pm25Lim;
+  if (over10 && over25) return `미세먼지(PM10 ${air.pm10}·PM2.5 ${air.pm25})`;
+  if (over25) return `초미세먼지(PM2.5 ${air.pm25})`;
+  return `미세먼지(PM10 ${air.pm10})`;
+}
+
 const MMI_TO_ROMAN = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"];
 
 // 기상청 계기진도 문자열(inT)에서 해당 시·도 진도 추출 (예: "최대진도 Ⅳ(경북), Ⅲ(대구,부산)")
@@ -323,12 +332,15 @@ async function fetchLatestEarthquake() {
 
     const url = `https://apis.data.go.kr/1360000/EqkInfoService/getEqkMsg`
       + `?serviceKey=${svcKey(KMA_API_KEY)}`
-      + `&numOfRows=5&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
+      + `&numOfRows=50&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
 
     const res = await fetchWithRetry(url);
     const json = await res.json();
     const items = json?.response?.body?.items?.item || [];
-    const list = Array.isArray(items) ? items : [items];
+    // 응답 정렬 순서와 관계없이 '최근 발생 → 같은 지진이면 최신 발표(속보 → 상세 수정)' 순으로 정렬
+    const list = (Array.isArray(items) ? items : [items])
+      .filter(Boolean)
+      .sort((a, b) => String(b.tmEqk || "").localeCompare(String(a.tmEqk || "")) || String(b.tmFc || "").localeCompare(String(a.tmFc || "")));
 
     // 국내 영향권(위도 32~40, 경도 123~132) & 규모 2.5 이상 & 6시간 이내 최신 1건 추출
     const domestic = list.find(it => {
@@ -346,7 +358,9 @@ async function fetchLatestEarthquake() {
     const formattedTime = `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)} ${tm.slice(8, 10)}:${tm.slice(10, 12)}`;
     const isoTime = `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)}T${tm.slice(8, 10)}:${tm.slice(10, 12)}:00+09:00`;
 
+    console.log(`[지진] 감지: ${formattedTime} ${domestic.loc || ""} 규모 ${domestic.mt}${domestic.inT ? ` · ${domestic.inT}` : ""}`);
     return {
+      id: tm.slice(0, 14),
       mag: Number(domestic.mt),
       loc: domestic.loc || "국내 지진 발생",
       lat: Number(domestic.lat),
@@ -356,7 +370,7 @@ async function fetchLatestEarthquake() {
       isoTime
     };
   } catch (e) {
-    console.log("지진정보 조회 생략:", e.message);
+    console.log("[지진] 지진정보 조회 실패(이번 회차 지진 판정 생략):", e.message);
     return null;
   }
 }
@@ -372,7 +386,7 @@ async function fetchActiveTyphoon() {
 
     const infoUrl = `https://apis.data.go.kr/1360000/TyphoonInfoService/getTyphoonInfo`
       + `?serviceKey=${svcKey(KMA_API_KEY)}`
-      + `&numOfRows=5&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
+      + `&numOfRows=50&pageNo=1&dataType=JSON&fromTmFc=${fromStr}&toTmFc=${toStr}`;
 
     const res = await fetchWithRetry(infoUrl);
     const json = await res.json();
@@ -907,36 +921,55 @@ async function fetchAirQuality(sido, station) {
   return { ...r }; // 사업장별로 직전값 유지 등 후처리를 하므로 복사본 반환
 }
 
+function toAirResult(target, station, fallbackStation) {
+  return {
+    pm10: isNaN(Number(target.pm10Value)) ? "-" : Number(target.pm10Value),
+    pm25: isNaN(Number(target.pm25Value)) ? "-" : Number(target.pm25Value),
+    o3: (target.o3Value === "-" || target.o3Value === undefined || isNaN(Number(target.o3Value))) ? "-" : Number(target.o3Value),
+    stationName: target.stationName || station,
+    fallbackStation
+  };
+}
+
+// 1순위: 측정소 1곳만 조회(getMsrstnAcctoRltmMesureDnsty) → 응답이 작아 빠르고 시간 초과가 적음
+// 2순위: 측정소 점검('-')·조회 실패 시 시·도 전체 조회(getCtprvnRltmMesureDnsty)로 대체 측정소 사용
 async function fetchAirQualityRaw(sido, station) {
   if (!AIR_API_KEY) return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
-  const url = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty`
-    + `?serviceKey=${svcKey(AIR_API_KEY)}`
-    + `&returnType=json&numOfRows=50&pageNo=1&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
+  const base = "https://apis.data.go.kr/B552584/ArpltnInforInqireSvc";
 
+  let stationErr = null;
   try {
-    const res = await fetchWithRetry(url);
+    const url = `${base}/getMsrstnAcctoRltmMesureDnsty?serviceKey=${svcKey(AIR_API_KEY)}`
+      + `&returnType=json&numOfRows=1&pageNo=1&stationName=${encodeURIComponent(station)}&dataTerm=DAILY&ver=1.0`;
+    const res = await fetchWithRetry(url, {}, 2);
     const data = await res.json();
     const items = data.response?.body?.items || [];
-    let target = items.find(i => i.stationName.includes(station) && i.pm10Value !== "-");
+    const target = Array.isArray(items) ? items[0] : null;
+    if (target && target.pm10Value && target.pm10Value !== "-") {
+      return toAirResult({ ...target, stationName: station }, station, null);
+    }
+    stationErr = "측정값 없음(점검 중)";
+  } catch (e) {
+    stationErr = e.message;
+  }
+
+  try {
+    const url = `${base}/getCtprvnRltmMesureDnsty?serviceKey=${svcKey(AIR_API_KEY)}`
+      + `&returnType=json&numOfRows=50&pageNo=1&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
+    const res = await fetchWithRetry(url, {}, 2);
+    const data = await res.json();
+    const items = data.response?.body?.items || [];
+    let target = items.find(i => String(i.stationName || "").includes(station) && i.pm10Value !== "-");
     let fallbackStation = null;
     if (!target) {
       target = items.find(i => i.pm10Value && i.pm10Value !== "-");
-      if (target) {
-        fallbackStation = target.stationName;
-        console.log(`측정소 대체(${sido}): ${station} -> ${fallbackStation}`);
-      }
+      if (target) fallbackStation = target.stationName;
     }
-    if (!target) return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
-
-    return {
-      pm10: isNaN(Number(target.pm10Value)) ? "-" : Number(target.pm10Value),
-      pm25: isNaN(Number(target.pm25Value)) ? "-" : Number(target.pm25Value),
-      o3: (target.o3Value === "-" || target.o3Value === undefined || isNaN(Number(target.o3Value))) ? "-" : Number(target.o3Value),
-      stationName: target.stationName || station,
-      fallbackStation
-    };
+    if (!target) throw new Error("시·도 조회에도 유효 측정값 없음");
+    console.log(`[에어코리아] ${station} 측정소 조회 실패(${stationErr}) → ${sido} 전체 조회로 대체${fallbackStation ? ` (대체 측정소 ${fallbackStation})` : ""}`);
+    return toAirResult(target, station, fallbackStation);
   } catch (e) {
-    console.error(`에어코리아 API 오류(${sido}):`, e.message);
+    console.error(`에어코리아 API 오류(${sido}·${station}): 측정소 조회 ${stationErr} / 시·도 조회 ${e.message}`);
     return { pm10: "-", pm25: "-", o3: "-", fallbackStation: null };
   }
 }
@@ -1029,7 +1062,7 @@ function evaluateRisk(w, air, living, warnings) {
 
   // [생활·보건 관제 안내: 미세먼지·오존·자외선은 최대 '주의'까지만 반영하여 오경보 푸시 방지]
   if ((typeof air.pm10 === "number" && air.pm10 >= 151) || (typeof air.pm25 === "number" && air.pm25 >= 76)) {
-    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 미세먼지 매우나쁨 - 옥외작업 단축 및 방진마스크 지급", checklist: CHECKLIST_URLS.DUST };
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `[보건관제] ${dustLabel(air, 151, 76)} 매우나쁨 - 옥외작업 단축 및 방진마스크 지급`, checklist: CHECKLIST_URLS.DUST };
   }
   if (typeof air.o3 === "number" && air.o3 >= 0.12) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `[보건관제] 오존 주의보 수준(${air.o3}ppm) - 시설·미화 옥외작업 단축 및 실내 대피 권고`, checklist: CHECKLIST_URLS.DUST };
@@ -1041,7 +1074,7 @@ function evaluateRisk(w, air, living, warnings) {
     return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 자외선 매우높음 - 시설·미화 옥외작업자 차광·휴식 조치", checklist: CHECKLIST_URLS.UV };
   }
   if ((typeof air.pm10 === "number" && air.pm10 >= 81) || (typeof air.pm25 === "number" && air.pm25 >= 36)) {
-    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: "[보건관제] 미세먼지 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고", checklist: CHECKLIST_URLS.DUST };
+    return { level: "주의", color: "#eab308", badge: "bg-yellow", action: `[보건관제] ${dustLabel(air, 81, 36)} 나쁨 - 시설·미화 옥외작업자 마스크 착용 권고`, checklist: CHECKLIST_URLS.DUST };
   }
 
   // [데이터 수집 실패 처리: 기상청 API 장애 시 정상 오표시 방지]
@@ -1552,7 +1585,7 @@ async function main() {
     const prevLevel = getEffectivePrevLevel(prevSite);
     const currLevel = r.risk.level;
     const wrnStr = r.warnings.length > 0 ? r.warnings.join(",") : "없음";
-    const metricsStr = `특보[${wrnStr}] / 기온 ${r.weather.temp}℃(체감 ${r.weather.feelsLike}℃) / 강수 ${r.weather.rain}mm / PM10 ${r.air.pm10} / 오존 ${r.air.o3 ?? "-"}ppm / 자외선 ${r.living.uv}`;
+    const metricsStr = `특보[${wrnStr}] / 기온 ${r.weather.temp}℃(체감 ${r.weather.feelsLike}℃) / 강수 ${r.weather.rain}mm / PM10 ${r.air.pm10} / PM2.5 ${r.air.pm25 ?? "-"} / 오존 ${r.air.o3 ?? "-"}ppm / 자외선 ${r.living.uv}`;
 
     if (currLevel !== "관심" && currLevel !== "수집실패" && currLevel !== prevLevel) {
       const isMitigated = (prevLevel === "경계" || prevLevel === "심각") && currLevel === "주의";
@@ -1577,6 +1610,25 @@ async function main() {
       });
     }
   });
+
+  // 사업장 단계가 오르지 않은(관심) 지진도 '감지 기록'으로 1회 남김 → 6시간이 지나도 이력 확인 가능
+  let eqLoggedId = prevData.eqLoggedId || "";
+  if (earthquake && earthquake.id && earthquake.id !== eqLoggedId) {
+    const perSite = results.map(r => {
+      const eq = r.eqStatus;
+      if (!eq) return null;
+      return `${r.name} ${eq.distKm}km·${eq.mmiLabel || "-"}(${eq.level})`;
+    }).filter(Boolean).join(" / ");
+    const anyRaised = results.some(r => r.eqStatus && r.eqStatus.level !== "관심");
+    logs.unshift({
+      time: updatedAt,
+      site: "전 사업장",
+      level: anyRaised ? "주의" : "관심",
+      metrics: `${earthquake.time} ${earthquake.loc} · 규모 ${earthquake.mag}${earthquake.inT ? ` · ${earthquake.inT}` : ""}`,
+      action: `[지진 감지] ${anyRaised ? "일부 사업장 경보 발령(개별 기록 참조)" : "사업장 영향 없음(관심 유지)"} · ${perSite}`
+    });
+    eqLoggedId = earthquake.id;
+  }
 
   if (logs.length > 500) logs.length = 500;
 
@@ -1629,7 +1681,7 @@ async function main() {
   // 실제 경과 시간(시간 단위) 계산 (GitHub Actions 지연·건너뜀 보정)
   const elapsedHours = calcElapsedHours(prevData.updatedAt, nowMs);
 
-  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history, alertCooldowns, alertReleaseTrack }, null, 2), "utf8");
+  fs.writeFileSync("data.json", JSON.stringify({ updatedAt, earthquake, typhoon, results, history, alertCooldowns, alertReleaseTrack, eqLoggedId }, null, 2), "utf8");
   updateAnnualStats(results, prevData.results || [], elapsedHours);
   fs.writeFileSync("logs.json", JSON.stringify(logs, null, 2), "utf8");
 
