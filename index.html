@@ -5146,6 +5146,23 @@ ${POSID_MANUAL}
       trendChartInstance.destroy();
     }
 
+    // 실측 대신 '초단기예보 대체(fcst)'·'직전 값 유지(prev)'로 채운 시점은 속이 빈 점으로 구분하고 툴팁에 사유 표시
+    const subIdx = new Map();
+    pastSeries.forEach((p, i) => { if (p && (p.src === "fcst" || p.src === "prev")) subIdx.set(i, p.src); });
+    const fcstSubCount = [...subIdx.values()].filter(v => v === "fcst").length;
+    const prevSubCount = [...subIdx.values()].filter(v => v === "prev").length;
+    if (subIdx.size > 0 && chartType === "line" && (currentTrendMetric === "temp" || currentTrendMetric === "wind")) {
+      datasets.forEach(ds => {
+        if (!String(ds.label).includes("실측")) return;
+        const base = ds.borderColor;
+        const baseR = typeof ds.pointRadius === "number" ? ds.pointRadius : 2;
+        ds.pointBackgroundColor = ctx => subIdx.has(ctx.dataIndex) ? (isDark ? "#0f172a" : "#ffffff") : base;
+        ds.pointBorderColor = base;
+        ds.pointBorderWidth = ctx => subIdx.has(ctx.dataIndex) ? 2 : 1;
+        ds.pointRadius = ctx => subIdx.has(ctx.dataIndex) ? Math.max(3.5, baseR + 1.5) : baseR;
+      });
+    }
+
     trendChartInstance = new Chart(canvas.getContext("2d"), {
       type: chartType,
       data: { labels, datasets },
@@ -5154,7 +5171,18 @@ ${POSID_MANUAL}
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { labels: { color: textColor, font: { weight: "bold", size: 12 } } }
+          legend: { labels: { color: textColor, font: { weight: "bold", size: 12 } } },
+          tooltip: {
+            callbacks: {
+              footer: (items) => {
+                const i = items && items[0] ? items[0].dataIndex : -1;
+                if (currentTrendMetric !== "temp" && currentTrendMetric !== "wind" && currentTrendMetric !== "rain") return "";
+                if (subIdx.get(i) === "fcst") return "※ 실황 수집 실패 → 초단기예보 값으로 대체";
+                if (subIdx.get(i) === "prev") return "※ 수집 실패 → 직전 수집값 유지";
+                return "";
+              }
+            }
+          }
         },
         scales: {
           x: { ticks: { color: textColor, maxTicksLimit: 9, font: { size: 11 } }, grid: { color: gridColor } },
@@ -5175,6 +5203,9 @@ ${POSID_MANUAL}
 
     if (missingCount > 0 && currentTrendMetric !== "air" && currentTrendMetric !== "o3") {
       metaEl.textContent += ` · 수집 누락 ${missingCount}회(회색 점선 구간)`;
+    }
+    if (subIdx.size > 0 && (currentTrendMetric === "temp" || currentTrendMetric === "wind")) {
+      metaEl.textContent += ` · 대체값 ${[fcstSubCount ? `예보 ${fcstSubCount}회` : "", prevSubCount ? `직전값 ${prevSubCount}회` : ""].filter(Boolean).join("·")}(속 빈 점)`;
     }
 
     if (valuesForStat.length > 0) {
