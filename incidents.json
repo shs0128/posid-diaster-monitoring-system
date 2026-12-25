@@ -1,6 +1,25 @@
 {
   "incidents": [
     {
+      "id": "GJ-202612252001",
+      "site": "광주지사",
+      "kind": "RAIN_WIND",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(풍랑주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-25 20:01 (KST)",
+      "startedMs": 1798196504807,
+      "tierAt": "2026-12-25 20:01 (KST)",
+      "tierMs": 1798196504807,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
       "id": "DG-202612251101",
       "site": "대구지사",
       "kind": "COLD",
@@ -77,5 +96,5 @@
       "entryCount": 0
     }
   ],
-  "updatedAt": "2026-12-25 19:31 (KST)"
+  "updatedAt": "2026-12-25 20:01 (KST)"
 }
