@@ -3,14 +3,14 @@
     {
       "id": "GJ-202612252001",
       "site": "광주지사",
-      "kind": "RAIN_WIND",
-      "tier": "ack",
-      "level": "주의",
-      "action": "기상주의보(풍랑주의보) 발효 - 사전 예방점검 실시",
+      "kind": "SNOW",
+      "tier": "record",
+      "level": "경계",
+      "action": "공식 기상경보(대설경보) 발효 - 비상대응 매뉴얼 가동",
       "startedAt": "2026-12-25 20:01 (KST)",
       "startedMs": 1798196504807,
-      "tierAt": "2026-12-25 20:01 (KST)",
-      "tierMs": 1798196504807,
+      "tierAt": "2026-12-26 06:01 (KST)",
+      "tierMs": 1798232527998,
       "status": "open",
       "calmStreak": 0,
       "ackMs": null,
@@ -102,5 +102,5 @@
       "entryCount": 0
     }
   ],
-  "updatedAt": "2026-12-26 05:31 (KST)"
+  "updatedAt": "2026-12-26 06:01 (KST)"
 }
