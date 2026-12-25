@@ -12,7 +12,7 @@
       "tierAt": "2026-12-25 20:01 (KST)",
       "tierMs": 1798196504807,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -31,7 +31,7 @@
       "tierAt": "2026-12-25 11:01 (KST)",
       "tierMs": 1798164294183,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -50,7 +50,7 @@
       "tierAt": "2026-12-25 11:01 (KST)",
       "tierMs": 1798164294183,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -69,7 +69,7 @@
       "tierAt": "2026-12-25 11:01 (KST)",
       "tierMs": 1798164294183,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -88,7 +88,7 @@
       "tierAt": "2026-12-25 11:01 (KST)",
       "tierMs": 1798164294183,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -96,5 +96,5 @@
       "entryCount": 0
     }
   ],
-  "updatedAt": "2026-12-25 21:31 (KST)"
+  "updatedAt": "2026-12-25 22:01 (KST)"
 }
