@@ -73,7 +73,9 @@
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {},
+      "reminded": {
+        "ack": true
+      },
       "entryCount": 0
     },
     {
@@ -92,9 +94,11 @@
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {},
+      "reminded": {
+        "ack": true
+      },
       "entryCount": 0
     }
   ],
-  "updatedAt": "2026-12-26 03:01 (KST)"
+  "updatedAt": "2026-12-26 03:31 (KST)"
 }
