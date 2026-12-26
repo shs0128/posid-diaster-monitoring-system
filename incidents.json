@@ -74,13 +74,15 @@
       "startedMs": 1798288544270,
       "tierAt": "2026-12-26 21:31 (KST)",
       "tierMs": 1798288544270,
-      "status": "open",
-      "calmStreak": 1,
+      "status": "closed",
+      "calmStreak": 2,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
       "reminded": {},
-      "entryCount": 0
+      "entryCount": 0,
+      "endedAt": "2026-12-27 04:01 (KST)",
+      "endedMs": 1798311706679
     },
     {
       "id": "YD-202612262101",
@@ -363,5 +365,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-27 03:31 (KST)"
+  "updatedAt": "2026-12-27 04:01 (KST)"
 }
