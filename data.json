@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26 19:31 (KST)",
+  "updatedAt": "2026-12-26 20:01 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -8,19 +8,22 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -7.1,
-        "reh": 33,
+        "temp": -7.6,
+        "reh": 40.2,
         "rain": 0,
-        "wind": 2.3,
-        "feelsLike": -11.2,
+        "wind": 0.7,
+        "feelsLike": -6.3,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
-        "source": "ncst",
-        "observedAt": "2026-12-26 19:31 (KST)"
+        "source": "aws",
+        "awsStn": 510,
+        "awsObsTime": "19:59",
+        "hourlyTemp": -7.1,
+        "observedAt": "2026-12-26 20:01 (KST)"
       },
       "air": {
         "pm10": 20,
@@ -34,24 +37,17 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "체감온도 -11.2℃(한파) - 동파 및 출입구 결빙 점검",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
         "cls": "fc-warn",
         "text": "기상청 24h 예보: 02시 한파(체감 -14℃) 예고",
         "series": [
-          {
-            "t": "12/26 19:00",
-            "temp": -8,
-            "feels": -11.6,
-            "rain": 0,
-            "wind": 1.9
-          },
           {
             "t": "12/26 20:00",
             "temp": -8,
@@ -219,6 +215,13 @@
             "feels": -4.5,
             "rain": 0.5,
             "wind": 1.8
+          },
+          {
+            "t": "12/27 20:00",
+            "temp": -2,
+            "feels": -4.5,
+            "rain": 0.5,
+            "wind": 1.8
           }
         ],
         "snow6h": 0
@@ -229,7 +232,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612261900",
+        "tm": "202612262000",
         "noSnow": true
       },
       "eqStatus": null
@@ -239,19 +242,22 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -7.1,
-        "reh": 33,
+        "temp": -7.6,
+        "reh": 40.2,
         "rain": 0,
-        "wind": 2.3,
-        "feelsLike": -11.2,
+        "wind": 0.7,
+        "feelsLike": -6.3,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
-        "source": "ncst",
-        "observedAt": "2026-12-26 19:31 (KST)"
+        "source": "aws",
+        "awsStn": 510,
+        "awsObsTime": "19:59",
+        "hourlyTemp": -7.1,
+        "observedAt": "2026-12-26 20:01 (KST)"
       },
       "air": {
         "pm10": 20,
@@ -265,24 +271,17 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "체감온도 -11.2℃(한파) - 동파 및 출입구 결빙 점검",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
         "cls": "fc-warn",
         "text": "기상청 24h 예보: 02시 한파(체감 -14℃) 예고",
         "series": [
-          {
-            "t": "12/26 19:00",
-            "temp": -8,
-            "feels": -11.6,
-            "rain": 0,
-            "wind": 1.9
-          },
           {
             "t": "12/26 20:00",
             "temp": -8,
@@ -450,6 +449,13 @@
             "feels": -4.5,
             "rain": 0.5,
             "wind": 1.8
+          },
+          {
+            "t": "12/27 20:00",
+            "temp": -2,
+            "feels": -4.5,
+            "rain": 0.5,
+            "wind": 1.8
           }
         ],
         "snow6h": 0
@@ -460,7 +466,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612261900",
+        "tm": "202612262000",
         "noSnow": true
       },
       "eqStatus": null
@@ -473,16 +479,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -2,
-        "reh": 23,
+        "temp": -3.5,
+        "reh": 27.9,
         "rain": 0,
-        "wind": 3.8,
-        "feelsLike": -6.6,
+        "wind": 4,
+        "feelsLike": -8.6,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
-        "source": "ncst",
-        "observedAt": "2026-12-26 19:31 (KST)"
+        "source": "aws",
+        "awsStn": 159,
+        "awsObsTime": "19:59",
+        "hourlyTemp": -2.8,
+        "observedAt": "2026-12-26 20:01 (KST)"
       },
       "air": {
         "pm10": 15,
@@ -507,13 +516,6 @@
         "cls": "fc-warn",
         "text": "기상청 24h 예보: 08시 한파(체감 -11.3℃) 예고",
         "series": [
-          {
-            "t": "12/26 19:00",
-            "temp": -4,
-            "feels": -10,
-            "rain": 0,
-            "wind": 5.1
-          },
           {
             "t": "12/26 20:00",
             "temp": -4,
@@ -681,6 +683,13 @@
             "feels": -2.1,
             "rain": 0,
             "wind": 2.8
+          },
+          {
+            "t": "12/27 20:00",
+            "temp": 0,
+            "feels": -4,
+            "rain": 0,
+            "wind": 3.6
           }
         ],
         "snow6h": 0
@@ -691,7 +700,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612261900",
+        "tm": "202612262000",
         "noSnow": true
       },
       "eqStatus": null
@@ -704,16 +713,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -4.1,
-        "reh": 28,
+        "temp": -5,
+        "reh": 27.4,
         "rain": 0,
-        "wind": 1.8,
-        "feelsLike": -7,
+        "wind": 3.2,
+        "feelsLike": -9.7,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
-        "source": "ncst",
-        "observedAt": "2026-12-26 19:31 (KST)"
+        "source": "aws",
+        "awsStn": 143,
+        "awsObsTime": "19:59",
+        "hourlyTemp": -4.8,
+        "observedAt": "2026-12-26 20:01 (KST)"
       },
       "air": {
         "pm10": 9,
@@ -738,13 +750,6 @@
         "cls": "fc-warn",
         "text": "기상청 24h 예보: 07시 한파(체감 -13℃) 예고",
         "series": [
-          {
-            "t": "12/26 19:00",
-            "temp": -6,
-            "feels": -11.8,
-            "rain": 0,
-            "wind": 4.1
-          },
           {
             "t": "12/26 20:00",
             "temp": -7,
@@ -912,6 +917,13 @@
             "feels": -3.6,
             "rain": 0,
             "wind": 2
+          },
+          {
+            "t": "12/27 20:00",
+            "temp": -1,
+            "feels": -3.5,
+            "rain": 0,
+            "wind": 1.9
           }
         ],
         "snow6h": 0
@@ -922,7 +934,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612261900",
+        "tm": "202612262000",
         "noSnow": true
       },
       "eqStatus": null
@@ -936,15 +948,18 @@
       "lastValidScenario": null,
       "weather": {
         "temp": -4.9,
-        "reh": 79,
+        "reh": 61.4,
         "rain": 0,
-        "wind": 1.4,
-        "feelsLike": -7.2,
-        "sky": 3,
-        "pty": 3,
+        "wind": 0.9,
+        "feelsLike": -3.5,
+        "sky": 1,
+        "pty": 0,
         "dataOk": true,
-        "source": "ncst",
-        "observedAt": "2026-12-26 19:31 (KST)"
+        "source": "aws",
+        "awsStn": 156,
+        "awsObsTime": "19:59",
+        "hourlyTemp": -5,
+        "observedAt": "2026-12-26 20:01 (KST)"
       },
       "air": {
         "pm10": 9,
@@ -969,13 +984,6 @@
         "cls": "fc-warn",
         "text": "기상청 24h 예보: 22시 대설(1.9cm) · 07시 한파(체감 -12.4℃) 예고",
         "series": [
-          {
-            "t": "12/26 19:00",
-            "temp": -4,
-            "feels": -7.3,
-            "rain": 0,
-            "wind": 2.1
-          },
           {
             "t": "12/26 20:00",
             "temp": -5,
@@ -1143,9 +1151,16 @@
             "feels": 1,
             "rain": 0,
             "wind": 0.9
+          },
+          {
+            "t": "12/27 20:00",
+            "temp": -1,
+            "feels": 1,
+            "rain": 0,
+            "wind": 0.8
           }
         ],
-        "snow6h": 7.4
+        "snow6h": 7.9
       },
       "snowObs": {
         "depth": 0,
@@ -1153,7 +1168,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612261900",
+        "tm": "202612262000",
         "noSnow": true
       },
       "eqStatus": null
@@ -1162,17 +1177,6 @@
   "history": {
     "당산(본사)": [
       {
-        "t": "12/24 20:01",
-        "src": "aws",
-        "temp": 5.7,
-        "feels": 6.1,
-        "rain": 0,
-        "wind": 0.9,
-        "pm10": 79,
-        "pm25": 62,
-        "o3": 0.017
-      },
-      {
         "t": "12/24 20:31",
         "src": "aws",
         "temp": 5.4,
@@ -2213,6 +2217,17 @@
         "feels": -11.2,
         "rain": 0,
         "wind": 2.3,
+        "pm10": 20,
+        "pm25": 6,
+        "o3": 0.03
+      },
+      {
+        "t": "12/26 20:01",
+        "src": "aws",
+        "temp": -7.6,
+        "feels": -6.3,
+        "rain": 0,
+        "wind": 0.7,
         "pm10": 20,
         "pm25": 6,
         "o3": 0.03
@@ -2220,17 +2235,6 @@
     ],
     "영등포": [
       {
-        "t": "12/24 20:01",
-        "src": "aws",
-        "temp": 5.7,
-        "feels": 6.1,
-        "rain": 0,
-        "wind": 0.9,
-        "pm10": 79,
-        "pm25": 62,
-        "o3": 0.017
-      },
-      {
         "t": "12/24 20:31",
         "src": "aws",
         "temp": 5.4,
@@ -3274,20 +3278,20 @@
         "pm10": 20,
         "pm25": 6,
         "o3": 0.03
+      },
+      {
+        "t": "12/26 20:01",
+        "src": "aws",
+        "temp": -7.6,
+        "feels": -6.3,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 20,
+        "pm25": 6,
+        "o3": 0.03
       }
     ],
     "부산지사": [
-      {
-        "t": "12/24 20:01",
-        "src": "aws",
-        "temp": 10.1,
-        "feels": 10.7,
-        "rain": 0,
-        "wind": 0.8,
-        "pm10": 25,
-        "pm25": 22,
-        "o3": 0.035
-      },
       {
         "t": "12/24 20:31",
         "src": "aws",
@@ -4332,20 +4336,20 @@
         "pm10": 15,
         "pm25": 7,
         "o3": 0.038
+      },
+      {
+        "t": "12/26 20:01",
+        "src": "aws",
+        "temp": -3.5,
+        "feels": -8.6,
+        "rain": 0,
+        "wind": 4,
+        "pm10": 15,
+        "pm25": 7,
+        "o3": 0.038
       }
     ],
     "대구지사": [
-      {
-        "t": "12/24 20:01",
-        "src": "aws",
-        "temp": 8.3,
-        "feels": 7.2,
-        "rain": 0,
-        "wind": 2,
-        "pm10": 28,
-        "pm25": 16,
-        "o3": 0.029
-      },
       {
         "t": "12/24 20:31",
         "src": "aws",
@@ -5390,20 +5394,20 @@
         "pm10": 9,
         "pm25": 5,
         "o3": 0.041
+      },
+      {
+        "t": "12/26 20:01",
+        "src": "aws",
+        "temp": -5,
+        "feels": -9.7,
+        "rain": 0,
+        "wind": 3.2,
+        "pm10": 9,
+        "pm25": 5,
+        "o3": 0.041
       }
     ],
     "광주지사": [
-      {
-        "t": "12/24 20:01",
-        "src": "aws",
-        "temp": 8.6,
-        "feels": 8,
-        "rain": 0,
-        "wind": 1.5,
-        "pm10": 36,
-        "pm25": 26,
-        "o3": 0.031
-      },
       {
         "t": "12/24 20:31",
         "src": "aws",
@@ -6445,6 +6449,17 @@
         "feels": -7.2,
         "rain": 0,
         "wind": 1.4,
+        "pm10": 9,
+        "pm25": 6,
+        "o3": 0.032
+      },
+      {
+        "t": "12/26 20:01",
+        "src": "aws",
+        "temp": -4.9,
+        "feels": -3.5,
+        "rain": 0,
+        "wind": 0.9,
         "pm10": 9,
         "pm25": 6,
         "o3": 0.032
