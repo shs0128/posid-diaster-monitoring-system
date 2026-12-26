@@ -49,8 +49,8 @@
       "startedMs": 1798196504807,
       "tierAt": "2026-12-26 06:01 (KST)",
       "tierMs": 1798232527998,
-      "status": "open",
-      "calmStreak": 1,
+      "status": "closed",
+      "calmStreak": 2,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -58,7 +58,9 @@
         "ack": true,
         "record": true
       },
-      "entryCount": 0
+      "entryCount": 0,
+      "endedAt": "2026-12-26 16:31 (KST)",
+      "endedMs": 1798270421934
     },
     {
       "id": "DG-202612251101",
@@ -151,5 +153,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-26 16:01 (KST)"
+  "updatedAt": "2026-12-26 16:31 (KST)"
 }
