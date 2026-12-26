@@ -33,13 +33,15 @@
       "startedMs": 1798164294183,
       "tierAt": "2026-12-25 11:01 (KST)",
       "tierMs": 1798164294183,
-      "status": "open",
-      "calmStreak": 1,
+      "status": "closed",
+      "calmStreak": 2,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
       "reminded": {},
-      "entryCount": 0
+      "entryCount": 0,
+      "endedAt": "2026-12-26 12:31 (KST)",
+      "endedMs": 1798256039312
     },
     {
       "id": "BS-202612251101",
@@ -105,5 +107,5 @@
       "entryCount": 0
     }
   ],
-  "updatedAt": "2026-12-26 12:01 (KST)"
+  "updatedAt": "2026-12-26 12:31 (KST)"
 }
