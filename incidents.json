@@ -1,6 +1,25 @@
 {
   "incidents": [
     {
+      "id": "GJ-202612262131",
+      "site": "광주지사",
+      "kind": "SNOW",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(대설주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-26 21:31 (KST)",
+      "startedMs": 1798288544270,
+      "tierAt": "2026-12-26 21:31 (KST)",
+      "tierMs": 1798288544270,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
       "id": "YD-202612262101",
       "site": "영등포",
       "kind": "COLD",
@@ -12,7 +31,7 @@
       "tierAt": "2026-12-26 21:01 (KST)",
       "tierMs": 1798286507557,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -31,7 +50,7 @@
       "tierAt": "2026-12-26 21:01 (KST)",
       "tierMs": 1798286507557,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -50,7 +69,7 @@
       "tierAt": "2026-12-26 20:31 (KST)",
       "tierMs": 1798284840052,
       "status": "open",
-      "calmStreak": 1,
+      "calmStreak": 0,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -277,5 +296,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-26 21:01 (KST)"
+  "updatedAt": "2026-12-26 21:31 (KST)"
 }
