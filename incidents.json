@@ -74,7 +74,7 @@
       "tierAt": "2026-12-26 02:31 (KST)",
       "tierMs": 1798220058579,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -96,7 +96,7 @@
       "tierAt": "2026-12-26 02:31 (KST)",
       "tierMs": 1798220058579,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -107,5 +107,5 @@
       "entryCount": 0
     }
   ],
-  "updatedAt": "2026-12-26 13:31 (KST)"
+  "updatedAt": "2026-12-26 14:01 (KST)"
 }
