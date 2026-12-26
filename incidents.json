@@ -1,6 +1,25 @@
 {
   "incidents": [
     {
+      "id": "GJ-202612270801",
+      "site": "광주지사",
+      "kind": "COLD",
+      "tier": "ack",
+      "level": "주의",
+      "action": "체감온도 -10.7℃(한파) - 동파 및 출입구 결빙 점검",
+      "startedAt": "2026-12-27 08:01 (KST)",
+      "startedMs": 1798326122438,
+      "tierAt": "2026-12-27 08:01 (KST)",
+      "tierMs": 1798326122438,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
       "id": "YD-202612270731",
       "site": "영등포",
       "kind": "COLD",
@@ -12,7 +31,7 @@
       "tierAt": "2026-12-27 07:31 (KST)",
       "tierMs": 1798324335083,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -31,7 +50,7 @@
       "tierAt": "2026-12-27 07:31 (KST)",
       "tierMs": 1798324335083,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -50,7 +69,7 @@
       "tierAt": "2026-12-27 06:01 (KST)",
       "tierMs": 1798318946726,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -237,7 +256,7 @@
       "tierAt": "2026-12-26 20:31 (KST)",
       "tierMs": 1798284840052,
       "status": "open",
-      "calmStreak": 1,
+      "calmStreak": 0,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -464,5 +483,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-27 07:31 (KST)"
+  "updatedAt": "2026-12-27 08:01 (KST)"
 }
