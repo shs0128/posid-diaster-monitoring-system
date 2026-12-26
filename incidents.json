@@ -1,6 +1,25 @@
 {
   "incidents": [
     {
+      "id": "DG-202612261731",
+      "site": "대구지사",
+      "kind": "COLD",
+      "tier": "ack",
+      "level": "주의",
+      "action": "체감온도 -10.2℃(한파) - 동파 및 출입구 결빙 점검",
+      "startedAt": "2026-12-26 17:31 (KST)",
+      "startedMs": 1798274188400,
+      "tierAt": "2026-12-26 17:31 (KST)",
+      "tierMs": 1798274188400,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
       "id": "YD-202612261501",
       "site": "영등포",
       "kind": "COLD",
@@ -12,7 +31,7 @@
       "tierAt": "2026-12-26 15:01 (KST)",
       "tierMs": 1798264936172,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -31,7 +50,7 @@
       "tierAt": "2026-12-26 15:01 (KST)",
       "tierMs": 1798264936172,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -153,5 +172,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-26 17:01 (KST)"
+  "updatedAt": "2026-12-26 17:31 (KST)"
 }

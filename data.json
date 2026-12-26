@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26 17:01 (KST)",
+  "updatedAt": "2026-12-26 17:31 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -8,27 +8,27 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
         "temp": -7,
-        "reh": 31.9,
+        "reh": 34.5,
         "rain": 0,
-        "wind": 2,
-        "feelsLike": -10.6,
+        "wind": 0.9,
+        "feelsLike": -5.8,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 510,
-        "awsObsTime": "16:59",
+        "awsObsTime": "17:30",
         "hourlyTemp": -6,
-        "observedAt": "2026-12-26 17:01 (KST)"
+        "observedAt": "2026-12-26 17:31 (KST)"
       },
       "air": {
-        "pm10": 16,
+        "pm10": 18,
         "pm25": 8,
-        "o3": 0.036,
+        "o3": 0.035,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -37,100 +37,93 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "체감온도 -10.6℃(한파) - 동파 및 출입구 결빙 점검",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
         "cls": "fc-warn",
-        "text": "기상청 24h 예보: 03시 한파(체감 -13.4℃) 예고",
+        "text": "기상청 24h 예보: 02시 한파(체감 -14℃) 예고",
         "series": [
-          {
-            "t": "12/26 17:00",
-            "temp": -7,
-            "feels": -10.3,
-            "rain": 0,
-            "wind": 1.8
-          },
           {
             "t": "12/26 18:00",
             "temp": -8,
-            "feels": -6.7,
+            "feels": -12.1,
             "rain": 0,
-            "wind": 1.1
+            "wind": 2.2
           },
           {
             "t": "12/26 19:00",
             "temp": -8,
-            "feels": -6.6,
+            "feels": -11.6,
             "rain": 0,
-            "wind": 0.4
+            "wind": 1.9
           },
           {
             "t": "12/26 20:00",
             "temp": -8,
-            "feels": -6.6,
+            "feels": -11.3,
             "rain": 0,
-            "wind": 0.5
+            "wind": 1.7
           },
           {
             "t": "12/26 21:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.4,
             "rain": 0,
-            "wind": 0.8
+            "wind": 1.7
           },
           {
             "t": "12/26 22:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -13.1,
             "rain": 0,
-            "wind": 0.8
+            "wind": 2.1
           },
           {
             "t": "12/26 23:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.6,
             "rain": 0,
-            "wind": 0.9
+            "wind": 1.8
           },
           {
             "t": "12/27 00:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.6,
             "rain": 0,
-            "wind": 0.9
+            "wind": 1.8
           },
           {
             "t": "12/27 01:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.8,
             "rain": 0,
-            "wind": 1.1
+            "wind": 1.9
           },
           {
             "t": "12/27 02:00",
             "temp": -10,
-            "feels": -13,
+            "feels": -14,
             "rain": 0,
-            "wind": 1.4
+            "wind": 1.9
           },
           {
             "t": "12/27 03:00",
             "temp": -10,
-            "feels": -13.4,
+            "feels": -13.6,
             "rain": 0,
-            "wind": 1.6
+            "wind": 1.7
           },
           {
             "t": "12/27 04:00",
             "temp": -10,
-            "feels": -13,
+            "feels": -13.8,
             "rain": 0,
-            "wind": 1.4
+            "wind": 1.8
           },
           {
             "t": "12/27 05:00",
@@ -142,93 +135,93 @@
           {
             "t": "12/27 06:00",
             "temp": -10,
-            "feels": -12.7,
+            "feels": -8.3,
             "rain": 0,
-            "wind": 1.3
+            "wind": 1.1
           },
           {
             "t": "12/27 07:00",
             "temp": -10,
             "feels": -8.4,
             "rain": 0,
-            "wind": 0.7
+            "wind": 1
           },
           {
             "t": "12/27 08:00",
             "temp": -10,
             "feels": -8.3,
             "rain": 0,
-            "wind": 0.6
+            "wind": 1
           },
           {
             "t": "12/27 09:00",
             "temp": -9,
-            "feels": -7.5,
-            "rain": 0,
-            "wind": 1.2
-          },
-          {
-            "t": "12/27 10:00",
-            "temp": -8,
-            "feels": -10.5,
+            "feels": -11.6,
             "rain": 0,
             "wind": 1.3
           },
           {
-            "t": "12/27 11:00",
-            "temp": -6,
-            "feels": -9.8,
-            "rain": 0,
-            "wind": 2.2
-          },
-          {
-            "t": "12/27 12:00",
-            "temp": -5,
-            "feels": -8.4,
+            "t": "12/27 10:00",
+            "temp": -8,
+            "feels": -12,
             "rain": 0,
             "wind": 2.1
           },
           {
+            "t": "12/27 11:00",
+            "temp": -6,
+            "feels": -10.3,
+            "rain": 0,
+            "wind": 2.6
+          },
+          {
+            "t": "12/27 12:00",
+            "temp": -5,
+            "feels": -9.4,
+            "rain": 0,
+            "wind": 2.9
+          },
+          {
             "t": "12/27 13:00",
             "temp": -4,
-            "feels": -7.8,
-            "rain": 0.5,
-            "wind": 2.5
+            "feels": -8.9,
+            "rain": 0,
+            "wind": 3.6
           },
           {
             "t": "12/27 14:00",
             "temp": -3,
-            "feels": -7.2,
-            "rain": 0.5,
-            "wind": 3.1
+            "feels": -8.2,
+            "rain": 0,
+            "wind": 4.3
           },
           {
             "t": "12/27 15:00",
             "temp": -2,
-            "feels": -5.7,
-            "rain": 0.5,
-            "wind": 2.8
+            "feels": -6.8,
+            "rain": 0,
+            "wind": 4.1
           },
           {
             "t": "12/27 16:00",
             "temp": -2,
-            "feels": -5.6,
+            "feels": -4.9,
             "rain": 0,
-            "wind": 2.7
+            "wind": 2.1
           },
           {
             "t": "12/27 17:00",
             "temp": -2,
-            "feels": -4.5,
-            "rain": 0,
-            "wind": 1.8
+            "feels": -4.4,
+            "rain": 0.5,
+            "wind": 1.7
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
@@ -242,27 +235,27 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "주의",
+      "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
         "temp": -7,
-        "reh": 31.9,
+        "reh": 34.5,
         "rain": 0,
-        "wind": 2,
-        "feelsLike": -10.6,
+        "wind": 0.9,
+        "feelsLike": -5.8,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 510,
-        "awsObsTime": "16:59",
+        "awsObsTime": "17:30",
         "hourlyTemp": -6,
-        "observedAt": "2026-12-26 17:01 (KST)"
+        "observedAt": "2026-12-26 17:31 (KST)"
       },
       "air": {
-        "pm10": 16,
+        "pm10": 18,
         "pm25": 8,
-        "o3": 0.036,
+        "o3": 0.035,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -271,100 +264,93 @@
       },
       "warnings": [],
       "risk": {
-        "level": "주의",
-        "color": "#eab308",
-        "badge": "bg-yellow",
-        "action": "체감온도 -10.6℃(한파) - 동파 및 출입구 결빙 점검",
-        "checklist": "https://naver.me/x2YpG3Bq"
+        "level": "관심",
+        "color": "#3b82f6",
+        "badge": "bg-blue",
+        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
+        "checklist": ""
       },
       "scenario": null,
       "forecast": {
         "cls": "fc-warn",
-        "text": "기상청 24h 예보: 03시 한파(체감 -13.4℃) 예고",
+        "text": "기상청 24h 예보: 02시 한파(체감 -14℃) 예고",
         "series": [
-          {
-            "t": "12/26 17:00",
-            "temp": -7,
-            "feels": -10.3,
-            "rain": 0,
-            "wind": 1.8
-          },
           {
             "t": "12/26 18:00",
             "temp": -8,
-            "feels": -6.7,
+            "feels": -12.1,
             "rain": 0,
-            "wind": 1.1
+            "wind": 2.2
           },
           {
             "t": "12/26 19:00",
             "temp": -8,
-            "feels": -6.6,
+            "feels": -11.6,
             "rain": 0,
-            "wind": 0.4
+            "wind": 1.9
           },
           {
             "t": "12/26 20:00",
             "temp": -8,
-            "feels": -6.6,
+            "feels": -11.3,
             "rain": 0,
-            "wind": 0.5
+            "wind": 1.7
           },
           {
             "t": "12/26 21:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.4,
             "rain": 0,
-            "wind": 0.8
+            "wind": 1.7
           },
           {
             "t": "12/26 22:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -13.1,
             "rain": 0,
-            "wind": 0.8
+            "wind": 2.1
           },
           {
             "t": "12/26 23:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.6,
             "rain": 0,
-            "wind": 0.9
+            "wind": 1.8
           },
           {
             "t": "12/27 00:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.6,
             "rain": 0,
-            "wind": 0.9
+            "wind": 1.8
           },
           {
             "t": "12/27 01:00",
             "temp": -9,
-            "feels": -7.5,
+            "feels": -12.8,
             "rain": 0,
-            "wind": 1.1
+            "wind": 1.9
           },
           {
             "t": "12/27 02:00",
             "temp": -10,
-            "feels": -13,
+            "feels": -14,
             "rain": 0,
-            "wind": 1.4
+            "wind": 1.9
           },
           {
             "t": "12/27 03:00",
             "temp": -10,
-            "feels": -13.4,
+            "feels": -13.6,
             "rain": 0,
-            "wind": 1.6
+            "wind": 1.7
           },
           {
             "t": "12/27 04:00",
             "temp": -10,
-            "feels": -13,
+            "feels": -13.8,
             "rain": 0,
-            "wind": 1.4
+            "wind": 1.8
           },
           {
             "t": "12/27 05:00",
@@ -376,93 +362,93 @@
           {
             "t": "12/27 06:00",
             "temp": -10,
-            "feels": -12.7,
+            "feels": -8.3,
             "rain": 0,
-            "wind": 1.3
+            "wind": 1.1
           },
           {
             "t": "12/27 07:00",
             "temp": -10,
             "feels": -8.4,
             "rain": 0,
-            "wind": 0.7
+            "wind": 1
           },
           {
             "t": "12/27 08:00",
             "temp": -10,
             "feels": -8.3,
             "rain": 0,
-            "wind": 0.6
+            "wind": 1
           },
           {
             "t": "12/27 09:00",
             "temp": -9,
-            "feels": -7.5,
-            "rain": 0,
-            "wind": 1.2
-          },
-          {
-            "t": "12/27 10:00",
-            "temp": -8,
-            "feels": -10.5,
+            "feels": -11.6,
             "rain": 0,
             "wind": 1.3
           },
           {
-            "t": "12/27 11:00",
-            "temp": -6,
-            "feels": -9.8,
-            "rain": 0,
-            "wind": 2.2
-          },
-          {
-            "t": "12/27 12:00",
-            "temp": -5,
-            "feels": -8.4,
+            "t": "12/27 10:00",
+            "temp": -8,
+            "feels": -12,
             "rain": 0,
             "wind": 2.1
           },
           {
+            "t": "12/27 11:00",
+            "temp": -6,
+            "feels": -10.3,
+            "rain": 0,
+            "wind": 2.6
+          },
+          {
+            "t": "12/27 12:00",
+            "temp": -5,
+            "feels": -9.4,
+            "rain": 0,
+            "wind": 2.9
+          },
+          {
             "t": "12/27 13:00",
             "temp": -4,
-            "feels": -7.8,
-            "rain": 0.5,
-            "wind": 2.5
+            "feels": -8.9,
+            "rain": 0,
+            "wind": 3.6
           },
           {
             "t": "12/27 14:00",
             "temp": -3,
-            "feels": -7.2,
-            "rain": 0.5,
-            "wind": 3.1
+            "feels": -8.2,
+            "rain": 0,
+            "wind": 4.3
           },
           {
             "t": "12/27 15:00",
             "temp": -2,
-            "feels": -5.7,
-            "rain": 0.5,
-            "wind": 2.8
+            "feels": -6.8,
+            "rain": 0,
+            "wind": 4.1
           },
           {
             "t": "12/27 16:00",
             "temp": -2,
-            "feels": -5.6,
+            "feels": -4.9,
             "rain": 0,
-            "wind": 2.7
+            "wind": 2.1
           },
           {
             "t": "12/27 17:00",
             "temp": -2,
-            "feels": -4.5,
-            "rain": 0,
-            "wind": 1.8
+            "feels": -4.4,
+            "rain": 0.5,
+            "wind": 1.7
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
@@ -479,29 +465,29 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -1.3,
-        "reh": 21,
+        "temp": -1.6,
+        "reh": 21.1,
         "rain": 0,
-        "wind": 5.4,
-        "feelsLike": -6.8,
+        "wind": 4.2,
+        "feelsLike": -6.4,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 159,
-        "awsObsTime": "16:59",
-        "hourlyTemp": 0.1,
-        "observedAt": "2026-12-26 17:01 (KST)"
+        "awsObsTime": "17:30",
+        "hourlyTemp": -2,
+        "observedAt": "2026-12-26 17:31 (KST)"
       },
       "air": {
-        "pm10": 13,
-        "pm25": 9,
+        "pm10": 11,
+        "pm25": 7,
         "o3": 0.039,
         "stationName": "광복동",
         "fallbackStation": null
       },
       "living": {
-        "uv": 1
+        "uv": 2
       },
       "warnings": [],
       "risk": {
@@ -513,190 +499,12 @@
       },
       "scenario": null,
       "forecast": {
-        "cls": "fc-warn",
-        "text": "기상청 24h 예보: 08시 한파(체감 -11℃) 예고",
-        "series": [
-          {
-            "t": "12/26 17:00",
-            "temp": -3,
-            "feels": -8.6,
-            "rain": 0,
-            "wind": 4.9
-          },
-          {
-            "t": "12/26 18:00",
-            "temp": -3,
-            "feels": -8.2,
-            "rain": 0,
-            "wind": 4.3
-          },
-          {
-            "t": "12/26 19:00",
-            "temp": -4,
-            "feels": -9.7,
-            "rain": 0,
-            "wind": 4.6
-          },
-          {
-            "t": "12/26 20:00",
-            "temp": -4,
-            "feels": -9.7,
-            "rain": 0,
-            "wind": 4.6
-          },
-          {
-            "t": "12/26 21:00",
-            "temp": -5,
-            "feels": -10.3,
-            "rain": 0,
-            "wind": 3.8
-          },
-          {
-            "t": "12/26 22:00",
-            "temp": -5,
-            "feels": -9.1,
-            "rain": 0,
-            "wind": 2.6
-          },
-          {
-            "t": "12/26 23:00",
-            "temp": -5,
-            "feels": -8,
-            "rain": 0,
-            "wind": 1.8
-          },
-          {
-            "t": "12/27 00:00",
-            "temp": -6,
-            "feels": -9.6,
-            "rain": 0,
-            "wind": 2.1
-          },
-          {
-            "t": "12/27 01:00",
-            "temp": -6,
-            "feels": -9.5,
-            "rain": 0,
-            "wind": 2
-          },
-          {
-            "t": "12/27 02:00",
-            "temp": -6,
-            "feels": -10,
-            "rain": 0,
-            "wind": 2.4
-          },
-          {
-            "t": "12/27 03:00",
-            "temp": -6,
-            "feels": -10.3,
-            "rain": 0,
-            "wind": 2.6
-          },
-          {
-            "t": "12/27 04:00",
-            "temp": -6,
-            "feels": -10.3,
-            "rain": 0,
-            "wind": 2.6
-          },
-          {
-            "t": "12/27 05:00",
-            "temp": -6,
-            "feels": -10.3,
-            "rain": 0,
-            "wind": 2.6
-          },
-          {
-            "t": "12/27 06:00",
-            "temp": -6,
-            "feels": -10.2,
-            "rain": 0,
-            "wind": 2.5
-          },
-          {
-            "t": "12/27 07:00",
-            "temp": -6,
-            "feels": -10.7,
-            "rain": 0,
-            "wind": 3
-          },
-          {
-            "t": "12/27 08:00",
-            "temp": -6,
-            "feels": -11,
-            "rain": 0,
-            "wind": 3.3
-          },
-          {
-            "t": "12/27 09:00",
-            "temp": -5,
-            "feels": -10.2,
-            "rain": 0,
-            "wind": 3.7
-          },
-          {
-            "t": "12/27 10:00",
-            "temp": -4,
-            "feels": -9.4,
-            "rain": 0,
-            "wind": 4.2
-          },
-          {
-            "t": "12/27 11:00",
-            "temp": -2,
-            "feels": -6.9,
-            "rain": 0,
-            "wind": 4.2
-          },
-          {
-            "t": "12/27 12:00",
-            "temp": -1,
-            "feels": -5.5,
-            "rain": 0,
-            "wind": 4
-          },
-          {
-            "t": "12/27 13:00",
-            "temp": 1,
-            "feels": -3.1,
-            "rain": 0,
-            "wind": 4
-          },
-          {
-            "t": "12/27 14:00",
-            "temp": 2,
-            "feels": -1.7,
-            "rain": 0,
-            "wind": 3.8
-          },
-          {
-            "t": "12/27 15:00",
-            "temp": 2,
-            "feels": -1.4,
-            "rain": 0,
-            "wind": 3.3
-          },
-          {
-            "t": "12/27 16:00",
-            "temp": 2,
-            "feels": -0.5,
-            "rain": 0,
-            "wind": 2.3
-          },
-          {
-            "t": "12/27 17:00",
-            "temp": 1,
-            "feels": -0.9,
-            "rain": 0,
-            "wind": 1.7
-          }
-        ],
-        "snow6h": 0
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
@@ -710,150 +518,143 @@
       "dataOk": true,
       "kmaFailStreak": 0,
       "airFailStreak": 0,
-      "lastValidLevel": "관심",
+      "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": -3,
-        "reh": 28.3,
+        "temp": -3.6,
+        "reh": 25.6,
         "rain": 0,
-        "wind": 5.5,
-        "feelsLike": -9,
+        "wind": 6.2,
+        "feelsLike": -10.2,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 143,
-        "awsObsTime": "16:59",
-        "hourlyTemp": -3,
-        "observedAt": "2026-12-26 17:01 (KST)"
+        "awsObsTime": "17:30",
+        "hourlyTemp": -4,
+        "observedAt": "2026-12-26 17:31 (KST)"
       },
       "air": {
-        "pm10": 3,
-        "pm25": "-",
-        "o3": 0.043,
+        "pm10": 6,
+        "pm25": 5,
+        "o3": 0.042,
         "stationName": "대명동",
         "fallbackStation": null
       },
       "living": {
-        "uv": 1
+        "uv": 2
       },
       "warnings": [],
       "risk": {
-        "level": "관심",
-        "color": "#3b82f6",
-        "badge": "bg-blue",
-        "action": "특이사항 없음 (상시 모니터링 및 정상 근무)",
-        "checklist": ""
+        "level": "주의",
+        "color": "#eab308",
+        "badge": "bg-yellow",
+        "action": "체감온도 -10.2℃(한파) - 동파 및 출입구 결빙 점검",
+        "checklist": "https://naver.me/x2YpG3Bq"
       },
       "scenario": null,
       "forecast": {
         "cls": "fc-warn",
-        "text": "기상청 24h 예보: 08시 한파(체감 -13℃) 예고",
+        "text": "기상청 24h 예보: 07시 한파(체감 -13℃) 예고",
         "series": [
-          {
-            "t": "12/26 17:00",
-            "temp": -5,
-            "feels": -10.2,
-            "rain": 0,
-            "wind": 3.7
-          },
           {
             "t": "12/26 18:00",
             "temp": -6,
-            "feels": -11,
+            "feels": -11.8,
             "rain": 0,
-            "wind": 3.3
+            "wind": 4.2
           },
           {
             "t": "12/26 19:00",
             "temp": -6,
-            "feels": -11,
+            "feels": -11.8,
             "rain": 0,
-            "wind": 3.3
+            "wind": 4.1
           },
           {
             "t": "12/26 20:00",
             "temp": -7,
-            "feels": -12,
+            "feels": -12.2,
             "rain": 0,
-            "wind": 3.1
+            "wind": 3.3
           },
           {
             "t": "12/26 21:00",
             "temp": -7,
-            "feels": -10.9,
+            "feels": -11.7,
             "rain": 0,
-            "wind": 2.2
+            "wind": 2.8
           },
           {
             "t": "12/26 22:00",
             "temp": -7,
-            "feels": -9.8,
+            "feels": -11.1,
             "rain": 0,
-            "wind": 1.5
+            "wind": 2.3
           },
           {
             "t": "12/26 23:00",
             "temp": -8,
-            "feels": -11.3,
+            "feels": -11.5,
             "rain": 0,
-            "wind": 1.7
+            "wind": 1.8
           },
           {
             "t": "12/27 00:00",
-            "temp": -8,
-            "feels": -10.5,
-            "rain": 0,
-            "wind": 1.3
-          },
-          {
-            "t": "12/27 01:00",
-            "temp": -8,
-            "feels": -11.1,
-            "rain": 0,
-            "wind": 1.6
-          },
-          {
-            "t": "12/27 02:00",
             "temp": -8,
             "feels": -10.9,
             "rain": 0,
             "wind": 1.5
           },
           {
+            "t": "12/27 01:00",
+            "temp": -8,
+            "feels": -11.8,
+            "rain": 0,
+            "wind": 2
+          },
+          {
+            "t": "12/27 02:00",
+            "temp": -8,
+            "feels": -11.5,
+            "rain": 0,
+            "wind": 1.8
+          },
+          {
             "t": "12/27 03:00",
             "temp": -8,
-            "feels": -10.5,
+            "feels": -11.5,
             "rain": 0,
-            "wind": 1.3
+            "wind": 1.8
           },
           {
             "t": "12/27 04:00",
             "temp": -8,
-            "feels": -6.5,
+            "feels": -11.8,
             "rain": 0,
-            "wind": 1
+            "wind": 2
           },
           {
             "t": "12/27 05:00",
             "temp": -9,
-            "feels": -7.4,
+            "feels": -12.6,
             "rain": 0,
-            "wind": 1
+            "wind": 1.8
           },
           {
             "t": "12/27 06:00",
             "temp": -9,
-            "feels": -11.6,
+            "feels": -12.6,
             "rain": 0,
-            "wind": 1.3
+            "wind": 1.8
           },
           {
             "t": "12/27 07:00",
             "temp": -9,
-            "feels": -12.4,
+            "feels": -13,
             "rain": 0,
-            "wind": 1.7
+            "wind": 2
           },
           {
             "t": "12/27 08:00",
@@ -865,72 +666,72 @@
           {
             "t": "12/27 09:00",
             "temp": -8,
-            "feels": -12.8,
+            "feels": -12.9,
             "rain": 0,
-            "wind": 2.7
+            "wind": 2.8
           },
           {
             "t": "12/27 10:00",
             "temp": -6,
-            "feels": -10.8,
+            "feels": -11.1,
             "rain": 0,
-            "wind": 3.1
+            "wind": 3.4
           },
           {
             "t": "12/27 11:00",
             "temp": -4,
-            "feels": -8.4,
+            "feels": -8.9,
             "rain": 0,
-            "wind": 3.1
+            "wind": 3.6
           },
           {
             "t": "12/27 12:00",
             "temp": -2,
-            "feels": -6.4,
+            "feels": -6.5,
             "rain": 0,
-            "wind": 3.5
+            "wind": 3.7
           },
           {
             "t": "12/27 13:00",
             "temp": 0,
-            "feels": -3.8,
+            "feels": -3.6,
             "rain": 0,
-            "wind": 3.3
+            "wind": 3.1
           },
           {
             "t": "12/27 14:00",
             "temp": 1,
-            "feels": -2,
+            "feels": -2.1,
             "rain": 0,
-            "wind": 2.7
+            "wind": 2.8
           },
           {
             "t": "12/27 15:00",
             "temp": 1,
-            "feels": -1.6,
+            "feels": -2.6,
             "rain": 0,
-            "wind": 2.3
+            "wind": 3.3
           },
           {
             "t": "12/27 16:00",
             "temp": 1,
-            "feels": -1.1,
+            "feels": -2.1,
             "rain": 0,
-            "wind": 1.8
+            "wind": 2.8
           },
           {
             "t": "12/27 17:00",
             "temp": 1,
-            "feels": 1.9,
+            "feels": -1.2,
             "rain": 0,
-            "wind": 1.1
+            "wind": 1.9
           }
         ],
         "snow6h": 0
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
@@ -947,29 +748,29 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -3.5,
-        "reh": 73,
+        "temp": -4,
+        "reh": 79.5,
         "rain": 0,
-        "wind": 1.4,
-        "feelsLike": -5.6,
+        "wind": 1.5,
+        "feelsLike": -6.3,
         "sky": 4,
         "pty": 3,
         "dataOk": true,
         "source": "aws",
         "awsStn": 156,
-        "awsObsTime": "16:59",
+        "awsObsTime": "17:30",
         "hourlyTemp": -3.4,
-        "observedAt": "2026-12-26 17:01 (KST)"
+        "observedAt": "2026-12-26 17:31 (KST)"
       },
       "air": {
-        "pm10": 11,
+        "pm10": 13,
         "pm25": 7,
-        "o3": 0.035,
+        "o3": 0.033,
         "stationName": "농성동",
         "fallbackStation": null
       },
       "living": {
-        "uv": 0
+        "uv": 1
       },
       "warnings": [],
       "risk": {
@@ -981,190 +782,12 @@
       },
       "scenario": null,
       "forecast": {
-        "cls": "fc-warn",
-        "text": "기상청 24h 예보: 22시 대설(1.9cm) · 03시 한파(체감 -10.8℃) 예고",
-        "series": [
-          {
-            "t": "12/26 17:00",
-            "temp": -3,
-            "feels": -6,
-            "rain": 0,
-            "wind": 2
-          },
-          {
-            "t": "12/26 18:00",
-            "temp": -3,
-            "feels": -5.7,
-            "rain": 0,
-            "wind": 1.8
-          },
-          {
-            "t": "12/26 19:00",
-            "temp": -4,
-            "feels": -7.3,
-            "rain": 0,
-            "wind": 2.1
-          },
-          {
-            "t": "12/26 20:00",
-            "temp": -5,
-            "feels": -3.3,
-            "rain": 0.5,
-            "wind": 1.1
-          },
-          {
-            "t": "12/26 21:00",
-            "temp": -5,
-            "feels": -3.1,
-            "rain": 0.5,
-            "wind": 0.1
-          },
-          {
-            "t": "12/26 22:00",
-            "temp": -6,
-            "feels": -8.8,
-            "rain": 0.5,
-            "wind": 1.6
-          },
-          {
-            "t": "12/26 23:00",
-            "temp": -6,
-            "feels": -8.6,
-            "rain": 0.5,
-            "wind": 1.5
-          },
-          {
-            "t": "12/27 00:00",
-            "temp": -6,
-            "feels": -3.9,
-            "rain": 0.5,
-            "wind": 1.2
-          },
-          {
-            "t": "12/27 01:00",
-            "temp": -6,
-            "feels": -9.8,
-            "rain": 0,
-            "wind": 2.2
-          },
-          {
-            "t": "12/27 02:00",
-            "temp": -6,
-            "feels": -10.2,
-            "rain": 0,
-            "wind": 2.5
-          },
-          {
-            "t": "12/27 03:00",
-            "temp": -7,
-            "feels": -10.8,
-            "rain": 0,
-            "wind": 2.1
-          },
-          {
-            "t": "12/27 04:00",
-            "temp": -7,
-            "feels": -9.9,
-            "rain": 0,
-            "wind": 1.6
-          },
-          {
-            "t": "12/27 05:00",
-            "temp": -8,
-            "feels": -10.7,
-            "rain": 0,
-            "wind": 1.4
-          },
-          {
-            "t": "12/27 06:00",
-            "temp": -9,
-            "feels": -6.9,
-            "rain": 0,
-            "wind": 1.1
-          },
-          {
-            "t": "12/27 07:00",
-            "temp": -8,
-            "feels": -5.9,
-            "rain": 0,
-            "wind": 1.1
-          },
-          {
-            "t": "12/27 08:00",
-            "temp": -8,
-            "feels": -5.9,
-            "rain": 0,
-            "wind": 1.1
-          },
-          {
-            "t": "12/27 09:00",
-            "temp": -5,
-            "feels": -7.8,
-            "rain": 0,
-            "wind": 1.7
-          },
-          {
-            "t": "12/27 10:00",
-            "temp": -3,
-            "feels": -1.5,
-            "rain": 0,
-            "wind": 0.7
-          },
-          {
-            "t": "12/27 11:00",
-            "temp": -1,
-            "feels": -2.6,
-            "rain": 0,
-            "wind": 1.3
-          },
-          {
-            "t": "12/27 12:00",
-            "temp": 0,
-            "feels": -2.1,
-            "rain": 0,
-            "wind": 1.7
-          },
-          {
-            "t": "12/27 13:00",
-            "temp": 1,
-            "feels": -1.9,
-            "rain": 0,
-            "wind": 2.5
-          },
-          {
-            "t": "12/27 14:00",
-            "temp": 2,
-            "feels": -0.9,
-            "rain": 0,
-            "wind": 2.8
-          },
-          {
-            "t": "12/27 15:00",
-            "temp": 2,
-            "feels": -1,
-            "rain": 0,
-            "wind": 2.9
-          },
-          {
-            "t": "12/27 16:00",
-            "temp": 2,
-            "feels": -0.6,
-            "rain": 0,
-            "wind": 2.4
-          },
-          {
-            "t": "12/27 17:00",
-            "temp": 1,
-            "feels": -0.9,
-            "rain": 0,
-            "wind": 1.7
-          }
-        ],
-        "snow6h": 5
+        "cls": "fc-safe",
+        "text": "기상청 24h 예보: 일시 조회 지연"
       },
       "snowObs": {
         "depth": 0,
-        "today": 0,
+        "today": null,
         "stn": null,
         "stnName": null,
         "distKm": null,
@@ -1177,17 +800,6 @@
   "history": {
     "당산(본사)": [
       {
-        "t": "12/24 17:31",
-        "src": "aws",
-        "temp": 6.2,
-        "feels": 6.5,
-        "rain": 0,
-        "wind": 0.7,
-        "pm10": 83,
-        "pm25": 64,
-        "o3": 0.032
-      },
-      {
         "t": "12/24 18:01",
         "src": "aws",
         "temp": 6.1,
@@ -2231,21 +1843,21 @@
         "pm10": 16,
         "pm25": 8,
         "o3": 0.036
+      },
+      {
+        "t": "12/26 17:31",
+        "src": "aws",
+        "temp": -7,
+        "feels": -5.8,
+        "rain": 0,
+        "wind": 0.9,
+        "pm10": 18,
+        "pm25": 8,
+        "o3": 0.035
       }
     ],
     "영등포": [
       {
-        "t": "12/24 17:31",
-        "src": "aws",
-        "temp": 6.2,
-        "feels": 6.5,
-        "rain": 0,
-        "wind": 0.7,
-        "pm10": 83,
-        "pm25": 64,
-        "o3": 0.032
-      },
-      {
         "t": "12/24 18:01",
         "src": "aws",
         "temp": 6.1,
@@ -3289,20 +2901,20 @@
         "pm10": 16,
         "pm25": 8,
         "o3": 0.036
+      },
+      {
+        "t": "12/26 17:31",
+        "src": "aws",
+        "temp": -7,
+        "feels": -5.8,
+        "rain": 0,
+        "wind": 0.9,
+        "pm10": 18,
+        "pm25": 8,
+        "o3": 0.035
       }
     ],
     "부산지사": [
-      {
-        "t": "12/24 17:31",
-        "src": "aws",
-        "temp": 10.9,
-        "feels": 10.9,
-        "rain": 0,
-        "wind": 0.9,
-        "pm10": 24,
-        "pm25": 15,
-        "o3": 0.048
-      },
       {
         "t": "12/24 18:01",
         "src": "aws",
@@ -4347,20 +3959,20 @@
         "pm10": 13,
         "pm25": 9,
         "o3": 0.039
+      },
+      {
+        "t": "12/26 17:31",
+        "src": "aws",
+        "temp": -1.6,
+        "feels": -6.4,
+        "rain": 0,
+        "wind": 4.2,
+        "pm10": 11,
+        "pm25": 7,
+        "o3": 0.039
       }
     ],
     "대구지사": [
-      {
-        "t": "12/24 17:31",
-        "src": "aws",
-        "temp": 9.5,
-        "feels": 9.3,
-        "rain": 0,
-        "wind": 0.8,
-        "pm10": 30,
-        "pm25": 20,
-        "o3": 0.039
-      },
       {
         "t": "12/24 18:01",
         "src": "aws",
@@ -5405,20 +5017,20 @@
         "pm10": 3,
         "pm25": null,
         "o3": 0.043
+      },
+      {
+        "t": "12/26 17:31",
+        "src": "aws",
+        "temp": -3.6,
+        "feels": -10.2,
+        "rain": 0,
+        "wind": 6.2,
+        "pm10": 6,
+        "pm25": 5,
+        "o3": 0.042
       }
     ],
     "광주지사": [
-      {
-        "t": "12/24 17:31",
-        "src": "aws",
-        "temp": 9.9,
-        "feels": 8.9,
-        "rain": 0,
-        "wind": 2.2,
-        "pm10": 27,
-        "pm25": 15,
-        "o3": 0.035
-      },
       {
         "t": "12/24 18:01",
         "src": "aws",
@@ -6463,6 +6075,17 @@
         "pm10": 11,
         "pm25": 7,
         "o3": 0.035
+      },
+      {
+        "t": "12/26 17:31",
+        "src": "aws",
+        "temp": -4,
+        "feels": -6.3,
+        "rain": 0,
+        "wind": 1.5,
+        "pm10": 13,
+        "pm25": 7,
+        "o3": 0.033
       }
     ]
   },
