@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 14:31 (KST)",
+  "updatedAt": "2026-12-27 15:01 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -11,19 +11,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -2.1,
-        "reh": 44.2,
+        "temp": -1.6,
+        "reh": 44.7,
         "rain": 0,
-        "wind": 1.8,
-        "feelsLike": -4.6,
-        "sky": 3,
+        "wind": 1.7,
+        "feelsLike": -3.9,
+        "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 510,
-        "awsObsTime": "14:29",
-        "hourlyTemp": -3.1,
-        "observedAt": "2026-12-27 14:31 (KST)"
+        "awsObsTime": "14:59",
+        "hourlyTemp": -2.1,
+        "observedAt": "2026-12-27 15:01 (KST)"
       },
       "air": {
         "pm10": 21,
@@ -33,7 +33,7 @@
         "fallbackStation": null
       },
       "living": {
-        "uv": 1
+        "uv": 0
       },
       "warnings": [],
       "risk": {
@@ -215,9 +215,16 @@
             "feels": -0.3,
             "rain": 0,
             "wind": 2.1
+          },
+          {
+            "t": "12/28 15:00",
+            "temp": 2,
+            "feels": -0.5,
+            "rain": 0,
+            "wind": 2.3
           }
         ],
-        "snow6h": 4.1
+        "snow6h": 4.6
       },
       "snowObs": {
         "depth": 0,
@@ -225,7 +232,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612271400",
+        "tm": "202612271500",
         "noSnow": true
       },
       "eqStatus": null
@@ -238,19 +245,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -2.1,
-        "reh": 44.2,
+        "temp": -1.6,
+        "reh": 44.7,
         "rain": 0,
-        "wind": 1.8,
-        "feelsLike": -4.6,
-        "sky": 3,
+        "wind": 1.7,
+        "feelsLike": -3.9,
+        "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 510,
-        "awsObsTime": "14:29",
-        "hourlyTemp": -3.1,
-        "observedAt": "2026-12-27 14:31 (KST)"
+        "awsObsTime": "14:59",
+        "hourlyTemp": -2.1,
+        "observedAt": "2026-12-27 15:01 (KST)"
       },
       "air": {
         "pm10": 21,
@@ -260,7 +267,7 @@
         "fallbackStation": null
       },
       "living": {
-        "uv": 1
+        "uv": 0
       },
       "warnings": [],
       "risk": {
@@ -442,9 +449,16 @@
             "feels": -0.3,
             "rain": 0,
             "wind": 2.1
+          },
+          {
+            "t": "12/28 15:00",
+            "temp": 2,
+            "feels": -0.5,
+            "rain": 0,
+            "wind": 2.3
           }
         ],
-        "snow6h": 4.1
+        "snow6h": 4.6
       },
       "snowObs": {
         "depth": 0,
@@ -452,7 +466,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612271400",
+        "tm": "202612271500",
         "noSnow": true
       },
       "eqStatus": null
@@ -465,19 +479,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 2.4,
-        "reh": 38.5,
+        "temp": 2.6,
+        "reh": 36.2,
         "rain": 0,
-        "wind": 2.6,
-        "feelsLike": -0.3,
+        "wind": 2,
+        "feelsLike": 0.6,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 159,
-        "awsObsTime": "14:29",
-        "hourlyTemp": 1.2,
-        "observedAt": "2026-12-27 14:31 (KST)"
+        "awsObsTime": "14:59",
+        "hourlyTemp": 2.2,
+        "observedAt": "2026-12-27 15:01 (KST)"
       },
       "air": {
         "pm10": 16,
@@ -487,7 +501,7 @@
         "fallbackStation": null
       },
       "living": {
-        "uv": 2
+        "uv": 1
       },
       "warnings": [],
       "risk": {
@@ -669,6 +683,13 @@
             "feels": 5.9,
             "rain": 0,
             "wind": 3.3
+          },
+          {
+            "t": "12/28 15:00",
+            "temp": 8,
+            "feels": 6.1,
+            "rain": 0,
+            "wind": 3
           }
         ],
         "snow6h": 0
@@ -679,7 +700,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612271400",
+        "tm": "202612271500",
         "noSnow": true
       },
       "eqStatus": null
@@ -692,19 +713,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 0.6,
-        "reh": 33.3,
+        "temp": 1,
+        "reh": 32.9,
         "rain": 0,
-        "wind": 2.8,
-        "feelsLike": -2.6,
+        "wind": 2.7,
+        "feelsLike": -2,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 143,
-        "awsObsTime": "14:29",
-        "hourlyTemp": -1.1,
-        "observedAt": "2026-12-27 14:31 (KST)"
+        "awsObsTime": "14:59",
+        "hourlyTemp": 0.2,
+        "observedAt": "2026-12-27 15:01 (KST)"
       },
       "air": {
         "pm10": 11,
@@ -714,7 +735,7 @@
         "fallbackStation": null
       },
       "living": {
-        "uv": 2
+        "uv": 1
       },
       "warnings": [],
       "risk": {
@@ -896,6 +917,13 @@
             "feels": 4.2,
             "rain": 0,
             "wind": 2.3
+          },
+          {
+            "t": "12/28 15:00",
+            "temp": 6,
+            "feels": 4.2,
+            "rain": 0,
+            "wind": 2.3
           }
         ],
         "snow6h": 0
@@ -906,7 +934,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612271400",
+        "tm": "202612271500",
         "noSnow": true
       },
       "eqStatus": null
@@ -919,19 +947,19 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": 0.4,
-        "reh": 71.9,
+        "temp": -0.5,
+        "reh": 73.8,
         "rain": 0,
-        "wind": 2.4,
-        "feelsLike": -2.5,
-        "sky": 4,
-        "pty": 7,
+        "wind": 2.2,
+        "feelsLike": -3.3,
+        "sky": 3,
+        "pty": 3,
         "dataOk": true,
         "source": "aws",
         "awsStn": 156,
-        "awsObsTime": "14:29",
-        "hourlyTemp": -1,
-        "observedAt": "2026-12-27 14:31 (KST)"
+        "awsObsTime": "14:59",
+        "hourlyTemp": 0.1,
+        "observedAt": "2026-12-27 15:01 (KST)"
       },
       "air": {
         "pm10": 23,
@@ -941,7 +969,7 @@
         "fallbackStation": null
       },
       "living": {
-        "uv": 1
+        "uv": 0
       },
       "warnings": [],
       "risk": {
@@ -1123,6 +1151,13 @@
             "feels": 4.6,
             "rain": 0,
             "wind": 3.4
+          },
+          {
+            "t": "12/28 15:00",
+            "temp": 7,
+            "feels": 5,
+            "rain": 0,
+            "wind": 2.9
           }
         ],
         "snow6h": 0
@@ -1133,7 +1168,7 @@
         "stn": null,
         "stnName": null,
         "distKm": null,
-        "tm": "202612271400",
+        "tm": "202612271500",
         "noSnow": true
       },
       "eqStatus": null
@@ -1142,17 +1177,6 @@
   "history": {
     "당산(본사)": [
       {
-        "t": "12/25 15:01",
-        "src": "aws",
-        "temp": 0.9,
-        "feels": -1.8,
-        "rain": 0,
-        "wind": 2.3,
-        "pm10": 29,
-        "pm25": 19,
-        "o3": 0.04
-      },
-      {
         "t": "12/25 15:31",
         "src": "aws",
         "temp": 0.6,
@@ -2193,6 +2217,17 @@
         "feels": -4.6,
         "rain": 0,
         "wind": 1.8,
+        "pm10": 21,
+        "pm25": 17,
+        "o3": 0.029
+      },
+      {
+        "t": "12/27 15:01",
+        "src": "aws",
+        "temp": -1.6,
+        "feels": -3.9,
+        "rain": 0,
+        "wind": 1.7,
         "pm10": 21,
         "pm25": 17,
         "o3": 0.029
@@ -2200,17 +2235,6 @@
     ],
     "영등포": [
       {
-        "t": "12/25 15:01",
-        "src": "aws",
-        "temp": 0.9,
-        "feels": -1.8,
-        "rain": 0,
-        "wind": 2.3,
-        "pm10": 29,
-        "pm25": 19,
-        "o3": 0.04
-      },
-      {
         "t": "12/25 15:31",
         "src": "aws",
         "temp": 0.6,
@@ -3254,20 +3278,20 @@
         "pm10": 21,
         "pm25": 17,
         "o3": 0.029
+      },
+      {
+        "t": "12/27 15:01",
+        "src": "aws",
+        "temp": -1.6,
+        "feels": -3.9,
+        "rain": 0,
+        "wind": 1.7,
+        "pm10": 21,
+        "pm25": 17,
+        "o3": 0.029
       }
     ],
     "부산지사": [
-      {
-        "t": "12/25 15:01",
-        "src": "aws",
-        "temp": 8.1,
-        "feels": 4.7,
-        "rain": 0,
-        "wind": 6.3,
-        "pm10": 32,
-        "pm25": 19,
-        "o3": 0.04
-      },
       {
         "t": "12/25 15:31",
         "src": "aws",
@@ -4312,20 +4336,20 @@
         "pm10": 16,
         "pm25": 12,
         "o3": 0.035
+      },
+      {
+        "t": "12/27 15:01",
+        "src": "aws",
+        "temp": 2.6,
+        "feels": 0.6,
+        "rain": 0,
+        "wind": 2,
+        "pm10": 16,
+        "pm25": 12,
+        "o3": 0.035
       }
     ],
     "대구지사": [
-      {
-        "t": "12/25 15:01",
-        "src": "aws",
-        "temp": 5.1,
-        "feels": 0.5,
-        "rain": 0,
-        "wind": 7.5,
-        "pm10": 63,
-        "pm25": 16,
-        "o3": 0.047
-      },
       {
         "t": "12/25 15:31",
         "src": "aws",
@@ -5370,20 +5394,20 @@
         "pm10": 11,
         "pm25": 7,
         "o3": 0.04
+      },
+      {
+        "t": "12/27 15:01",
+        "src": "aws",
+        "temp": 1,
+        "feels": -2,
+        "rain": 0,
+        "wind": 2.7,
+        "pm10": 11,
+        "pm25": 7,
+        "o3": 0.04
       }
     ],
     "광주지사": [
-      {
-        "t": "12/25 15:01",
-        "src": "aws",
-        "temp": 3.7,
-        "feels": 0.1,
-        "rain": 0,
-        "wind": 4.3,
-        "pm10": 27,
-        "pm25": 18,
-        "o3": 0.037
-      },
       {
         "t": "12/25 15:31",
         "src": "aws",
@@ -6425,6 +6449,17 @@
         "feels": -2.5,
         "rain": 0,
         "wind": 2.4,
+        "pm10": 23,
+        "pm25": 11,
+        "o3": 0.033
+      },
+      {
+        "t": "12/27 15:01",
+        "src": "aws",
+        "temp": -0.5,
+        "feels": -3.3,
+        "rain": 0,
+        "wind": 2.2,
         "pm10": 23,
         "pm25": 11,
         "o3": 0.033
