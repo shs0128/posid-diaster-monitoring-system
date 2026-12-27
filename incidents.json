@@ -1,6 +1,42 @@
 {
   "incidents": [
     {
+      "id": "YD-202612271701",
+      "site": "영등포",
+      "kind": "SNOW",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(대설주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-27 17:01 (KST)",
+      "startedMs": 1798358508623,
+      "tierAt": "2026-12-27 17:01 (KST)",
+      "tierMs": 1798358508623,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {}
+    },
+    {
+      "id": "DS-202612271701",
+      "site": "당산(본사)",
+      "kind": "SNOW",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(대설주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-27 17:01 (KST)",
+      "startedMs": 1798358508623,
+      "tierAt": "2026-12-27 17:01 (KST)",
+      "tierMs": 1798358508623,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {}
+    },
+    {
       "id": "GJ-202612270801",
       "site": "광주지사",
       "kind": "COLD",
@@ -493,5 +529,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-27 16:31 (KST)"
+  "updatedAt": "2026-12-27 17:01 (KST)"
 }
