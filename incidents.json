@@ -12,11 +12,12 @@
       "tierAt": "2026-12-27 17:01 (KST)",
       "tierMs": 1798358508623,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {}
+      "reminded": {},
+      "entryCount": 0
     },
     {
       "id": "DS-202612271701",
@@ -30,11 +31,12 @@
       "tierAt": "2026-12-27 17:01 (KST)",
       "tierMs": 1798358508623,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {}
+      "reminded": {},
+      "entryCount": 0
     },
     {
       "id": "GJ-202612270801",
@@ -529,5 +531,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-27 19:01 (KST)"
+  "updatedAt": "2026-12-27 19:31 (KST)"
 }
