@@ -11,13 +11,15 @@
       "startedMs": 1798358508623,
       "tierAt": "2026-12-27 17:01 (KST)",
       "tierMs": 1798358508623,
-      "status": "open",
-      "calmStreak": 1,
+      "status": "closed",
+      "calmStreak": 2,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
       "reminded": {},
-      "entryCount": 0
+      "entryCount": 0,
+      "endedAt": "2026-12-27 20:01 (KST)",
+      "endedMs": 1798369306954
     },
     {
       "id": "DS-202612271701",
@@ -30,13 +32,15 @@
       "startedMs": 1798358508623,
       "tierAt": "2026-12-27 17:01 (KST)",
       "tierMs": 1798358508623,
-      "status": "open",
-      "calmStreak": 1,
+      "status": "closed",
+      "calmStreak": 2,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
       "reminded": {},
-      "entryCount": 0
+      "entryCount": 0,
+      "endedAt": "2026-12-27 20:01 (KST)",
+      "endedMs": 1798369306954
     },
     {
       "id": "GJ-202612270801",
@@ -531,5 +535,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-27 19:31 (KST)"
+  "updatedAt": "2026-12-27 20:01 (KST)"
 }
