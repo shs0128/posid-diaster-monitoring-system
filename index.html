@@ -1492,6 +1492,9 @@
   .insp-photo-btn { padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--border-strong); background: transparent; color: var(--text-sub); font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
   .insp-save { margin-left: auto; padding: 8px 16px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
   .insp-save:disabled { opacity: .5; cursor: default; }
+  .insp-unsaved { margin-left: auto; font-size: 12px; font-weight: 800; color: #d97706; }
+  .insp-unsaved + .insp-save { margin-left: 0; }
+  .insp-item.is-dirty { box-shadow: 0 0 0 2px rgba(217, 119, 6, .35); }
   .insp-memo { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-main); font-size: 13px; font-family: inherit; resize: vertical; min-height: 40px; }
   .insp-thumbs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
   .insp-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; }
@@ -4255,14 +4258,31 @@
     document.getElementById("inspModal").classList.add("open");
     await loadInspRound(inspState.round);
   }
-  function closeInspModal(e) {
+  // 저장하지 않은 입력(상태 선택·사진·메모·AI 판독)이 있는 항목 수
+  function inspDirtyCount() {
+    return Object.values(inspState.drafts).filter(d => d && (d.status || d.photo || (d.memo || "").trim())).length;
+  }
+  async function closeInspModal(e) {
     if (e && e.target && e.target.id !== "inspModal") return;
+    if (!document.getElementById("inspModal").classList.contains("open")) return;
+    if (document.querySelector(".cdlg-overlay")) return; // 확인 창이 이미 떠 있으면 중복 방지
+    const n = inspDirtyCount();
+    if (n > 0) {
+      const ok = await showConfirmDialog({
+        icon: "📝", title: "저장하지 않은 항목이 있어요",
+        message: `${n}개 항목의 입력 내용(결과·사진·메모)이 아직 저장되지 않았습니다. 닫으면 입력한 내용이 사라집니다.`,
+        okText: "저장 안 하고 닫기", cancelText: "계속 입력", danger: true
+      });
+      if (!ok) return;
+    }
+    inspState.drafts = {};
     document.getElementById("inspModal").classList.remove("open");
     renderInspPanel();
   }
   function setInspView(v) { inspState.view = v; renderInspBody(); }
 
   async function loadInspRound(round) {
+    if (inspState.round !== round) inspState.drafts = {};
     inspState.round = round;
     const body = document.getElementById("inspBody");
     body.innerHTML = `<div class="insp-empty">점검 기록을 불러오는 중...</div>`;
@@ -4328,7 +4348,7 @@
               </div></div>`;
       }
       return `
-        <div class="insp-item ${cls}">
+        <div class="insp-item ${cls} ${(d.status || d.photo || (d.memo || "").trim()) ? "is-dirty" : ""}">
           <div class="t"><span class="no">${i + 1}</span><span class="ttl">${escHtml(it.title)}</span><span class="insp-tag ${tagCls}">${escHtml(it.tag)}</span></div>
           <div class="g">${escHtml(it.guide)}</div>
           ${it.reason ? `<div class="why">선정 이유: ${escHtml(it.reason)}</div>` : ""}
@@ -4336,6 +4356,7 @@
             ${["ok", "bad", "na"].map(k => `<button type="button" class="insp-st ${st === k ? `sel-${k}` : ""}" onclick="inspDraft('${site}','${it.id}','status','${k}')">${INSP_ST_LABEL[k]}</button>`).join("")}
             <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}')">📷 사진</button>
             ${d.photo ? `<button type="button" class="insp-ai" onclick="inspAiCheck('${site}','${it.id}')">AI 사진 판독</button>` : ""}
+            ${(d.status || d.photo || (d.memo || "").trim()) ? `<span class="insp-unsaved">● 저장 안 됨</span>` : ""}
             <button type="button" class="insp-save" onclick="saveInspItem('${site}','${it.id}')" ${d.status || d.photo || d.memo !== undefined ? "" : "disabled"}>${r ? "수정 저장" : "저장"}</button>
           </div>
           ${(st === "bad" || d.memo || r?.memo) ? `<textarea class="insp-memo" placeholder="${st === "bad" ? "미흡 내용 (필수) 예: 3층 소화기 압력 부족" : "메모 (선택)"}" oninput="inspDraft('${site}','${it.id}','memo',this.value, true)">${escHtml(d.memo ?? r?.memo ?? "")}</textarea>` : ""}
