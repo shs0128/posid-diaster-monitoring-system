@@ -1861,6 +1861,7 @@ async function main() {
     const incStore = updateIncidents(loadIncidents(), results, updatedAt, nowMs);
     const synced = await syncIncidentActions(incStore, nowMs);
     if (synced) await sendSimplePush(collectIncidentReminders(incStore, nowMs));
+    await sendSimplePush(await collectInspectionReminders());
     incStore.updatedAt = updatedAt;
     fs.writeFileSync(INCIDENT_FILE, JSON.stringify(incStore, null, 2), "utf8");
   } catch (e) {
@@ -2017,7 +2018,7 @@ async function sendSimplePush(messages) {
     const subs = await listRes.json();
     if (!Array.isArray(subs) || subs.length === 0) return;
     for (const m of messages) {
-      const payload = JSON.stringify({ title: m.title, body: m.body, url: "https://shs0128.github.io/posid-diaster-monitoring-system/#actions" });
+      const payload = JSON.stringify({ title: m.title, body: m.body, url: m.url || "https://shs0128.github.io/posid-diaster-monitoring-system/#actions" });
       for (const sub of subs) {
         try { await webpush.sendNotification(sub, payload); } catch {}
       }
@@ -2026,6 +2027,33 @@ async function sendSimplePush(messages) {
   } catch (e) {
     console.log(`[조치 알림] 발송 실패: ${e.message}`);
   }
+}
+
+// ===== 안전점검의 날 알림 =====
+// 매월 4일 09시대 첫 수집: 점검 시작 알림 / 8일 09시대: 미완료 사업장 독려 (점검 기간 4~10일)
+async function collectInspectionReminders() {
+  const k = getKstDate();
+  const day = k.getUTCDate(), hour = k.getUTCHours(), min = k.getUTCMinutes();
+  if (hour !== 9 || min >= 30) return [];
+  const round = `${k.getUTCFullYear()}-${String(k.getUTCMonth() + 1).padStart(2, "0")}`;
+  const month = k.getUTCMonth() + 1;
+  const url = "https://shs0128.github.io/posid-diaster-monitoring-system/#inspection";
+  if (day === 4) {
+    return [{ title: `[안전점검의 날] ${month}월 점검을 시작해 주세요`, body: `오늘은 ${month}월 안전점검의 날입니다. 대시보드에서 사업장별 맞춤 점검 항목을 확인하고 10일까지 결과를 입력해 주세요.`, url }];
+  }
+  if (day === 8 && PUSH_ADMIN_KEY) {
+    try {
+      const res = await fetch(`${PUSH_SERVER_URL}/inspect/index`, { signal: AbortSignal.timeout(10000) });
+      const index = res.ok ? await res.json() : {};
+      const cur = index[round] || {};
+      const pending = SITES.map(s => s.name).filter(n => !cur[n] || !cur[n].total || cur[n].done < cur[n].total);
+      if (pending.length === 0) return [];
+      return [{ title: `[안전점검의 날] 미완료 사업장 ${pending.length}곳`, body: `${pending.join(", ")} — ${month}월 점검이 아직 끝나지 않았습니다. 점검 기간은 ${month}/10까지입니다.`, url }];
+    } catch (e) {
+      console.log(`[안전점검의 날] 진행 현황 조회 실패: ${e.message}`);
+    }
+  }
+  return [];
 }
 
 function calcElapsedHours(prevUpdatedAtStr, nowMs) {
