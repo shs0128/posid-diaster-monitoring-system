@@ -1442,6 +1442,90 @@
   @media (prefers-reduced-motion: reduce) {
     .ov-site.is-alert, .ov-hero.is-alert, .sk::after { animation: none !important; }
   }
+  /* ===================== 안전점검의 날 (디지털 점검) ===================== */
+  .insp-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .insp-round { font-size: 15px; font-weight: 800; color: var(--text-main); }
+  .insp-round small { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+  .insp-dday { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(37, 99, 235, 0.1); color: #1d4ed8; }
+  .insp-dday.is-today { background: #2563eb; color: #fff; }
+  .insp-dday.is-late { background: rgba(239, 68, 68, 0.12); color: #b91c1c; }
+  .insp-sites { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .insp-site { text-align: left; border: 1px solid var(--border); background: var(--surface-sub); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-family: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+  .insp-site:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, .1); }
+  .insp-site.is-active { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, .25); background: var(--surface); }
+  .insp-site .n { font-size: 13px; font-weight: 800; color: var(--text-main); }
+  .insp-site .p { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .insp-bar { height: 6px; border-radius: 6px; background: rgba(148, 163, 184, .25); overflow: hidden; margin-top: 7px; }
+  .insp-bar span { display: block; height: 100%; background: #22c55e; border-radius: 6px; transition: width .4s ease; }
+  .insp-site.has-bad .insp-bar span { background: #f59e0b; }
+  .insp-tagline { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; word-break: keep-all; }
+
+  .insp-modal-body { padding: 14px 20px 18px; overflow-y: auto; }
+  .insp-views { display: flex; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--surface-sub); flex-wrap: wrap; align-items: center; }
+  .insp-views .v { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 13px; font-weight: 800; color: var(--text-sub); cursor: pointer; font-family: inherit; }
+  .insp-views .v.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .insp-views .who { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .insp-views .who input { width: 150px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-main); font-size: 12.5px; font-family: inherit; }
+  .insp-views .who input[type=password] { width: 110px; }
+
+  .insp-items { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .insp-item { border: 1px solid var(--border); border-left: 5px solid #94a3b8; border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+  .insp-item.st-ok { border-left-color: #22c55e; }
+  .insp-item.st-bad { border-left-color: #ef4444; }
+  .insp-item.st-na { border-left-color: #94a3b8; opacity: .85; }
+  .insp-item.st-fixed { border-left-color: #3b82f6; }
+  .insp-item .t { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .insp-item .no { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+  .insp-item .ttl { font-size: 14.5px; font-weight: 800; color: var(--text-main); }
+  .insp-tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(100, 116, 139, .14); color: var(--text-sub); }
+  .insp-tag.carry { background: rgba(239, 68, 68, .12); color: #b91c1c; }
+  .insp-tag.link { background: rgba(249, 115, 22, .14); color: #c2410c; }
+  .insp-tag.season { background: rgba(37, 99, 235, .1); color: #1d4ed8; }
+  .insp-tag.it { background: rgba(139, 92, 246, .12); color: #6d28d9; }
+  .insp-item .g { font-size: 13px; color: var(--text-sub); line-height: 1.55; margin: 6px 0 10px; word-break: keep-all; }
+  .insp-item .why { font-size: 11.5px; color: var(--text-muted); margin-top: -6px; margin-bottom: 10px; }
+  .insp-ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .insp-st { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-sub); font-size: 13px; font-weight: 800; cursor: pointer; color: var(--text-main); font-family: inherit; }
+  .insp-st.sel-ok { background: #22c55e; border-color: #22c55e; color: #fff; }
+  .insp-st.sel-bad { background: #ef4444; border-color: #ef4444; color: #fff; }
+  .insp-st.sel-na { background: #64748b; border-color: #64748b; color: #fff; }
+  .insp-photo-btn { padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--border-strong); background: transparent; color: var(--text-sub); font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .insp-save { margin-left: auto; padding: 8px 16px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .insp-save:disabled { opacity: .5; cursor: default; }
+  .insp-memo { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-main); font-size: 13px; font-family: inherit; resize: vertical; min-height: 40px; }
+  .insp-thumbs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .insp-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; }
+  .insp-ai { font-size: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(139, 92, 246, .1); color: #6d28d9; font-weight: 700; border: 0; cursor: pointer; font-family: inherit; }
+  .insp-saved { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+  .insp-saved b { color: var(--text-sub); }
+  .insp-fix { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, .06); border: 1px dashed rgba(239, 68, 68, .4); }
+  .insp-fix.done { background: rgba(59, 130, 246, .06); border-color: rgba(59, 130, 246, .4); }
+  .insp-fix .fh { font-size: 12.5px; font-weight: 800; color: #b91c1c; }
+  .insp-fix.done .fh { color: #1d4ed8; }
+  .insp-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px; border: 1px dashed var(--border-strong); border-radius: 12px; }
+
+  .insp-hist { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .insp-hist th, .insp-hist td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: center; color: var(--text-main); }
+  .insp-hist th { background: var(--surface-sub); font-size: 12px; color: var(--text-muted); font-weight: 800; }
+  .insp-hist td.r { font-weight: 800; text-align: left; cursor: pointer; color: #2563eb; }
+  .insp-cell { font-variant-numeric: tabular-nums; }
+  .insp-cell small { display: block; font-size: 11px; color: var(--text-muted); }
+  .insp-cell.full { color: #15803d; font-weight: 800; }
+  .insp-cell.part { color: #b45309; font-weight: 800; }
+  .insp-cell.none { color: #b91c1c; font-weight: 800; }
+  .insp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 12px; }
+  .insp-kpi { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .insp-kpi .l { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  .insp-kpi .v { font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+  @media (max-width: 768px) {
+    .insp-sites { grid-template-columns: repeat(5, minmax(110px, 1fr)); overflow-x: auto; scrollbar-width: none; }
+    .insp-sites::-webkit-scrollbar { display: none; }
+    .insp-views .who { margin-left: 0; width: 100%; }
+    .insp-views .who input { flex: 1; width: auto; min-width: 0; }
+    .insp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .insp-save { margin-left: 0; flex: 1; }
+    .insp-modal-body { padding: 12px 14px 16px; }
+  }
   /* ===== 공통 확인 창 (브라우저 기본 confirm 대체) ===== */
   .cdlg-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity 0.18s ease; }
   .cdlg-overlay.show { opacity: 1; }
@@ -1541,7 +1625,7 @@
       </div>
     </div>
     <div class="controls">
-      <button class="action-btn hide-in-kiosk" id="simBtn" onclick="openSimModal()">월별 모의시연</button>
+      <button class="action-btn hide-in-kiosk" style="background:#2563eb; color:#fff; border-color:#2563eb;" onclick="openInspModal()">안전점검의 날</button>
       <button class="action-btn hide-in-kiosk" onclick="openMapModal()">전국 지도</button>
       <button class="action-btn hide-in-kiosk" onclick="openTrendModal()">기상 추이 그래프</button>
       <button class="action-btn hide-in-kiosk" onclick="openAnnualReportModal()">AI 연간 사후분석</button>
@@ -1567,11 +1651,6 @@
   <div class="status-banner status-normal" id="statusBanner">
     <span id="statusBannerText">관제 데이터를 불러오는 중입니다...</span>
     <div class="banner-actions">
-      <div class="sim-quick-actions" id="simQuickActions">
-        <button class="sim-quick-btn" onclick="openCurrentSimPoster()">이달의 포스터</button>
-        <button class="sim-quick-btn" onclick="copyMonthlyNotice()">전파 안내문 복사</button>
-        <button class="sim-quick-btn exit" onclick="exitSimMode()">시연 종료</button>
-      </div>
       <button class="audio-unlock-btn" id="audioUnlockBtn" onclick="unlockAudioContext()">클릭해서 알림음 활성화</button>
       <button class="banner-reset" id="filterResetBtn" onclick="clearLevelFilter()">전체 보기</button>
       <button class="criteria-btn hide-in-kiosk" onclick="openCriteriaModal()" title="위기경보 발령 기준표 보기">발령 기준 ?</button>
@@ -1607,6 +1686,23 @@
 
   <!-- 5개 사업장 카드 -->
   <div class="grid" id="siteGrid"></div>
+
+  <!-- 안전점검의 날 (디지털 점검) -->
+  <div class="panel hide-in-kiosk" id="inspection">
+    <div class="panel-header">
+      <h3>안전점검의 날 <span style="font-size:13px; color:var(--text-muted); font-weight:600;">매월 4일 · 사업장 맞춤 디지털 점검</span></h3>
+      <div class="controls">
+        <button class="action-btn" onclick="openInspModal(null, 'history')">점검 이력</button>
+        <button class="action-btn" style="background:#2563eb; color:#fff; border-color:#2563eb;" onclick="openInspModal()">점검하기</button>
+      </div>
+    </div>
+    <div class="insp-head">
+      <div class="insp-round" id="inspPanelRound">이번 달 안전점검의 날</div>
+      <span class="insp-dday" id="inspPanelDday"></span>
+    </div>
+    <div class="insp-sites" id="inspPanelSites"></div>
+    <div class="insp-tagline" id="inspPanelTag"></div>
+  </div>
 
   <!-- 재난 대응 조치 현황 -->
   <div class="panel" id="actions">
@@ -1689,20 +1785,30 @@
   </div>
 </div>
 
-<!-- 월별 테마 모의시연 선택 모달 -->
-<div class="modal-overlay" id="simModal" onclick="closeSimModal(event)">
-  <div class="modal-box" style="max-width:740px;" onclick="event.stopPropagation()">
+<!-- 안전점검의 날 점검 모달 -->
+<div class="modal-overlay" id="inspModal" onclick="closeInspModal(event)">
+  <div class="modal-box" style="max-width:900px;" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h2>월별 테마 모의시연 선택 (전 사업장 점검 연동)</h2>
-      <button class="modal-close" onclick="closeSimModal()" title="닫기">&times;</button>
+      <h2 id="inspModalTitle">안전점검의 날</h2>
+      <button class="modal-close" onclick="closeInspModal()" title="닫기">&times;</button>
     </div>
-    <div class="sim-month-grid" id="simMonthGrid"></div>
+    <div class="insp-views">
+      <button type="button" class="v active" data-v="run" onclick="setInspView('run')">점검하기</button>
+      <button type="button" class="v" data-v="history" onclick="setInspView('history')">점검 이력</button>
+      <div class="who">
+        <input type="text" id="inspBy" maxlength="30" placeholder="담당자 (부서·직위)">
+        <input type="password" id="inspPin" maxlength="40" autocomplete="off" placeholder="입력 코드">
+      </div>
+    </div>
+    <div class="insp-modal-body" id="inspBody"></div>
     <div class="modal-footer">
-      <button class="action-btn" id="simModalExitBtn" onclick="exitSimMode(); closeSimModal();" style="display:none;">실제 관제 화면으로 복귀</button>
-      <button class="action-btn" onclick="closeSimModal()">닫기</button>
+      <button class="action-btn" onclick="inspAiSummary()" id="inspAiBtn">AI 총평</button>
+      <button class="action-btn" onclick="downloadInspCSV()">CSV</button>
+      <button class="action-btn" style="background:#0f766e; color:#fff; border-color:#0f766e;" onclick="openInspReport()">월간 결과지</button>
     </div>
   </div>
 </div>
+<input type="file" id="inspPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="onInspPhotoPicked(event)">
 
 <!-- 위기경보 발령 기준표 모달 -->
 <div class="modal-overlay" id="criteriaModal" onclick="closeCriteriaModal(event)">
@@ -1912,8 +2018,8 @@
   <button type="button" class="m-tab" data-tab="map" onclick="mTab('map')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>지도
   </button>
-  <button type="button" class="m-tab" data-tab="trend" onclick="mTab('trend')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>추이
+  <button type="button" class="m-tab" data-tab="insp" onclick="mTab('insp')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 12l2 2 4-4"/></svg>점검
   </button>
   <button type="button" class="m-tab" data-tab="actions" onclick="mTab('actions')">
     <span class="m-dot" id="mTabActDot"></span>
@@ -3513,7 +3619,7 @@
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
-      closeSimModal();
+      closeInspModal();
       closeCriteriaModal();
       closeMsgModal();
       closeMapModal();
@@ -3948,11 +4054,12 @@
     if (name === "home") window.scrollTo({ top: 0, behavior: "smooth" });
     else if (name === "map") { if (typeof openMapModal === "function") openMapModal(); }
     else if (name === "trend") { if (typeof openTrendModal === "function") openTrendModal(); }
+    else if (name === "insp") { if (typeof openInspModal === "function") openInspModal(); }
     else {
       const target = document.getElementById(name === "actions" ? "actions" : "logsPanel");
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    if (name === "map" || name === "trend") setTimeout(() => mTabSyncByScroll(), 400);
+    if (name === "map" || name === "trend" || name === "insp") setTimeout(() => mTabSyncByScroll(), 400);
   }
   function mTabSyncByScroll() {
     const tabs = document.querySelectorAll(".m-tab");
@@ -3971,6 +4078,533 @@
     const n = cachedIncidents.filter(i => i.status === "open" || getIncidentState(i).pending).filter(i => getIncidentState(i).pending).length;
     dot.textContent = n;
     dot.classList.toggle("show", n > 0);
+  }
+
+  // ===================== 안전점검의 날 (디지털 점검) =====================
+  // 매월 4일 점검일, 4~10일 점검 기간(이후 '기한 후 점검'). 사업장별 맞춤 미션은
+  // ① 지난달 미흡·미조치 재확인 ② 최근 30일 관제 경보 연계 ③ 이달 계절 항목 ④ 분기별 전산 설비 ⑤ 매월 공통 순으로 최대 7개
+  const INSP_API = (typeof ACTION_API_URL !== "undefined" ? ACTION_API_URL : "https://posid-push.shs87567850.workers.dev") + "/inspect";
+  const INSP_DAY = 4, INSP_END_DAY = 10, INSP_MAX_ITEMS = 7;
+  const INSP_SITES = ["당산(본사)", "영등포", "부산지사", "대구지사", "광주지사"];
+  const INSP_LIB = {
+    ext: { title: "소화기 압력·비치 상태", guide: "압력계 바늘이 녹색 범위인지, 지정 위치에 비치돼 있고 가려지지 않았는지 확인 (압력계가 보이게 촬영)", tag: "공통" },
+    exit: { title: "비상구·피난통로 적치물", guide: "방화문이 닫혀 있고, 비상구·계단·복도에 물건이 쌓여 있지 않은지 확인", tag: "공통" },
+    elec: { title: "콘센트·전열기 관리", guide: "문어발 연결, 전선 피복 손상·과열 흔적, 미사용 전열기 전원 차단 여부 확인", tag: "공통" },
+    pipe_freeze: { title: "노출 배관 동파 방지", guide: "옥상·외부·주차장 노출 배관과 소화배관의 보온재 탈락·파손 여부 확인", tag: "계절" },
+    ice: { title: "출입구·계단 결빙 대비", guide: "출입구·외부 계단 결빙 여부, 제설제·미끄럼 방지 매트 비치 확인", tag: "계절" },
+    heater: { title: "난방기 주변 가연물", guide: "개인 난방기·온풍기 주변 1m 이내 종이·박스 등 가연물 여부 확인", tag: "계절" },
+    thaw_wall: { title: "해빙기 외벽·옹벽 균열", guide: "외벽 마감재 들뜸, 옹벽·주차장 바닥 균열·침하 여부 확인", tag: "계절" },
+    dry_fire: { title: "건조기 흡연구역·화기 관리", guide: "흡연구역 꽁초 처리함 상태, 외부 화기 사용·쓰레기 적치 여부 확인", tag: "계절" },
+    thaw_drain: { title: "배수로·집수정 토사", guide: "겨울 동안 쌓인 토사·낙엽으로 배수로·집수정이 막혀 있지 않은지 확인", tag: "계절" },
+    rain_drain: { title: "배수구·우수관 막힘", guide: "옥상 루프드레인·지상 배수구·우수관 막힘 여부 확인", tag: "계절" },
+    rain_pump: { title: "지하 배수펌프 작동", guide: "지하 집수정 배수펌프 시험 가동, 수위 경보 작동 확인", tag: "계절" },
+    flood_gate: { title: "차수판·모래주머니 비치", guide: "지하 출입구 차수판 설치 가능 상태, 모래주머니 비치 수량 확인", tag: "계절" },
+    heat_ac: { title: "냉방설비·전산실 온도", guide: "전산실·UPS실 온도 표시값과 항온항습기 경고 여부 확인", tag: "계절" },
+    heat_rest: { title: "옥외 근무자 폭염 대비", guide: "옥외 근무자 휴게 공간(그늘)·음료·냉방 물품 준비 확인", tag: "계절" },
+    typhoon_fix: { title: "옥외 간판·시설물 고정", guide: "옥상·외부 간판, 실외기, 적치물이 강풍에 날리지 않도록 고정됐는지 확인", tag: "계절" },
+    window: { title: "유리창·창호 파손 위험", guide: "창호 실링 상태, 금 간 유리, 열린 채 방치된 창문 여부 확인", tag: "계절" },
+    heat_prep: { title: "난방설비 가동 전 점검", guide: "보일러·난방기 가동 전 배기·누수·이상 소음 여부 확인", tag: "계절" },
+    leaves: { title: "낙엽 배수구 막힘", guide: "옥상·지상 배수구에 낙엽이 쌓여 막혀 있지 않은지 확인", tag: "계절" },
+    ups: { title: "UPS실·배터리 이상 확인", guide: "UPS 배터리 경고등·이상 발열·부풂 여부, UPS실 온도와 주변 가연물 확인", tag: "전산설비" },
+    after_rain: { title: "최근 호우·강풍 후 누수·침수 흔적", guide: "최근 경보 이후 천장·벽 누수 자국, 지하층 물 고임 흔적 확인", tag: "관제연계" },
+    after_cold: { title: "최근 한파 후 동파·결빙 흔적", guide: "최근 한파 경보 이후 배관 누수·동파 흔적, 결빙 위험 구간 확인", tag: "관제연계" },
+    after_heat: { title: "최근 폭염 후 냉방·전력 설비", guide: "최근 폭염 경보 이후 실외기·분전반 과열 흔적, 냉방 고장 여부 확인", tag: "관제연계" },
+    air_filter: { title: "공조기 필터 상태", guide: "최근 미세먼지·오존 주의가 잦아 공조기·공기청정기 필터 오염 상태 확인", tag: "관제연계" },
+    after_eq: { title: "지진 감지 후 균열·낙하물", guide: "최근 지진 감지 이후 벽·천장 균열, 천장재·선반 낙하 위험 확인", tag: "관제연계" }
+  };
+  const INSP_SEASON = {
+    1: ["pipe_freeze", "ice"], 2: ["heater", "ice"], 3: ["thaw_wall", "dry_fire"], 4: ["dry_fire", "thaw_drain"],
+    5: ["rain_drain", "rain_pump"], 6: ["rain_pump", "flood_gate"], 7: ["heat_ac", "heat_rest"], 8: ["typhoon_fix", "window"],
+    9: ["typhoon_fix", "rain_drain"], 10: ["heat_prep", "leaves"], 11: ["pipe_freeze", "heat_prep"], 12: ["pipe_freeze", "ice"]
+  };
+  const INSP_TAG_CLS = { "지난달 미흡": "carry", "관제연계": "link", "계절": "season", "전산설비": "it" };
+  const INSP_ST_LABEL = { ok: "정상", bad: "미흡", na: "해당없음" };
+
+  let inspState = { round: null, site: INSP_SITES[0], view: "run", data: null, prev: null, index: null, drafts: {}, photoTarget: null, aiSummary: {} };
+
+  function kstParts(ms = Date.now()) {
+    const d = new Date(ms + 9 * 3600 * 1000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+  }
+  function roundOf(ms = Date.now()) { const p = kstParts(ms); return `${p.y}-${String(p.m).padStart(2, "0")}`; }
+  function prevRoundOf(round) { let [y, m] = round.split("-").map(Number); m--; if (m === 0) { m = 12; y--; } return `${y}-${String(m).padStart(2, "0")}`; }
+  function roundLabel(round) { const [y, m] = round.split("-").map(Number); return `${y}년 ${m}월`; }
+  function roundTheme(round) {
+    const m = Number(round.split("-")[1]);
+    const t = (typeof MONTHLY_THEMES !== "undefined") ? MONTHLY_THEMES.find(x => x.month === m) : null;
+    return t ? t.title : "";
+  }
+  function inspDday(round) {
+    const [y, m] = round.split("-").map(Number);
+    const cur = roundOf();
+    if (round !== cur) return { cls: "", txt: round < cur ? "지난 회차" : "예정 회차" };
+    const today = kstParts().d;
+    if (today < INSP_DAY) return { cls: "", txt: `점검일 ${m}/${INSP_DAY} · D-${INSP_DAY - today}` };
+    if (today === INSP_DAY) return { cls: "is-today", txt: `오늘은 안전점검의 날 (${m}/${INSP_DAY})` };
+    if (today <= INSP_END_DAY) return { cls: "", txt: `점검 기간 · ${m}/${INSP_END_DAY}까지` };
+    return { cls: "is-late", txt: `점검 기간 종료 (${m}/${INSP_END_DAY}) · 기한 후 점검 가능` };
+  }
+  function inspPin() { return (document.getElementById("inspPin")?.value || actStore("posid_act_pin") || "").trim(); }
+  function inspBy() { return (document.getElementById("inspBy")?.value || actStore("posid_act_by") || "").trim(); }
+  function inspHeaders(json) {
+    const h = json ? { "Content-Type": "application/json" } : {};
+    const pin = inspPin();
+    if (pin) h["X-Action-Pin"] = pin;
+    return h;
+  }
+
+  // 사업장 맞춤 점검 미션 생성 (확정 전 미리보기용 · 첫 저장 시 Worker에 확정 저장)
+  function generateInspMissions(round, site, prevData) {
+    const items = [];
+    const seen = new Set();
+    const push = (id, extra = {}) => {
+      const lib = INSP_LIB[extra.libId || id];
+      if (!lib || seen.has(id) || items.length >= INSP_MAX_ITEMS) return;
+      seen.add(id);
+      items.push({ id, title: extra.title || lib.title, guide: lib.guide, tag: extra.tag || lib.tag, reason: extra.reason || "", carryFrom: extra.carryFrom || "" });
+    };
+    // ① 지난달 미흡·미조치
+    const pPlan = prevData?.plans?.[site];
+    const pRec = prevData?.records?.[site] || {};
+    (pPlan?.items || []).forEach(it => {
+      const r = pRec[it.id];
+      if (r && r.status === "bad" && !r.fix) {
+        const baseId = it.id.replace(/^carry_/, "");
+        if (INSP_LIB[baseId]) push(`carry_${baseId}`, { libId: baseId, title: `[재확인] ${INSP_LIB[baseId].title}`, tag: "지난달 미흡", reason: `${roundLabel(prevRoundOf(round))} 미흡 후 조치 미등록`, carryFrom: prevRoundOf(round) });
+      }
+    });
+    // ② 최근 30일 관제 경보 연계
+    const since = Date.now() - 30 * 24 * 3600 * 1000;
+    const logs = (typeof cachedLogs !== "undefined" ? cachedLogs : []).filter(l => {
+      if (!(l.site === site || l.site === "전 사업장")) return false;
+      const m = String(l.time || "").match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+      return m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+09:00`) >= since : false;
+    });
+    const txt = logs.map(l => `${l.metrics || ""} ${l.action || ""}`).join(" ");
+    const cnt = (re) => logs.filter(l => re.test(`${l.metrics || ""} ${l.action || ""}`)).length;
+    if (/호우|강풍|태풍|침수/.test(txt)) push("after_rain", { reason: `최근 30일 호우·강풍 관련 경보 ${cnt(/호우|강풍|태풍|침수/)}회` });
+    if (/한파|동파|결빙|대설/.test(txt)) push("after_cold", { reason: `최근 30일 한파·대설 관련 경보 ${cnt(/한파|동파|결빙|대설/)}회` });
+    if (/폭염|온열/.test(txt)) push("after_heat", { reason: `최근 30일 폭염 관련 경보 ${cnt(/폭염|온열/)}회` });
+    if (/지진/.test(txt)) push("after_eq", { reason: "최근 30일 지진 감지 기록" });
+    if (cnt(/미세먼지|오존/) >= 3) push("air_filter", { reason: `최근 30일 미세먼지·오존 주의 ${cnt(/미세먼지|오존/)}회` });
+    // ③ 이달 계절 항목
+    const month = Number(round.split("-")[1]);
+    (INSP_SEASON[month] || []).forEach(id => push(id, { reason: `${month}월 계절 중점 (${roundTheme(round) || "계절 위험"})` }));
+    // ④ 분기별 전산 설비 (1·4·7·10월)
+    if ([1, 4, 7, 10].includes(month)) push("ups", { reason: "분기 1회 전산 설비 점검 (UPS 배터리 화재 예방)" });
+    // ⑤ 매월 공통
+    ["ext", "exit", "elec"].forEach(id => push(id, { reason: "매월 공통 기본 점검" }));
+    return items;
+  }
+
+  async function inspFetchRound(round) {
+    const res = await fetch(`${INSP_API}?round=${round}`, { headers: inspHeaders(false) });
+    if (!res.ok) throw new Error(`점검 기록 조회 실패 (HTTP ${res.status})`);
+    return res.json();
+  }
+  async function inspFetchIndex() {
+    try { const r = await fetch(`${INSP_API}/index`); return r.ok ? await r.json() : {}; } catch { return {}; }
+  }
+
+  function inspSiteStats(data, site) {
+    const plan = data?.plans?.[site];
+    const rec = data?.records?.[site] || {};
+    const items = plan?.items || [];
+    const recs = items.map(it => rec[it.id]).filter(Boolean);
+    return {
+      planned: !!plan, total: items.length, done: recs.length,
+      bad: recs.filter(r => r.status === "bad").length,
+      fixed: recs.filter(r => r.status === "bad" && r.fix).length
+    };
+  }
+
+  // 메인 화면 요약 패널
+  async function renderInspPanel() {
+    const round = roundOf();
+    const dd = inspDday(round);
+    const roundEl = document.getElementById("inspPanelRound");
+    if (!roundEl) return;
+    roundEl.innerHTML = `${roundLabel(round)} 안전점검의 날<small>이달의 테마: ${escHtml(roundTheme(round) || "-")}</small>`;
+    const ddEl = document.getElementById("inspPanelDday");
+    ddEl.className = `insp-dday ${dd.cls}`;
+    ddEl.textContent = dd.txt;
+    let data = null;
+    try { data = await inspFetchRound(round); } catch {}
+    const sitesEl = document.getElementById("inspPanelSites");
+    sitesEl.innerHTML = INSP_SITES.map(site => {
+      const s = inspSiteStats(data, site);
+      const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+      const txt = !s.planned ? "미착수" : `${s.done}/${s.total} 완료${s.bad ? ` · 미흡 ${s.bad}${s.fixed ? `(조치 ${s.fixed})` : ""}` : ""}`;
+      return `<button type="button" class="insp-site ${s.bad > s.fixed ? "has-bad" : ""}" onclick="openInspModal('${site}')">
+        <div class="n">${site}</div><div class="p">${txt}</div><div class="insp-bar"><span style="width:${pct}%"></span></div></button>`;
+    }).join("");
+    const all = INSP_SITES.map(site => inspSiteStats(data, site));
+    const done = all.reduce((a, s) => a + s.done, 0), total = all.reduce((a, s) => a + s.total, 0);
+    const bad = all.reduce((a, s) => a + s.bad, 0), fixed = all.reduce((a, s) => a + s.fixed, 0);
+    document.getElementById("inspPanelTag").textContent = total
+      ? `전체 이행 ${done}/${total}항목 (${Math.round(done / total * 100)}%) · 미흡 ${bad}건 중 조치 완료 ${fixed}건 · 점검 항목은 계절·최근 관제 경보·지난달 미흡 사항을 반영해 사업장마다 다르게 구성됩니다.`
+      : "점검 항목은 계절·최근 관제 경보·지난달 미흡 사항을 반영해 사업장마다 다르게 구성됩니다. 사업장을 눌러 점검을 시작하세요.";
+  }
+
+  async function openInspModal(site, view) {
+    inspState.round = inspState.round || roundOf();
+    if (site) inspState.site = site;
+    inspState.view = view || "run";
+    document.getElementById("inspBy").value = actStore("posid_act_by") || "";
+    document.getElementById("inspPin").value = actStore("posid_act_pin") || "";
+    document.getElementById("inspModal").classList.add("open");
+    await loadInspRound(inspState.round);
+  }
+  function closeInspModal(e) {
+    if (e && e.target && e.target.id !== "inspModal") return;
+    document.getElementById("inspModal").classList.remove("open");
+    renderInspPanel();
+  }
+  function setInspView(v) { inspState.view = v; renderInspBody(); }
+
+  async function loadInspRound(round) {
+    inspState.round = round;
+    const body = document.getElementById("inspBody");
+    body.innerHTML = `<div class="insp-empty">점검 기록을 불러오는 중...</div>`;
+    try {
+      const [data, prev, index] = await Promise.all([
+        inspFetchRound(round),
+        inspFetchRound(prevRoundOf(round)).catch(() => null),
+        inspFetchIndex()
+      ]);
+      inspState.data = data; inspState.prev = prev; inspState.index = index;
+    } catch (e) {
+      inspState.data = { plans: {}, records: {} };
+      body.innerHTML = `<div class="insp-empty">점검 서버에 연결하지 못했습니다. (${escHtml(e.message)})<br>Worker 배포 상태를 확인해 주세요.</div>`;
+      return;
+    }
+    renderInspBody();
+  }
+
+  function inspCurrentItems(site) {
+    const plan = inspState.data?.plans?.[site];
+    if (plan) return { items: plan.items, confirmed: true };
+    return { items: generateInspMissions(inspState.round, site, inspState.prev), confirmed: false };
+  }
+
+  function renderInspBody() {
+    document.querySelectorAll(".insp-views .v").forEach(b => b.classList.toggle("active", b.dataset.v === inspState.view));
+    const round = inspState.round;
+    document.getElementById("inspModalTitle").textContent = `${roundLabel(round)} 안전점검의 날`;
+    if (inspState.view === "history") return renderInspHistory();
+    const site = inspState.site;
+    const dd = inspDday(round);
+    const { items, confirmed } = inspCurrentItems(site);
+    const rec = inspState.data?.records?.[site] || {};
+    const authorized = !!inspState.data?.authorized;
+    const siteBtns = INSP_SITES.map(s => {
+      const st = inspSiteStats(inspState.data, s);
+      const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+      return `<button type="button" class="insp-site ${s === site ? "is-active" : ""} ${st.bad > st.fixed ? "has-bad" : ""}" onclick="inspState.site='${s}'; renderInspBody();">
+        <div class="n">${s}</div><div class="p">${st.planned ? `${st.done}/${st.total}` : "미착수"}${st.bad ? ` · 미흡 ${st.bad}` : ""}</div><div class="insp-bar"><span style="width:${pct}%"></span></div></button>`;
+    }).join("");
+    const itemsHtml = items.map((it, i) => {
+      const r = rec[it.id];
+      const d = inspState.drafts[`${site}|${it.id}`] || {};
+      const st = d.status || r?.status || "";
+      const cls = r ? (r.status === "bad" ? (r.fix ? "st-fixed" : "st-bad") : `st-${r.status}`) : "";
+      const tagCls = INSP_TAG_CLS[it.tag] || "";
+      const photoKey = `insp:photo:${round}:${site}:${it.id}:check`;
+      const fixKey = `insp:photo:${round}:${site}:${it.id}:fix`;
+      const draftThumb = d.photo ? `<img src="${d.photo}" alt="첨부 사진" onclick="viewInspImg(this.src)">` : "";
+      const savedThumb = r?.hasPhoto && !d.photo ? (authorized ? `<img data-photo-key="${photoKey}" alt="점검 사진">` : `<span class="insp-tag">📷 사진 첨부됨 (코드 입력 시 보기)</span>`) : "";
+      const savedLine = r ? `<div class="insp-saved">저장됨: <b>${INSP_ST_LABEL[r.status]}</b> · ${fmtKstMs(r.at)}${r.by ? ` · ${escHtml(r.by)}` : ""}${r.memo ? ` · ${escHtml(r.memo)}` : ""}</div>` : "";
+      let fixHtml = "";
+      if (r && r.status === "bad") {
+        const fd = inspState.drafts[`${site}|${it.id}|fix`] || {};
+        fixHtml = r.fix
+          ? `<div class="insp-fix done"><div class="fh">✔ 조치 완료 · ${fmtKstMs(r.fix.at)}${r.fix.by ? ` · ${escHtml(r.fix.by)}` : ""}</div>${r.fix.memo ? `<div class="insp-saved">${escHtml(r.fix.memo)}</div>` : ""}${r.fix.hasPhoto && authorized ? `<div class="insp-thumbs"><img data-photo-key="${fixKey}" alt="조치 사진"></div>` : ""}</div>`
+          : `<div class="insp-fix"><div class="fh">⚠ 조치 필요 · 조치 후 결과를 등록하세요</div>
+              <textarea class="insp-memo" placeholder="조치 내용 (예: 보온재 교체 완료)" oninput="inspDraft('${site}','${it.id}|fix','memo',this.value)">${escHtml(fd.memo || "")}</textarea>
+              <div class="insp-ctrl" style="margin-top:8px;">
+                <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}|fix')">📷 조치 사진</button>
+                <div class="insp-thumbs">${fd.photo ? `<img src="${fd.photo}" alt="조치 사진">` : ""}</div>
+                <button type="button" class="insp-save" onclick="saveInspFix('${site}','${it.id}')">조치 완료 등록</button>
+              </div></div>`;
+      }
+      return `
+        <div class="insp-item ${cls}">
+          <div class="t"><span class="no">${i + 1}</span><span class="ttl">${escHtml(it.title)}</span><span class="insp-tag ${tagCls}">${escHtml(it.tag)}</span></div>
+          <div class="g">${escHtml(it.guide)}</div>
+          ${it.reason ? `<div class="why">선정 이유: ${escHtml(it.reason)}</div>` : ""}
+          <div class="insp-ctrl">
+            ${["ok", "bad", "na"].map(k => `<button type="button" class="insp-st ${st === k ? `sel-${k}` : ""}" onclick="inspDraft('${site}','${it.id}','status','${k}')">${INSP_ST_LABEL[k]}</button>`).join("")}
+            <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}')">📷 사진</button>
+            ${d.photo ? `<button type="button" class="insp-ai" onclick="inspAiCheck('${site}','${it.id}')">AI 사진 판독</button>` : ""}
+            <button type="button" class="insp-save" onclick="saveInspItem('${site}','${it.id}')" ${d.status || d.photo || d.memo !== undefined ? "" : "disabled"}>${r ? "수정 저장" : "저장"}</button>
+          </div>
+          ${(st === "bad" || d.memo || r?.memo) ? `<textarea class="insp-memo" placeholder="${st === "bad" ? "미흡 내용 (필수) 예: 3층 소화기 압력 부족" : "메모 (선택)"}" oninput="inspDraft('${site}','${it.id}','memo',this.value, true)">${escHtml(d.memo ?? r?.memo ?? "")}</textarea>` : ""}
+          <div class="insp-thumbs">${draftThumb}${savedThumb}${d.ai ? `<span class="insp-saved">🤖 ${escHtml(d.ai)}</span>` : ""}</div>
+          ${savedLine}
+          ${fixHtml}
+        </div>`;
+    }).join("");
+    const st = inspSiteStats(inspState.data, site);
+    document.getElementById("inspBody").innerHTML = `
+      <div class="insp-head">
+        <div class="insp-round">${escHtml(site)} 점검 <small>이달의 테마: ${escHtml(roundTheme(round) || "-")} · ${confirmed ? `점검 항목 확정됨 (${items.length}개)` : `점검 항목 미리보기 (${items.length}개) — 첫 저장 시 확정됩니다`}</small></div>
+        <span class="insp-dday ${dd.cls}">${dd.txt}</span>
+      </div>
+      <div class="insp-sites">${siteBtns}</div>
+      <div class="insp-tagline">${st.planned ? `진행: ${st.done}/${st.total}항목 · 미흡 ${st.bad}건 · 조치 완료 ${st.fixed}건` : "아직 점검을 시작하지 않은 사업장입니다."} ${authorized ? "" : "· 담당자·메모·사진은 입력 코드를 넣어야 보입니다."}</div>
+      <div class="insp-items">${itemsHtml}</div>`;
+    loadInspPhotos();
+  }
+
+  async function loadInspPhotos() {
+    const imgs = document.querySelectorAll("#inspBody img[data-photo-key]");
+    for (const img of imgs) {
+      try {
+        const r = await fetch(`${INSP_API}/photo?key=${encodeURIComponent(img.dataset.photoKey)}`, { headers: inspHeaders(false) });
+        if (!r.ok) continue;
+        const { data } = await r.json();
+        img.src = data;
+        img.onclick = () => viewInspImg(data);
+      } catch {}
+    }
+  }
+
+  function viewInspImg(src) {
+    const w = window.open("", "_blank");
+    if (w) { w.document.write(`<title>점검 사진</title><body style="margin:0;background:#111;display:flex;justify-content:center"><img src="${src}" style="max-width:100%;max-height:100vh"></body>`); w.document.close(); }
+  }
+
+  function inspDraft(site, key, field, value, noRender) {
+    const k = `${site}|${key}`;
+    inspState.drafts[k] = { ...(inspState.drafts[k] || {}), [field]: value };
+    if (!noRender) renderInspBody();
+  }
+
+  function pickInspPhoto(site, key) {
+    inspState.photoTarget = { site, key };
+    const inp = document.getElementById("inspPhotoInput");
+    inp.value = "";
+    inp.click();
+  }
+  async function onInspPhotoPicked(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !inspState.photoTarget) return;
+    try {
+      const dataUrl = await compressInspImage(file, 1280, 0.72);
+      inspDraft(inspState.photoTarget.site, inspState.photoTarget.key, "photo", dataUrl);
+    } catch (err) {
+      uiAlert(`사진을 불러오지 못했습니다: ${err.message}`);
+    }
+  }
+  // 휴대폰 사진(수 MB)을 1280px·JPEG로 줄여 저장 용량과 전송 시간을 줄임
+  function compressInspImage(file, maxSide, quality) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("이미지 형식 오류")); };
+      img.src = url;
+    });
+  }
+
+  async function inspPost(body) {
+    const by = inspBy(), pin = inspPin();
+    if (!by) throw new Error("상단에 담당자(부서·직위)를 입력해 주세요.");
+    if (!pin) throw new Error("상단에 입력 코드를 넣어 주세요.");
+    actStore("posid_act_by", by);
+    actStore("posid_act_pin", pin);
+    const res = await fetch(INSP_API, { method: "POST", headers: inspHeaders(true), body: JSON.stringify({ ...body, by }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+    return j;
+  }
+
+  async function ensureInspPlan(site) {
+    if (inspState.data?.plans?.[site]) return;
+    const { items } = inspCurrentItems(site);
+    const j = await inspPost({ round: inspState.round, site, op: "plan", theme: roundTheme(inspState.round), items });
+    inspState.data.plans[site] = j.plan;
+  }
+
+  async function saveInspItem(site, itemId) {
+    const d = inspState.drafts[`${site}|${itemId}`] || {};
+    const prev = inspState.data?.records?.[site]?.[itemId];
+    const status = d.status || prev?.status;
+    if (!status) { uiAlert("정상 / 미흡 / 해당없음 중 하나를 선택해 주세요."); return; }
+    const memo = (d.memo ?? prev?.memo ?? "").trim();
+    if (status === "bad" && !memo) { uiAlert("미흡 항목은 내용을 입력해 주세요. (예: 3층 소화기 압력 부족)"); return; }
+    try {
+      await ensureInspPlan(site);
+      const j = await inspPost({ round: inspState.round, site, op: "record", itemId, status, memo, photo: d.photo || "" });
+      inspState.data.records[site] = { ...(inspState.data.records[site] || {}), [itemId]: j.record };
+      inspState.data.authorized = true;
+      delete inspState.drafts[`${site}|${itemId}`];
+      renderInspBody();
+      showToast(`${INSP_ST_LABEL[status]}(으)로 저장했습니다.`);
+    } catch (e) {
+      uiAlert(`저장 실패: ${e.message}`);
+    }
+  }
+
+  async function saveInspFix(site, itemId) {
+    const d = inspState.drafts[`${site}|${itemId}|fix`] || {};
+    if (!(d.memo || "").trim()) { uiAlert("조치 내용을 입력해 주세요."); return; }
+    try {
+      const j = await inspPost({ round: inspState.round, site, op: "fix", itemId, memo: d.memo.trim(), photo: d.photo || "" });
+      inspState.data.records[site][itemId] = j.record;
+      delete inspState.drafts[`${site}|${itemId}|fix`];
+      renderInspBody();
+      showToast("조치 완료를 등록했습니다.");
+    } catch (e) {
+      uiAlert(`등록 실패: ${e.message}`);
+    }
+  }
+
+  // AI 사진 판독(보조): 점검 기준에 비춰 사진에서 보이는 상태를 한두 문장으로 요약 → 메모 초안
+  async function inspAiCheck(site, itemId) {
+    const d = inspState.drafts[`${site}|${itemId}`] || {};
+    const it = inspCurrentItems(site).items.find(x => x.id === itemId);
+    if (!d.photo || !it) return;
+    inspDraft(site, itemId, "ai", "사진을 판독하고 있습니다...");
+    try {
+      const base64 = d.photo.split(",")[1];
+      const prompt = `공공기관 시설 안전점검 사진입니다. 점검 항목: "${it.title}" / 점검 기준: ${it.guide}
+사진에서 보이는 상태만 근거로 한국어 1~2문장으로 판단하세요. 형식: "판단: 정상|미흡|판단 어려움 — 근거". 사진으로 확인할 수 없는 내용은 추측하지 마세요.`;
+      const data = await callGemini([{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }], null, 0.2);
+      const text = extractGeminiText(data).text.trim() || "판독 결과를 받지 못했습니다.";
+      inspDraft(site, itemId, "ai", text.slice(0, 160));
+      if (!(d.memo || "").trim()) inspDraft(site, itemId, "memo", `[AI 판독] ${text.slice(0, 120)}`);
+    } catch (e) {
+      inspDraft(site, itemId, "ai", `판독 실패: ${e.message}`);
+    }
+  }
+
+  async function renderInspHistory() {
+    const body = document.getElementById("inspBody");
+    body.innerHTML = `<div class="insp-empty">점검 이력을 불러오는 중...</div>`;
+    const index = await inspFetchIndex();
+    inspState.index = index;
+    if (inspState.view !== "history") return; // 불러오는 사이 다른 화면으로 바꾼 경우
+    const rounds = Object.keys(index).sort().reverse();
+    if (rounds.length === 0) { body.innerHTML = `<div class="insp-empty">아직 저장된 점검 이력이 없습니다.</div>`; return; }
+    const year = String(kstParts().y);
+    // 사업장 단위 지표: 대상 = (올해 회차 수 × 5개 사업장). 미실시 사업장도 분모에 포함
+    let slots = 0, completed = 0, onTime = 0, bad = 0, fixed = 0;
+    rounds.filter(r => r.startsWith(year)).forEach(r => INSP_SITES.forEach(s => {
+      slots++;
+      const x = index[r][s]; if (!x || !x.total) return;
+      bad += x.bad; fixed += x.fixed;
+      if (x.done >= x.total) {
+        completed++;
+        const [yy, mm] = r.split("-").map(Number);
+        if (x.lastAt && x.lastAt <= Date.parse(`${yy}-${String(mm).padStart(2, "0")}-${String(INSP_END_DAY).padStart(2, "0")}T23:59:59+09:00`)) onTime++;
+      }
+    }));
+    const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : "-";
+    body.innerHTML = `
+      <div class="insp-kpis">
+        <div class="insp-kpi"><div class="l">${year}년 사업장 점검 완료율</div><div class="v">${pct(completed, slots)}</div></div>
+        <div class="insp-kpi"><div class="l">기간 내(${INSP_END_DAY}일까지) 완료</div><div class="v">${pct(onTime, slots)}</div></div>
+        <div class="insp-kpi"><div class="l">미흡 발견</div><div class="v">${bad}건</div></div>
+        <div class="insp-kpi"><div class="l">미흡 조치 완료율</div><div class="v">${pct(fixed, bad)}</div></div>
+      </div>
+      <table class="insp-hist">
+        <thead><tr><th>회차</th>${INSP_SITES.map(s => `<th>${s}</th>`).join("")}</tr></thead>
+        <tbody>${rounds.map(r => `<tr><td class="r" onclick="inspState.view='run'; loadInspRound('${r}')">${roundLabel(r)} ›</td>${INSP_SITES.map(s => {
+          const x = index[r][s];
+          if (!x || !x.total) return `<td class="insp-cell none">미실시</td>`;
+          const cls = x.done >= x.total ? "full" : (x.done ? "part" : "none");
+          return `<td class="insp-cell ${cls}">${x.done}/${x.total}<small>${x.bad ? `미흡 ${x.bad} · 조치 ${x.fixed}` : "미흡 없음"}</small></td>`;
+        }).join("")}</tr>`).join("")}</tbody>
+      </table>
+      <div class="insp-tagline">회차를 누르면 그 달의 점검 내용으로 이동하고, 미흡 항목의 조치 완료도 등록할 수 있어요.</div>`;
+  }
+
+  async function inspAiSummary() {
+    const round = inspState.round || roundOf();
+    const lines = INSP_SITES.map(site => {
+      const plan = inspState.data?.plans?.[site]; const rec = inspState.data?.records?.[site] || {};
+      if (!plan) return `- ${site}: 미실시`;
+      return `- ${site}: ` + plan.items.map(it => { const r = rec[it.id]; return `${it.title}=${r ? INSP_ST_LABEL[r.status] + (r.status === "bad" ? (r.fix ? "(조치완료)" : "(미조치)") : "") + (r.memo ? `[${r.memo}]` : "") : "미점검"}`; }).join(", ");
+    }).join("\n");
+    const btn = document.getElementById("inspAiBtn");
+    btn.disabled = true; btn.textContent = "작성 중...";
+    try {
+      const prompt = `우체국금융개발원 ${roundLabel(round)} 안전점검의 날 결과입니다. (테마: ${roundTheme(round)})
+${lines}
+안전보건관리팀이 경영진에게 보고할 총평을 한국어로 5문장 이내로 작성하세요. 이행 현황, 주요 미흡 사항과 조치 상태, 다음 달 중점 관리 사항을 포함하고, 위 데이터에 없는 사실은 지어내지 마세요. 마크다운 기호를 쓰지 마세요.`;
+      const data = await callGemini([{ role: "user", parts: [{ text: prompt }] }], null, 0.3);
+      const text = extractGeminiText(data).text.trim();
+      if (!text) throw new Error("응답이 비어 있습니다");
+      inspState.aiSummary[round] = text;
+      await showConfirmDialog({ icon: "🤖", title: `${roundLabel(round)} AI 총평`, message: text + "\n\n(월간 결과지에 자동으로 포함됩니다)", okText: "확인", single: true });
+    } catch (e) {
+      uiAlert(`AI 총평 생성 실패: ${e.message}`);
+    } finally {
+      btn.disabled = false; btn.textContent = "AI 총평";
+    }
+  }
+
+  function downloadInspCSV() {
+    const round = inspState.round || roundOf();
+    const rows = [["회차", "사업장", "번호", "점검 항목", "구분", "선정 이유", "결과", "내용", "점검자", "점검 시각", "조치", "조치 내용", "조치자", "조치 시각"]];
+    INSP_SITES.forEach(site => {
+      const plan = inspState.data?.plans?.[site]; const rec = inspState.data?.records?.[site] || {};
+      (plan?.items || []).forEach((it, i) => {
+        const r = rec[it.id];
+        rows.push([round, site, i + 1, it.title, it.tag, it.reason, r ? INSP_ST_LABEL[r.status] : "미점검", r?.memo || "", r?.by || "", r ? fmtKstMs(r.at) : "", r?.status === "bad" ? (r.fix ? "완료" : "미조치") : "", r?.fix?.memo || "", r?.fix?.by || "", r?.fix ? fmtKstMs(r.fix.at) : ""]);
+      });
+    });
+    if (rows.length === 1) { uiAlert("이 회차에 저장된 점검 기록이 없습니다."); return; }
+    const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `PoSID_안전점검의날_${round}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // 월간 결과지 (인쇄·PDF 저장용)
+  function openInspReport() {
+    const round = inspState.round || roundOf();
+    const data = inspState.data || { plans: {}, records: {} };
+    const rowsSum = INSP_SITES.map(site => {
+      const s = inspSiteStats(data, site);
+      return `<tr><td>${site}</td><td>${s.total || "-"}</td><td>${s.done}</td><td>${s.total ? Math.round(s.done / s.total * 100) + "%" : "미실시"}</td><td>${s.bad}</td><td>${s.fixed}</td></tr>`;
+    }).join("");
+    const bads = [];
+    INSP_SITES.forEach(site => {
+      const plan = data.plans?.[site]; const rec = data.records?.[site] || {};
+      (plan?.items || []).forEach(it => { const r = rec[it.id]; if (r?.status === "bad") bads.push({ site, it, r }); });
+    });
+    const badRows = bads.length ? bads.map(b => `<tr><td>${b.site}</td><td>${escHtml(b.it.title)}</td><td>${escHtml(b.r.memo || "")}</td><td>${b.r.fix ? `완료 (${fmtKstMs(b.r.fix.at)})<br>${escHtml(b.r.fix.memo || "")}` : "<b style='color:#b91c1c'>미조치</b>"}</td></tr>`).join("") : `<tr><td colspan="4">미흡 사항 없음</td></tr>`;
+    const ai = inspState.aiSummary[round];
+    const w = window.open("", "_blank");
+    if (!w) { uiAlert("팝업이 차단되었습니다. 팝업을 허용해 주세요."); return; }
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${roundLabel(round)} 안전점검의 날 결과</title>
+      <style>body{font-family:'Malgun Gothic',sans-serif;padding:28px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.s{color:#475569;margin:0 0 16px;font-size:13px}
+      table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:center}th{background:#f1f5f9}
+      h2{font-size:15px;margin:18px 0 6px}.ai{border:1px solid #c4b5fd;background:#f5f3ff;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.6;white-space:pre-line}
+      .sign{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}.sign div{border:1px solid #94a3b8;width:110px;height:70px;font-size:12px;padding:4px;text-align:center}
+      @media print{button{display:none}}</style></head><body>
+      <h1>${roundLabel(round)} 안전점검의 날 결과 보고</h1>
+      <p class="s">우체국금융개발원 안전보건관리팀 · 이달의 테마: ${escHtml(roundTheme(round) || "-")} · 점검 기간 ${Number(round.split("-")[1])}/${INSP_DAY}~${INSP_END_DAY} · 출력 ${new Date().toLocaleString("ko-KR")}</p>
+      <h2>1. 사업장별 이행 현황</h2>
+      <table><thead><tr><th>사업장</th><th>점검 항목</th><th>점검 완료</th><th>이행률</th><th>미흡</th><th>조치 완료</th></tr></thead><tbody>${rowsSum}</tbody></table>
+      <h2>2. 미흡 사항 및 조치 현황</h2>
+      <table><thead><tr><th>사업장</th><th>항목</th><th>미흡 내용</th><th>조치</th></tr></thead><tbody>${badRows}</tbody></table>
+      ${ai ? `<h2>3. 총평 (AI 초안 · 담당자 검토)</h2><div class="ai">${escHtml(ai)}</div>` : ""}
+      <div class="sign"><div>담당</div><div>팀장</div><div>실장</div></div>
+      <p style="text-align:center;margin-top:20px"><button onclick="window.print()">인쇄 / PDF 저장</button></p>
+      </body></html>`);
+    w.document.close();
   }
 
   async function fetchGitHubJson(filename) {
@@ -4252,141 +4886,6 @@
     }
   ];
 
-  function openSimModal() {
-    const currentMonth = new Date().getMonth() + 1;
-    const grid = document.getElementById("simMonthGrid");
-    grid.innerHTML = MONTHLY_THEMES.map(t => {
-      const isCurr = t.month === currentMonth;
-      const isAct = t.month === activeSimMonth;
-      const badge = isAct
-        ? `<span class="sim-month-tag active">시연 중</span>`
-        : (isCurr ? `<span class="sim-month-tag">이달의 추천</span>` : "");
-      return `
-        <button class="sim-month-card ${isCurr ? "is-current" : ""} ${isAct ? "is-active" : ""}" onclick="startMonthlySim(${t.month})">
-          <div class="sim-month-top">
-            <span class="sim-month-num">${t.month}월</span>
-            ${badge}
-          </div>
-          <div class="sim-month-title">${t.title}</div>
-          <div class="sim-month-sub">포스터: ${t.posterLabel} · 전 사업장 점검</div>
-        </button>
-      `;
-    }).join("");
-
-    const exitBtn = document.getElementById("simModalExitBtn");
-    if (exitBtn) exitBtn.style.display = activeSimMonth ? "inline-flex" : "none";
-    document.getElementById("simModal").classList.add("open");
-  }
-
-  function closeSimModal(e) {
-    if (e && e.target !== document.getElementById("simModal")) return;
-    document.getElementById("simModal").classList.remove("open");
-  }
-
-  function startMonthlySim(month) {
-    const theme = MONTHLY_THEMES.find(t => t.month === month);
-    if (!theme) return;
-
-    if (activeSimMonth === null) {
-      realResultsBackup = cachedResults;
-      realDeltasBackup = metricDeltas;
-      realMsgsBackup = cachedDisasterMsgs;
-    }
-
-    activeSimMonth = month;
-    const nowStr = new Date().toLocaleString("ko-KR");
-    const shortTime = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().replace("T", " ").slice(0, 16);
-
-    const results = [];
-    const msgs = {};
-    const deltas = {};
-
-    theme.sites.forEach(s => {
-      const st = LEVEL_STYLE[s.level] || LEVEL_STYLE["주의"];
-      const isEq = theme.posterId === "earthquake";
-      results.push({
-        name: s.name,
-        risk: {
-          level: s.level,
-          color: st.color,
-          badge: st.badge,
-          action: s.action,
-          checklist: CHECKLIST_LINKS.monthly
-        },
-        warnings: s.wrn,
-        weather: s.w,
-        air: s.air,
-        living: s.liv,
-        scenario: (s.level === "심각" || s.level === "경계") ? {
-          isTemplate: true,
-          level: s.level,
-          generatedAt: `${nowStr} (${month}월 월별 테마 시연)`,
-          content: `■ 훈련명: [${month}월 안전점검의 날] ${s.name} ${theme.title} 도상훈련\n■ 위기경보 단계: ${s.level} (${s.wrn.join(", ")})\n■ 중점 점검사항: ${theme.checkSummary}\n\n[1단계: 상황 전파]\n- 통제관: "${month}월 테마 '${theme.title}'에 따라 ${s.name} 위기경보 [${s.level}] 단계를 발령합니다."\n[2단계: 현장 조치 및 점검]\n- 현장담당자: "${s.action} 조치를 즉시 착수하고, 사전점검표 제출 및 ${theme.posterLabel} 행동요령 포스터 게시를 완료하겠습니다."\n\n※ 이 내용은 월별 테마 시연용으로 미리 작성한 요약이며 AI가 생성한 것이 아닙니다.\n※ 이 사업장·재난유형의 전체 AI 도상훈련 대본은 상단의 [AI 시나리오] 버튼에서 만들 수 있습니다.`
-        } : null
-      });
-
-      msgs[s.name] = [{
-        time: shortTime,
-        type: theme.msgType,
-        region: s.name,
-        msg: `[${month}월 모의훈련] ${s.msg}`
-      }];
-
-      deltas[s.name] = { temp: 0, wind: 0, pm10: 0 };
-      // 시연용: 눈 관측(pty 3) 사업장은 강수량의 약 1.2배를 6시간 예상 적설로 표시
-      if (s.w && (s.w.pty === 3 || s.w.pty === 7)) {
-        results[results.length - 1].forecast = { snow6h: Number(((s.w.rain || 1) * 1.2).toFixed(1)) };
-        results[results.length - 1].snowObs = { depth: Number(((s.w.rain || 1) * 1.6).toFixed(1)), today: Number(((s.w.rain || 1) * 0.9).toFixed(1)), stnName: "시연", distKm: 0 };
-      }
-    });
-
-    const btn = document.getElementById("simBtn");
-    btn.classList.add("sim-on");
-    btn.textContent = `시연 중 (${month}월)`;
-    document.getElementById("simQuickActions").classList.add("show");
-
-    closeSimModal();
-    applyDashboardView(results, deltas, `${month}월 테마 · ${theme.title}`, msgs);
-    if (soundEnabled) playAlertChime(false);
-    showToast(`[${month}월 테마] ${theme.title} 시연이 전 사업장에 적용되었습니다.`);
-  }
-
-  function exitSimMode() {
-    if (activeSimMonth === null) return;
-    activeSimMonth = null;
-    const btn = document.getElementById("simBtn");
-    btn.classList.remove("sim-on");
-    btn.textContent = "월별 모의시연";
-    document.getElementById("simQuickActions").classList.remove("show");
-    applyDashboardView(realResultsBackup, realDeltasBackup, null, realMsgsBackup);
-    showToast("실제 실시간 관제 화면으로 복귀했습니다.");
-  }
-
-  function openCurrentSimPoster() {
-    const theme = MONTHLY_THEMES.find(t => t.month === activeSimMonth);
-    openPosterModal(theme ? theme.posterId : POSTERS[0].id);
-  }
-
-  async function copyMonthlyNotice() {
-    const theme = MONTHLY_THEMES.find(t => t.month === activeSimMonth);
-    if (!theme) return;
-    const checkUrl = CHECKLIST_LINKS.monthly;
-    const notice = `[우체국금융개발원 ${theme.month}월 안전점검의 날 안내]\n` +
-      `■ 이달의 중점 테마: ${theme.title}\n` +
-      `■ 대상 사업장: 전 사업장 (당산·영등포·부산·대구·광주)\n` +
-      `■ 핵심 점검사항: ${theme.checkSummary}\n` +
-      `■ 조치 요청:\n` +
-      `  1) 사업장별 테마 안전점검 실시 후 사전점검표 제출 (${checkUrl})\n` +
-      `  2) 이달의 행동요령 포스터('${theme.posterLabel}') 사내 게시판·현장 게시\n` +
-      `※ 문의: 안전보건관리팀`;
-    try {
-      await navigator.clipboard.writeText(notice);
-      showToast(`${theme.month}월 전파 안내문이 클립보드에 복사되었습니다.`);
-    } catch {
-      uiAlert(notice);
-    }
-  }
-
   function applyDashboardView(results, deltas, simTitle = null, msgs = null) {
     cachedResults = sortSites(results); 
     metricDeltas = deltas;
@@ -4429,14 +4928,9 @@
 
   const _origLoadDashboard = loadDashboard;
   loadDashboard = async function(isManual = false) {
-    if (activeSimMonth !== null) {
-      activeSimMonth = null;
-      const btn = document.getElementById("simBtn");
-      if (btn) { btn.classList.remove("sim-on"); btn.textContent = "월별 모의시연"; }
-      const qa = document.getElementById("simQuickActions");
-      if (qa) qa.classList.remove("show");
-    }
-    return _origLoadDashboard(isManual);
+    const r = await _origLoadDashboard(isManual);
+    if (typeof renderInspPanel === "function") renderInspPanel();
+    return r;
   };
   renderSkeletonCards();
   loadDashboard(false);
