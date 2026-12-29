@@ -1812,6 +1812,7 @@
   </div>
 </div>
 <input type="file" id="inspPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="onInspPhotoPicked(event)">
+<input type="file" id="inspPhotoPick" accept="image/*" style="display:none" onchange="onInspPhotoPicked(event)">
 
 <!-- 위기경보 발령 기준표 모달 -->
 <div class="modal-overlay" id="criteriaModal" onclick="closeCriteriaModal(event)">
@@ -4342,7 +4343,8 @@
           : `<div class="insp-fix"><div class="fh">⚠ 조치 필요 · 조치 후 결과를 등록하세요</div>
               <textarea class="insp-memo" placeholder="조치 내용 (예: 보온재 교체 완료)" oninput="inspDraft('${site}','${it.id}|fix','memo',this.value)">${escHtml(fd.memo || "")}</textarea>
               <div class="insp-ctrl" style="margin-top:8px;">
-                <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}|fix')">📷 조치 사진</button>
+                <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}|fix','camera')">📷 조치 사진 촬영</button>
+                <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}|fix','album')">🖼 앨범</button>
                 <div class="insp-thumbs">${fd.photo ? `<img src="${fd.photo}" alt="조치 사진">` : ""}</div>
                 <button type="button" class="insp-save" onclick="saveInspFix('${site}','${it.id}')">조치 완료 등록</button>
               </div></div>`;
@@ -4354,7 +4356,8 @@
           ${it.reason ? `<div class="why">선정 이유: ${escHtml(it.reason)}</div>` : ""}
           <div class="insp-ctrl">
             ${["ok", "bad", "na"].map(k => `<button type="button" class="insp-st ${st === k ? `sel-${k}` : ""}" onclick="inspDraft('${site}','${it.id}','status','${k}')">${INSP_ST_LABEL[k]}</button>`).join("")}
-            <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}')">📷 사진</button>
+            <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}','camera')">📷 촬영</button>
+            <button type="button" class="insp-photo-btn" onclick="pickInspPhoto('${site}','${it.id}','album')">🖼 앨범</button>
             ${d.photo ? `<button type="button" class="insp-ai" onclick="inspAiCheck('${site}','${it.id}')">AI 사진 판독</button>` : ""}
             ${(d.status || d.photo || (d.memo || "").trim()) ? `<span class="insp-unsaved">● 저장 안 됨</span>` : ""}
             <button type="button" class="insp-save" onclick="saveInspItem('${site}','${it.id}')" ${d.status || d.photo || d.memo !== undefined ? "" : "disabled"}>${r ? "수정 저장" : "저장"}</button>
@@ -4401,9 +4404,10 @@
     if (!noRender) renderInspBody();
   }
 
-  function pickInspPhoto(site, key) {
+  // camera: 바로 카메라 촬영 / album: 이미 찍은 사진(갤러리·파일)에서 선택
+  function pickInspPhoto(site, key, mode = "camera") {
     inspState.photoTarget = { site, key };
-    const inp = document.getElementById("inspPhotoInput");
+    const inp = document.getElementById(mode === "album" ? "inspPhotoPick" : "inspPhotoInput");
     inp.value = "";
     inp.click();
   }
