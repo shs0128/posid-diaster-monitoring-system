@@ -1,16 +1,35 @@
 {
   "incidents": [
     {
-      "id": "GJ-202701010700",
-      "site": "광주지사",
-      "kind": "SNOW",
+      "id": "DG-202701010731",
+      "site": "대구지사",
+      "kind": "COLD",
       "tier": "ack",
       "level": "주의",
-      "action": "기상주의보(풍랑주의보, 대설주의보) 발효 - 사전 예방점검 실시",
+      "action": "체감온도 -14℃(한파) - 동파 및 출입구 결빙 점검",
+      "startedAt": "2027-01-01 07:31 (KST)",
+      "startedMs": 1798756422605,
+      "tierAt": "2027-01-01 07:31 (KST)",
+      "tierMs": 1798756422605,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
+      "id": "GJ-202701010700",
+      "site": "광주지사",
+      "kind": "RAIN_WIND",
+      "tier": "record",
+      "level": "경계",
+      "action": "공식 기상경보(풍랑경보) 발효 - 비상대응 매뉴얼 가동",
       "startedAt": "2027-01-01 07:00 (KST)",
       "startedMs": 1798754533870,
-      "tierAt": "2027-01-01 07:00 (KST)",
-      "tierMs": 1798754533870,
+      "tierAt": "2027-01-01 07:31 (KST)",
+      "tierMs": 1798756422605,
       "status": "open",
       "calmStreak": 0,
       "ackMs": null,
@@ -138,7 +157,9 @@
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {},
+      "reminded": {
+        "ack": true
+      },
       "entryCount": 0
     },
     {
@@ -157,7 +178,9 @@
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {},
+      "reminded": {
+        "ack": true
+      },
       "entryCount": 0
     },
     {
@@ -695,5 +718,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2027-01-01 07:00 (KST)"
+  "updatedAt": "2027-01-01 07:31 (KST)"
 }
