@@ -1,6 +1,25 @@
 {
   "incidents": [
     {
+      "id": "GJ-202701010030",
+      "site": "광주지사",
+      "kind": "SNOW",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(풍랑주의보, 대설주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2027-01-01 00:30 (KST)",
+      "startedMs": 1798731179041,
+      "tierAt": "2027-01-01 00:30 (KST)",
+      "tierMs": 1798731179041,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
       "id": "BS-202612311101",
       "site": "부산지사",
       "kind": "COLD",
@@ -592,5 +611,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2027-01-01 00:01 (KST)"
+  "updatedAt": "2027-01-01 00:30 (KST)"
 }
