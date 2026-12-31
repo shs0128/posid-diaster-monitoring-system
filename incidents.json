@@ -16,7 +16,8 @@
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
-      "reminded": {}
+      "reminded": {},
+      "entryCount": 0
     },
     {
       "id": "DG-202701010301",
@@ -650,5 +651,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2027-01-01 05:00 (KST)"
+  "updatedAt": "2027-01-01 05:31 (KST)"
 }
