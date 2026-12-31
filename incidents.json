@@ -1,6 +1,63 @@
 {
   "incidents": [
     {
+      "id": "BS-202612311101",
+      "site": "부산지사",
+      "kind": "COLD",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(한파주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-31 11:01 (KST)",
+      "startedMs": 1798682554726,
+      "tierAt": "2026-12-31 11:01 (KST)",
+      "tierMs": 1798682554726,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
+      "id": "YD-202612311101",
+      "site": "영등포",
+      "kind": "COLD",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(한파주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-31 11:01 (KST)",
+      "startedMs": 1798682554726,
+      "tierAt": "2026-12-31 11:01 (KST)",
+      "tierMs": 1798682554726,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
+      "id": "DS-202612311101",
+      "site": "당산(본사)",
+      "kind": "COLD",
+      "tier": "ack",
+      "level": "주의",
+      "action": "기상주의보(한파주의보) 발효 - 사전 예방점검 실시",
+      "startedAt": "2026-12-31 11:01 (KST)",
+      "startedMs": 1798682554726,
+      "tierAt": "2026-12-31 11:01 (KST)",
+      "tierMs": 1798682554726,
+      "status": "open",
+      "calmStreak": 0,
+      "ackMs": null,
+      "recordMs": null,
+      "reportMs": null,
+      "reminded": {},
+      "entryCount": 0
+    },
+    {
       "id": "YD-202612271701",
       "site": "영등포",
       "kind": "SNOW",
@@ -535,5 +592,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2026-12-31 10:31 (KST)"
+  "updatedAt": "2026-12-31 11:01 (KST)"
 }
