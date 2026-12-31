@@ -52,7 +52,7 @@
       "tierAt": "2027-01-01 00:30 (KST)",
       "tierMs": 1798731179041,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -71,7 +71,7 @@
       "tierAt": "2026-12-31 11:01 (KST)",
       "tierMs": 1798682554726,
       "status": "open",
-      "calmStreak": 0,
+      "calmStreak": 1,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
@@ -651,5 +651,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2027-01-01 05:31 (KST)"
+  "updatedAt": "2027-01-01 06:01 (KST)"
 }
