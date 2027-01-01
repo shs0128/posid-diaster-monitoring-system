@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02 01:00 (KST)",
+  "updatedAt": "2027-01-02 01:30 (KST)",
   "earthquake": null,
   "typhoon": null,
   "results": [
@@ -11,24 +11,24 @@
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": -6.9,
-        "reh": 55.3,
+        "temp": -6.7,
+        "reh": 56.8,
         "rain": 0,
-        "wind": 0.6,
-        "feelsLike": -5.6,
+        "wind": 0.7,
+        "feelsLike": -5.3,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 510,
-        "awsObsTime": "00:59",
+        "awsObsTime": "01:29",
         "hourlyTemp": -6.4,
-        "observedAt": "2027-01-02 01:00 (KST)"
+        "observedAt": "2027-01-02 01:30 (KST)"
       },
       "air": {
-        "pm10": 17,
-        "pm25": 10,
-        "o3": 0.028,
+        "pm10": 15,
+        "pm25": 7,
+        "o3": 0.029,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -247,24 +247,24 @@
       "lastValidLevel": "주의",
       "lastValidScenario": null,
       "weather": {
-        "temp": -6.9,
-        "reh": 55.3,
+        "temp": -6.7,
+        "reh": 56.8,
         "rain": 0,
-        "wind": 0.6,
-        "feelsLike": -5.6,
+        "wind": 0.7,
+        "feelsLike": -5.3,
         "sky": 4,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 510,
-        "awsObsTime": "00:59",
+        "awsObsTime": "01:29",
         "hourlyTemp": -6.4,
-        "observedAt": "2027-01-02 01:00 (KST)"
+        "observedAt": "2027-01-02 01:30 (KST)"
       },
       "air": {
-        "pm10": 17,
-        "pm25": 10,
-        "o3": 0.028,
+        "pm10": 15,
+        "pm25": 7,
+        "o3": 0.029,
         "stationName": "영등포구",
         "fallbackStation": null
       },
@@ -484,23 +484,23 @@
       "lastValidScenario": null,
       "weather": {
         "temp": -2.5,
-        "reh": 43.3,
+        "reh": 45.6,
         "rain": 0,
-        "wind": 4.7,
-        "feelsLike": -7.9,
+        "wind": 3.8,
+        "feelsLike": -7.2,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 159,
-        "awsObsTime": "00:59",
+        "awsObsTime": "01:29",
         "hourlyTemp": -2.7,
-        "observedAt": "2027-01-02 01:00 (KST)"
+        "observedAt": "2027-01-02 01:30 (KST)"
       },
       "air": {
-        "pm10": 8,
-        "pm25": 8,
-        "o3": 0.036,
+        "pm10": 9,
+        "pm25": 5,
+        "o3": 0.035,
         "stationName": "광복동",
         "fallbackStation": null
       },
@@ -717,24 +717,24 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -4.4,
-        "reh": 51,
-        "rain": 0,
-        "wind": 1.6,
-        "feelsLike": -7,
+        "temp": -4,
+        "reh": 49,
+        "rain": 0.1,
+        "wind": 1.7,
+        "feelsLike": -6.7,
         "sky": 1,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 143,
-        "awsObsTime": "00:59",
+        "awsObsTime": "01:29",
         "hourlyTemp": -4.9,
-        "observedAt": "2027-01-02 01:00 (KST)"
+        "observedAt": "2027-01-02 01:30 (KST)"
       },
       "air": {
-        "pm10": 14,
-        "pm25": 5,
-        "o3": 0.034,
+        "pm10": 13,
+        "pm25": 3,
+        "o3": 0.032,
         "stationName": "대명동",
         "fallbackStation": null
       },
@@ -951,23 +951,23 @@
       "lastValidLevel": "관심",
       "lastValidScenario": null,
       "weather": {
-        "temp": -3.1,
-        "reh": 92.7,
-        "rain": 0.1,
-        "wind": 1,
-        "feelsLike": -0.8,
+        "temp": -2.8,
+        "reh": 90.8,
+        "rain": 0,
+        "wind": 1.6,
+        "feelsLike": -5.1,
         "sky": 3,
         "pty": 0,
         "dataOk": true,
         "source": "aws",
         "awsStn": 156,
-        "awsObsTime": "00:59",
+        "awsObsTime": "01:29",
         "hourlyTemp": -3.4,
-        "observedAt": "2027-01-02 01:00 (KST)"
+        "observedAt": "2027-01-02 01:30 (KST)"
       },
       "air": {
-        "pm10": 13,
-        "pm25": 8,
+        "pm10": 10,
+        "pm25": 9,
         "o3": 0.029,
         "stationName": "농성동",
         "fallbackStation": null
@@ -1181,17 +1181,6 @@
   "history": {
     "당산(본사)": [
       {
-        "t": "12/31 01:31",
-        "src": "aws",
-        "temp": 2.2,
-        "feels": 3.3,
-        "rain": 0,
-        "wind": 0.5,
-        "pm10": 45,
-        "pm25": 30,
-        "o3": 0.001
-      },
-      {
         "t": "12/31 02:01",
         "src": "aws",
         "temp": 1.8,
@@ -2235,21 +2224,21 @@
         "pm10": 17,
         "pm25": 10,
         "o3": 0.028
+      },
+      {
+        "t": "01/02 01:30",
+        "src": "aws",
+        "temp": -6.7,
+        "feels": -5.3,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 15,
+        "pm25": 7,
+        "o3": 0.029
       }
     ],
     "영등포": [
       {
-        "t": "12/31 01:31",
-        "src": "aws",
-        "temp": 2.2,
-        "feels": 3.3,
-        "rain": 0,
-        "wind": 0.5,
-        "pm10": 45,
-        "pm25": 30,
-        "o3": 0.001
-      },
-      {
         "t": "12/31 02:01",
         "src": "aws",
         "temp": 1.8,
@@ -3293,20 +3282,20 @@
         "pm10": 17,
         "pm25": 10,
         "o3": 0.028
+      },
+      {
+        "t": "01/02 01:30",
+        "src": "aws",
+        "temp": -6.7,
+        "feels": -5.3,
+        "rain": 0,
+        "wind": 0.7,
+        "pm10": 15,
+        "pm25": 7,
+        "o3": 0.029
       }
     ],
     "부산지사": [
-      {
-        "t": "12/31 01:31",
-        "src": "aws",
-        "temp": 6.4,
-        "feels": 6.8,
-        "rain": 0,
-        "wind": 0,
-        "pm10": 24,
-        "pm25": 13,
-        "o3": 0.019
-      },
       {
         "t": "12/31 02:01",
         "src": "aws",
@@ -4351,20 +4340,20 @@
         "pm10": 8,
         "pm25": 8,
         "o3": 0.036
+      },
+      {
+        "t": "01/02 01:30",
+        "src": "aws",
+        "temp": -2.5,
+        "feels": -7.2,
+        "rain": 0,
+        "wind": 3.8,
+        "pm10": 9,
+        "pm25": 5,
+        "o3": 0.035
       }
     ],
     "대구지사": [
-      {
-        "t": "12/31 01:31",
-        "src": "aws",
-        "temp": 2.6,
-        "feels": 3.5,
-        "rain": 0.1,
-        "wind": 0.3,
-        "pm10": 31,
-        "pm25": 18,
-        "o3": 0.006
-      },
       {
         "t": "12/31 02:01",
         "src": "aws",
@@ -5409,20 +5398,20 @@
         "pm10": 14,
         "pm25": 5,
         "o3": 0.034
+      },
+      {
+        "t": "01/02 01:30",
+        "src": "aws",
+        "temp": -4,
+        "feels": -6.7,
+        "rain": 0.1,
+        "wind": 1.7,
+        "pm10": 13,
+        "pm25": 3,
+        "o3": 0.032
       }
     ],
     "광주지사": [
-      {
-        "t": "12/31 01:31",
-        "src": "aws",
-        "temp": 3.8,
-        "feels": 5.1,
-        "rain": 0,
-        "wind": 1.1,
-        "pm10": 27,
-        "pm25": 20,
-        "o3": 0.013
-      },
       {
         "t": "12/31 02:01",
         "src": "aws",
@@ -6466,6 +6455,17 @@
         "wind": 1,
         "pm10": 13,
         "pm25": 8,
+        "o3": 0.029
+      },
+      {
+        "t": "01/02 01:30",
+        "src": "aws",
+        "temp": -2.8,
+        "feels": -5.1,
+        "rain": 0,
+        "wind": 1.6,
+        "pm10": 10,
+        "pm25": 9,
         "o3": 0.029
       }
     ]
