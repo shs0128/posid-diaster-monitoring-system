@@ -11,13 +11,15 @@
       "startedMs": 1798756422605,
       "tierAt": "2027-01-01 07:31 (KST)",
       "tierMs": 1798756422605,
-      "status": "open",
-      "calmStreak": 1,
+      "status": "closed",
+      "calmStreak": 2,
       "ackMs": null,
       "recordMs": null,
       "reportMs": null,
       "reminded": {},
-      "entryCount": 0
+      "entryCount": 0,
+      "endedAt": "2027-01-01 11:30 (KST)",
+      "endedMs": 1798770721557
     },
     {
       "id": "GJ-202701010700",
@@ -723,5 +725,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2027-01-01 11:01 (KST)"
+  "updatedAt": "2027-01-01 11:30 (KST)"
 }
