@@ -36,7 +36,8 @@
       "recordMs": null,
       "reportMs": null,
       "reminded": {
-        "ack": true
+        "ack": true,
+        "record": true
       },
       "entryCount": 0
     },
@@ -722,5 +723,5 @@
       "endedMs": 1798263124043
     }
   ],
-  "updatedAt": "2027-01-01 09:31 (KST)"
+  "updatedAt": "2027-01-01 10:00 (KST)"
 }
